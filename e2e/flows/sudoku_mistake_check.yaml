@@ -8,8 +8,6 @@ tags:
     arguments:
       helpers: "on"
       fixture: "classic_easy"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c3"
 - tapOn:
@@ -47,8 +45,6 @@ tags:
 - launchApp:
     arguments:
       fixture: "classic_easy"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c3"
 - tapOn:
@@ -86,8 +82,6 @@ tags:
 - launchApp:
     arguments:
       fixture: "classic_easy"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c3"
 - tapOn:

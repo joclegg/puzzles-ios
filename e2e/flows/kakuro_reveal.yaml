@@ -6,8 +6,6 @@ name: Kakuro - Show solution fills the grid and ends the puzzle
     arguments:
       helpers: "on"
       fixture: "kakuro_empty"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "game_menu"
 - tapOn:

@@ -30,16 +30,12 @@ name: Turning off the timer in settings hides it in the game
     id: "setting_show_timer"
 - tapOn:
     id: "back"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "play"
 - extendedWaitUntil:
     visible:
       id: "stock"
     timeout: 60000
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "stock"
 - assertNotVisible:

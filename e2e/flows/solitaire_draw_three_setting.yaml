@@ -30,16 +30,12 @@ name: Choosing Draw 3 in settings deals Draw 3 games
     id: "setting_draw_three"
 - tapOn:
     id: "back"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "play"
 - extendedWaitUntil:
     visible:
       id: "stock"
     timeout: 60000
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "game_title"
     text: "Draw 3"

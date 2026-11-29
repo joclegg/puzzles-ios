@@ -29,8 +29,6 @@ name: Kakuro - with Number first on, picking a digit then a cell fills it
 - launchApp:
     arguments:
       fixture: "kakuro_one_left"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "digit_4"
 - tapOn:

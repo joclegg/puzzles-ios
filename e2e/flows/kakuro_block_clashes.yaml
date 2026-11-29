@@ -29,8 +29,6 @@ name: Kakuro - with Block clashes on, a digit already in the run is refused and 
 - launchApp:
     arguments:
       fixture: "kakuro_empty"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r2c2"
 - tapOn:

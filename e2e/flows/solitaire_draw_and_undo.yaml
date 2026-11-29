@@ -7,8 +7,6 @@ tags:
     clearState: true
     arguments:
       fixture: "simple"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "stock"
 - assertVisible:

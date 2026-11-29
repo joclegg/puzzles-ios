@@ -6,8 +6,6 @@ name: A Sudoku hint points at a cell and says why
     arguments:
       helpers: "on"
       fixture: "classic_easy"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "hint"
 - assertVisible:

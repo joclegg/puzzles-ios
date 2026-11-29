@@ -31,8 +31,6 @@ name: Finishing a number by hand disables its button
 - launchApp:
     arguments:
       fixture: "classic_easy"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "digit_1"
 - tapOn:

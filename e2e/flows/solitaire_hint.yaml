@@ -6,8 +6,6 @@ name: A Solitaire hint suggests a move
     arguments:
       helpers: "on"
       fixture: "simple"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "hint"
 - assertVisible:

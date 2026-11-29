@@ -33,8 +33,6 @@ tags:
 - launchApp:
     arguments:
       fixture: "classic_easy"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "digit_5"
 - tapOn:

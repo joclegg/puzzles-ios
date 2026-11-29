@@ -5,8 +5,6 @@ name: Finishing today's daily earns a bronze medal on Home and in the calendar
     clearState: true
     arguments:
       fixture: "daily_classic_one_left"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c3"
 - tapOn:
@@ -24,8 +22,6 @@ name: Finishing today's daily earns a bronze medal on Home and in the calendar
 - assertVisible: ".*bronze medal"
 - tapOn:
     id: "daily_today"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "daily_choice"
 - assertVisible:

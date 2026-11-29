@@ -7,8 +7,6 @@ tags:
     clearState: true
     arguments:
       fixture: "code_breaker_known"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "colour_blue"
 - tapOn:

@@ -7,8 +7,6 @@ tags:
     clearState: true
     arguments:
       fixture: "mines_small"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c4"
 - assertVisible:

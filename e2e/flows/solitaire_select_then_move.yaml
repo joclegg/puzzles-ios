@@ -31,8 +31,6 @@ name: With one tap move off, a card moves by tapping it and then its target
 - launchApp:
     arguments:
       fixture: "simple"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "card_QH"
 - assertVisible:

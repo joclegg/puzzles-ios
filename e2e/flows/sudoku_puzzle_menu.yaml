@@ -6,8 +6,6 @@ name: Puzzle menu - restart clears entries, show solution fills the board and en
     arguments:
       helpers: "on"
       fixture: "classic_easy"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c3"
 - tapOn:
@@ -34,8 +32,6 @@ name: Puzzle menu - restart clears entries, show solution fills the board and en
     id: "solution_shown"
 - tapOn:
     id: "back"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "history"
 - waitForAnimationToEnd:
