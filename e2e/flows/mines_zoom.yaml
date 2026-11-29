@@ -12,7 +12,6 @@ tags:
 - scrollUntilVisible:
     element:
       id: "game_mines"
-    centerElement: true
 - tapOn:
     id: "game_mines"
 - waitForAnimationToEnd:
