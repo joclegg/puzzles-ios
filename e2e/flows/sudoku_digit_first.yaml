@@ -18,10 +18,16 @@ tags:
     id: "game_sudoku"
 - waitForAnimationToEnd:
     timeout: 1500
-- tapOn:
-    id: "settings"
-- waitForAnimationToEnd:
-    timeout: 1500
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "setting_digit_first"
+    commands:
+      - tapOn:
+          id: "settings"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - tapOn:
     id: "setting_digit_first"
 - launchApp:

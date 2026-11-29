@@ -32,10 +32,16 @@ tags:
     id: "game_sudoku"
 - waitForAnimationToEnd:
     timeout: 1500
-- tapOn:
-    id: "settings"
-- waitForAnimationToEnd:
-    timeout: 1500
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "setting_mistakes_block_clashes"
+    commands:
+      - tapOn:
+          id: "settings"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - tapOn:
     id: "setting_mistakes_block_clashes"
 - launchApp:
@@ -65,10 +71,16 @@ tags:
     id: "game_sudoku"
 - waitForAnimationToEnd:
     timeout: 1500
-- tapOn:
-    id: "settings"
-- waitForAnimationToEnd:
-    timeout: 1500
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "setting_mistakes_off"
+    commands:
+      - tapOn:
+          id: "settings"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - tapOn:
     id: "setting_mistakes_off"
 - launchApp:

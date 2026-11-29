@@ -9,8 +9,16 @@ name: Crossword - with reveal allowed, Reveal word fills the current word
     timeout: 1500
 - tapOn:
     id: "game_menu"
-- tapOn:
-    id: "menu_settings"
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "setting_allow_reveal"
+    commands:
+      - tapOn:
+          id: "menu_settings"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - tapOn:
     id: "setting_allow_reveal"
 - tapOn:

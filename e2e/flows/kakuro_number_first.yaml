@@ -14,10 +14,16 @@ name: Kakuro - with Number first on, picking a digit then a cell fills it
     id: "game_kakuro"
 - waitForAnimationToEnd:
     timeout: 1500
-- tapOn:
-    id: "settings"
-- waitForAnimationToEnd:
-    timeout: 1500
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "setting_digit_first"
+    commands:
+      - tapOn:
+          id: "settings"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - tapOn:
     id: "setting_digit_first"
 - launchApp:
