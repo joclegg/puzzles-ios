@@ -9,9 +9,14 @@ tags:
       fixture: "mines_home"
 - waitForAnimationToEnd:
     timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: "game_sudoku"
+    timeout: 120000
 - scrollUntilVisible:
     element:
       id: "game_mines"
+    timeout: 60000
 - tapOn:
     id: "game_mines"
 - waitForAnimationToEnd:
