@@ -7,8 +7,6 @@ tags:
     clearState: true
     arguments:
       fixture: "word_wheel_six_letters"
-- waitForAnimationToEnd:
-    timeout: 1500
 - extendedWaitUntil:
     visible:
       id: "game_sudoku"
@@ -18,12 +16,8 @@ tags:
       id: "game_word_wheel"
 - tapOn:
     id: "game_word_wheel"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "level_6"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "game_title"
     text: "6 letters"

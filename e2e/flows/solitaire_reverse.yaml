@@ -16,24 +16,38 @@ name: Turning on Reverse deals reverse games
     id: "game_solitaire"
 - waitForAnimationToEnd:
     timeout: 1500
-- tapOn:
-    id: "settings"
-- waitForAnimationToEnd:
-    timeout: 1500
-- tapOn:
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "setting_reverse"
+    commands:
+      - tapOn:
+          id: "settings"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "setting_reverse"
+        checked: true
+    commands:
+      - tapOn:
+          id: "setting_reverse"
+      - waitForAnimationToEnd:
+          timeout: 1500
+- assertVisible:
     id: "setting_reverse"
+    checked: true
 - tapOn:
     id: "back"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "play"
 - extendedWaitUntil:
     visible:
       id: "stock"
     timeout: 60000
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "game_title"
     text: "Draw 1 · Reverse"

@@ -159,6 +159,24 @@ enum GameSyncSources {
                 ]) + [.upper("drawMode", "solitaire_draw_mode", "DRAW_ONE"), .hintFill("solitaire_hint_fill")]
         ),
         SettingsBridge(
+            game: "codeBreaker",
+            fields: prefixed(
+                "code_breaker_",
+                [
+                    ("showTimer", "show_timer", true), ("showColourNumbers", "show_colour_numbers", false),
+                    ("showHints", "show_hints", false), ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
+                ])
+        ),
+        SettingsBridge(
+            game: "mines",
+            fields: prefixed(
+                "mines_",
+                [
+                    ("showTimer", "show_timer", true), ("chordOpen", "chord_open", true), ("showHints", "show_hints", false),
+                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
+                ])
+        ),
+        SettingsBridge(
             game: "twoTone",
             fields: prefixed(
                 "two_tone_",

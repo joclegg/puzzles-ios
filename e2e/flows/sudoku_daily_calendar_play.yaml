@@ -14,8 +14,6 @@ name: Daily calendar - choosing a level for today opens its game
     centerElement: true
 - tapOn:
     id: "game_sudoku"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "daily_calendar"
 - tapOn:

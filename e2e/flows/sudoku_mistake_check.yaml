@@ -8,8 +8,6 @@ tags:
     arguments:
       helpers: "on"
       fixture: "classic_easy"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c3"
 - tapOn:
@@ -32,17 +30,21 @@ tags:
     id: "game_sudoku"
 - waitForAnimationToEnd:
     timeout: 1500
-- tapOn:
-    id: "settings"
-- waitForAnimationToEnd:
-    timeout: 1500
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "setting_mistakes_block_clashes"
+    commands:
+      - tapOn:
+          id: "settings"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - tapOn:
     id: "setting_mistakes_block_clashes"
 - launchApp:
     arguments:
       fixture: "classic_easy"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c3"
 - tapOn:
@@ -65,17 +67,21 @@ tags:
     id: "game_sudoku"
 - waitForAnimationToEnd:
     timeout: 1500
-- tapOn:
-    id: "settings"
-- waitForAnimationToEnd:
-    timeout: 1500
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "setting_mistakes_off"
+    commands:
+      - tapOn:
+          id: "settings"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - tapOn:
     id: "setting_mistakes_off"
 - launchApp:
     arguments:
       fixture: "classic_easy"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c3"
 - tapOn:

@@ -11,14 +11,20 @@ name: Crossword - with hints on, a hint points at the next letter and, set to fi
     id: "hint"
 - tapOn:
     id: "game_menu"
-- tapOn:
-    id: "menu_settings"
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "setting_show_hints"
+    commands:
+      - tapOn:
+          id: "menu_settings"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - tapOn:
     id: "setting_show_hints"
 - tapOn:
     id: "back"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "hint"
 - assertVisible:
@@ -26,14 +32,20 @@ name: Crossword - with hints on, a hint points at the next letter and, set to fi
     text: "Try C here."
 - tapOn:
     id: "game_menu"
-- tapOn:
-    id: "menu_settings"
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "setting_hint_fill"
+    commands:
+      - tapOn:
+          id: "menu_settings"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - tapOn:
     id: "setting_hint_fill"
 - tapOn:
     id: "back"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "hint"
 - assertVisible:

@@ -5,8 +5,6 @@ name: A game in progress, and its undo history, survive the app being closed
     clearState: true
     arguments:
       fixture: "simple"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "stock"
 - launchApp:
@@ -19,12 +17,8 @@ name: A game in progress, and its undo history, survive the app being closed
     centerElement: true
 - tapOn:
     id: "game_solitaire"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "continue"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "card_3C"
 - tapOn:

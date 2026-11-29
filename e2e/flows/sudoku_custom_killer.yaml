@@ -14,8 +14,6 @@ name: Custom killer - draw cages with sums, then play it
     centerElement: true
 - tapOn:
     id: "game_sudoku"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "mode_killer"
 - waitForAnimationToEnd:
@@ -25,8 +23,6 @@ name: Custom killer - draw cages with sums, then play it
       id: "enter_puzzle"
 - tapOn:
     id: "enter_puzzle"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "entry_killer"
     selected: true
@@ -58,14 +54,10 @@ name: Custom killer - draw cages with sums, then play it
     id: "digit_5"
 - tapOn:
     id: "fix_puzzle"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "unverified_dialog"
 - tapOn:
     id: "play_anyway"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "game_title"
     text: "Custom killer"

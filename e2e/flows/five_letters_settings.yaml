@@ -15,10 +15,16 @@ name: Five Letters - hard mode and high contrast stay on, and hard mode marks ne
     id: "game_five_letters"
 - waitForAnimationToEnd:
     timeout: 1500
-- tapOn:
-    id: "settings"
-- waitForAnimationToEnd:
-    timeout: 1500
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        id: "setting_hard_mode"
+    commands:
+      - tapOn:
+          id: "settings"
+      - waitForAnimationToEnd:
+          timeout: 1500
 - tapOn:
     id: "setting_hard_mode"
 - tapOn:

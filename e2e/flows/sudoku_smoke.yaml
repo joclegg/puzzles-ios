@@ -11,8 +11,6 @@ tags:
     visible:
       id: "game_sudoku"
     timeout: 120000
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "game_sudoku"
 - waitForAnimationToEnd:
@@ -20,8 +18,6 @@ tags:
 - assertVisible: "Sudoku"
 - tapOn:
     id: "level_easy"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "cell_r1c1"
 - assertVisible:

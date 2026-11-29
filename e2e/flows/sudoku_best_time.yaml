@@ -5,8 +5,6 @@ name: Completing a puzzle records a best time and history entry
     clearState: true
     arguments:
       fixture: "classic_one_left"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c3"
 - tapOn:
@@ -23,8 +21,6 @@ name: Completing a puzzle records a best time and history entry
     timeout: 15000
 - tapOn:
     id: "stats"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "best_classic_easy_solved"
     text: "1"
@@ -32,8 +28,6 @@ name: Completing a puzzle records a best time and history entry
     id: "back"
 - tapOn:
     id: "history"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "history_item"
 - assertVisible: ".*Classic · Easy.*"

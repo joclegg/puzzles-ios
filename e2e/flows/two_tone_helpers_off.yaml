@@ -13,8 +13,6 @@ name: Two Tone - a new player starts with helpers off and Customise helpers open
     id: "progress"
 - tapOn:
     id: "customise_helpers"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "helpers_note"
 - assertVisible:

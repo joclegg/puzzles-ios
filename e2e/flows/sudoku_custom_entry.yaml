@@ -20,8 +20,6 @@ name: Custom entry - clashes, multiple solutions, and a real puzzle
       id: "enter_puzzle"
 - tapOn:
     id: "enter_puzzle"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c1"
 - tapOn:
@@ -32,8 +30,6 @@ name: Custom entry - clashes, multiple solutions, and a real puzzle
     id: "digit_5"
 - tapOn:
     id: "fix_puzzle"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "entry_problem"
 - tapOn:
@@ -42,8 +38,6 @@ name: Custom entry - clashes, multiple solutions, and a real puzzle
     id: "erase"
 - tapOn:
     id: "fix_puzzle"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "unverified_dialog"
 - tapOn: "Keep editing"
@@ -57,16 +51,12 @@ name: Custom entry - clashes, multiple solutions, and a real puzzle
       id: "enter_puzzle"
 - tapOn:
     id: "enter_puzzle"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c1"
 - tapOn:
     id: "digit_5"
 - tapOn:
     id: "fix_puzzle"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "game_title"
     text: "Custom · Easy"

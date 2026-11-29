@@ -16,12 +16,8 @@ tags:
       id: "game_crossword"
 - tapOn:
     id: "game_crossword"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "size_11"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "game_title"
     text: "Small"

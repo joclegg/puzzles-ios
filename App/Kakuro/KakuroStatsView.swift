@@ -98,6 +98,7 @@ struct KakuroHistoryView: View {
             case .inProgress: "In progress"
             case .abandoned: "Abandoned"
             case .revealed: "Solution shown"
+            case .lost: "Lost"
             }
         return game.hints > 0 ? "\(status) · \(game.hints) hints" : status
     }

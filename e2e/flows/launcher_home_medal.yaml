@@ -5,8 +5,6 @@ name: Launcher - finishing today's daily shows a bronze medal on that game's car
     clearState: true
     arguments:
       fixture: "daily_classic_one_left"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c3"
 - tapOn:

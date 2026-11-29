@@ -7,6 +7,10 @@ tags:
     clearState: true
     arguments:
       fixture: "crossword_empty"
+- extendedWaitUntil:
+    visible:
+      id: "cell_r1c1"
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 1500
 - inputText: "cat"

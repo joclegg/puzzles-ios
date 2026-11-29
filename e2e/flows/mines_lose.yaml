@@ -1,0 +1,15 @@
+appId: com.joclegg.puzzles
+name: Mines - opening a mine loses the board
+tags:
+  - fast
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixture: "mines_small"
+- tapOn:
+    id: "cell_r1c4"
+- assertVisible:
+    id: "lost"
+- assertNotVisible:
+    id: "solved_dialog"

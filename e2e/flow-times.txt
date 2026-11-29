@@ -1,3 +1,6 @@
+code_breaker_clear_peg 7
+code_breaker_smoke 21
+code_breaker_solve 14
 five_letters_daily 128
 five_letters_not_a_word 42
 five_letters_reveal 68
@@ -13,6 +16,10 @@ kakuro_solve 33
 kakuro_sum_helper_order 53
 launcher_all_history 29
 launcher_home_medal 68
+mines_flag 9
+mines_lose 5
+mines_solve 6
+mines_zoom 23
 sightlines_hint_and_undo 25
 sightlines_pick_colour 80
 sightlines_resume 47

@@ -1,0 +1,27 @@
+appId: com.joclegg.puzzles
+name: Mines - Hard boards zoom in
+tags:
+  - fast
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixture: "mines_home"
+- extendedWaitUntil:
+    visible:
+      id: "game_sudoku"
+    timeout: 120000
+- scrollUntilVisible:
+    element:
+      id: "game_mines"
+    timeout: 60000
+- tapOn:
+    id: "game_mines"
+- tapOn:
+    id: "level_hard"
+- assertVisible:
+    id: "board"
+- tapOn:
+    id: "zoom"
+- assertVisible:
+    text: "Zoom out"

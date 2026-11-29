@@ -3,6 +3,7 @@ public enum PuzzleStatus: String, Sendable, CaseIterable {
     case solved = "SOLVED"
     case abandoned = "ABANDONED"
     case revealed = "REVEALED"
+    case lost = "LOST"
 
     public var label: String {
         switch self {
@@ -14,6 +15,8 @@ public enum PuzzleStatus: String, Sendable, CaseIterable {
             "Abandoned"
         case .revealed:
             "Solution shown"
+        case .lost:
+            "Lost"
         }
     }
 }

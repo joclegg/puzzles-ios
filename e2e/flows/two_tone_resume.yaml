@@ -6,8 +6,6 @@ name: Two Tone - a puzzle in progress survives the app being closed
     arguments:
       helpers: "on"
       fixture: "two_tone_two_left"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "tile_r1c2"
 - tapOn:
@@ -25,12 +23,8 @@ name: Two Tone - a puzzle in progress survives the app being closed
     centerElement: true
 - tapOn:
     id: "game_two_tone"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "continue"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "progress"
     text: "50%"

@@ -24,8 +24,6 @@ tags:
     visible:
       id: "stock"
     timeout: 60000
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "stock"
 - assertVisible:

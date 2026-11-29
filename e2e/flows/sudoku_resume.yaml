@@ -5,8 +5,6 @@ name: A game in progress, and its undo history, survive the app being closed
     clearState: true
     arguments:
       fixture: "classic_easy"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "cell_r1c3"
 - tapOn:
@@ -21,12 +19,8 @@ name: A game in progress, and its undo history, survive the app being closed
     centerElement: true
 - tapOn:
     id: "game_sudoku"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "continue"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "cell_r1c3"
     text: "4"

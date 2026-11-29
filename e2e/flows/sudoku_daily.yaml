@@ -13,18 +13,12 @@ name: Daily puzzle - starts one level's puzzle, and resumes it the same day
     centerElement: true
 - tapOn:
     id: "game_sudoku"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "daily_medium"
-- waitForAnimationToEnd:
-    timeout: 1500
 - assertVisible:
     id: "game_title"
 - tapOn:
     id: "back"
-- waitForAnimationToEnd:
-    timeout: 1500
 - tapOn:
     id: "daily_medium"
 - waitForAnimationToEnd:
