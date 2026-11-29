@@ -49,6 +49,7 @@ if [[ -z "$UDID" ]]; then
 fi
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b >/dev/null
+xcrun simctl spawn "$UDID" defaults write -g PuzzlesE2EFreezeClock -bool YES
 
 APP="${E2E_APP_PATH:-}"
 if [[ -z "$APP" ]]; then

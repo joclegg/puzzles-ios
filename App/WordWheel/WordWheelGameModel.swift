@@ -143,6 +143,9 @@ final class WordWheelGameModel {
         runningSince = ProcessInfo.processInfo.systemUptime
         ticker?.cancel()
         ticker = Task { [weak self] in
+            if E2E.freezeClock {
+                return
+            }
             while !Task.isCancelled {
                 self?.tick()
                 try? await Task.sleep(for: .milliseconds(500))

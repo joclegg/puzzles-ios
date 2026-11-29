@@ -147,6 +147,9 @@ final class SlideOutGameModel {
         timer = timer.start(nowMs: Self.monotonicMs())
         ticker?.cancel()
         ticker = Task { [weak self] in
+            if E2E.freezeClock {
+                return
+            }
             while !Task.isCancelled {
                 self?.tick()
                 try? await Task.sleep(for: .milliseconds(500))

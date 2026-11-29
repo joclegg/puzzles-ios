@@ -136,6 +136,9 @@ final class SightlinesGameModel {
         timer = timer.start(nowMs: nowMs)
         ticker?.cancel()
         ticker = Task { [weak self] in
+            if E2E.freezeClock {
+                return
+            }
             while !Task.isCancelled {
                 guard let self else {
                     return

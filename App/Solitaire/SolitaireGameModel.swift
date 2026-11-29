@@ -249,6 +249,9 @@ final class SolitaireGameModel {
         timer = timer.start(nowMs: Self.nowMs())
         ticker?.cancel()
         ticker = Task { [weak self] in
+            if E2E.freezeClock {
+                return
+            }
             while !Task.isCancelled {
                 self?.publishTime()
                 try? await Task.sleep(for: Self.tick)
