@@ -1,0 +1,20 @@
+appId: com.joclegg.puzzles
+name: Mines - long press places a flag
+tags:
+  - fast
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixture: "mines_small"
+- waitForAnimationToEnd:
+    timeout: 1500
+- longPressOn:
+    id: "cell_r1c4"
+- assertVisible:
+    id: "flags_left"
+    text: "1 mine left"
+- tapOn:
+    id: "cell_r1c4"
+- assertNotVisible:
+    id: "lost"

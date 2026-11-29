@@ -74,6 +74,16 @@ struct LauncherView: View {
             light: 0x2E7D9A, dark: 0x6FB8D2,
             home: CrosswordGame.home, fixture: CrosswordGame.fixture, banks: ["crossword/"]
         ),
+        Entry(
+            id: "code_breaker", name: "Code Breaker", detail: "Crack the hidden colour code in ten guesses",
+            icon: AnyView(CodeBreakerGameIcon()), light: 0xB8467A, dark: 0xEF8FBB,
+            home: CodeBreakerGame.home, fixture: CodeBreakerGame.fixture
+        ),
+        Entry(
+            id: "mines", name: "Mines", detail: "Clear the board, no guessing needed", icon: AnyView(MinesGameIcon()),
+            light: 0x5B7083, dark: 0x9FB4C8,
+            home: MinesGame.home, fixture: MinesGame.fixture
+        ),
     ]
 
     @State private var router = DailyRouter.shared

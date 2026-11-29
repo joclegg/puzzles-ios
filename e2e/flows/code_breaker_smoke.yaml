@@ -1,0 +1,28 @@
+appId: com.joclegg.puzzles
+name: Code Breaker - start a Medium code
+tags:
+  - fast
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixture: "code_breaker_home"
+- waitForAnimationToEnd:
+    timeout: 1500
+- scrollUntilVisible:
+    element:
+      id: "game_code_breaker"
+    centerElement: true
+- tapOn:
+    id: "game_code_breaker"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: "level_medium"
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: "peg_slot_5"
+- assertVisible:
+    id: "game_title"
+    text: "Medium"

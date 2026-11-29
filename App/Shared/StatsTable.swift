@@ -6,8 +6,10 @@ struct StatsRow: Identifiable {
     let cells: [String]
     let identifiers: [String?]
 
-    static func size(_ size: Int, label: String, solved: Int, played: Int, bestMs: Int64?, averageMs: Int64?) -> StatsRow {
-        let tag = "size_\(size)"
+    static func size(_ size: Int, label: String, solved: Int, played: Int, bestMs: Int64?, averageMs: Int64?, tag: String? = nil)
+        -> StatsRow
+    {
+        let tag = tag ?? "size_\(size)"
         return StatsRow(
             id: tag,
             cells: [

@@ -1,0 +1,15 @@
+appId: com.joclegg.puzzles
+name: Mines - opening the last safe cell clears the board
+tags:
+  - fast
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixture: "mines_small"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: "cell_r2c4"
+- assertVisible:
+    id: "solved_dialog"

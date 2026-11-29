@@ -42,6 +42,8 @@ enum PuzzleIcon {
                 "M8.5 19L3.8 14.3a1.5 1.5 0 0 1 0-2.1L12.2 3.8a1.5 1.5 0 0 1 2.1 0L20.2 9.7a1.5 1.5 0 0 1 0 2.1L12.9 19z", "M7.5 8.5l8 8",
                 "M12.9 19H20",
             ]),
+        "flag": Glyph(filled: false, paths: ["M5 21V4", "M5 4h11l-2 4 2 4H5"]),
+        "flag.fill": Glyph(filled: true, paths: ["M5 4h11l-2 4 2 4H5z", "M5 3h1.5v18H5z"]),
         "gearshape": Glyph(
             filled: false,
             paths: [
@@ -49,8 +51,12 @@ enum PuzzleIcon {
                 "M12 8.6a3.4 3.4 0 1 1 0 6.8a3.4 3.4 0 1 1 0-6.8z",
             ]),
         "lightbulb": Glyph(filled: false, paths: ["M9 18h6", "M10 21h4", "M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"]),
+        "minus.magnifyingglass": Glyph(
+            filled: false, paths: ["M11 18a7 7 0 1 0 0-14a7 7 0 1 0 0 14z", "M21 21l-4.3-4.3", "M8 11h6"]),
         "pencil": Glyph(filled: false, paths: ["M4 20l1-4L15.5 5.5a2.1 2.1 0 0 1 3 3L8 19z", "M13.5 7.5l3 3"]),
         "play.fill": Glyph(filled: true, paths: ["M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"]),
+        "plus.magnifyingglass": Glyph(
+            filled: false, paths: ["M11 18a7 7 0 1 0 0-14a7 7 0 1 0 0 14z", "M21 21l-4.3-4.3", "M11 8v6", "M8 11h6"]),
         "questionmark.circle": Glyph(
             filled: false,
             paths: ["M12 21a9 9 0 1 0 0-18a9 9 0 1 0 0 18z", "M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6", "M12 17h.01"]),

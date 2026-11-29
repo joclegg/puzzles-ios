@@ -13,6 +13,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case slideOut = "Slide Out"
     case wordWheel = "Word Wheel"
     case crossword = "Crossword"
+    case codeBreaker = "Code Breaker"
+    case mines = "Mines"
 
     var id: Self {
         self
@@ -40,6 +42,10 @@ enum SettingsTab: String, CaseIterable, Identifiable {
             "word_wheel"
         case .crossword:
             "crossword"
+        case .codeBreaker:
+            "code_breaker"
+        case .mines:
+            "mines"
         }
     }
 
@@ -64,6 +70,10 @@ enum SettingsTab: String, CaseIterable, Identifiable {
                 (0x4F5BD5, 0x939BFF)
             case .crossword:
                 (0x2E7D9A, 0x6FB8D2)
+            case .codeBreaker:
+                (0xB8467A, 0xEF8FBB)
+            case .mines:
+                (0x5B7083, 0x9FB4C8)
             }
         return Color(
             uiColor: UIColor { traits in
@@ -178,6 +188,10 @@ struct SettingsHubView: View {
             WordWheelSettingsView()
         case .crossword:
             CrosswordSettingsView(onBack: {})
+        case .codeBreaker:
+            CodeBreakerSettingsView()
+        case .mines:
+            MinesSettingsView()
         }
     }
 }

@@ -1,0 +1,21 @@
+appId: com.joclegg.puzzles
+name: Code Breaker - a wrong peg comes out when tapped
+tags:
+  - fast
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixture: "code_breaker_known"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: "colour_blue"
+- tapOn:
+    id: "peg_slot_1"
+- assertVisible:
+    id: "peg_slot_1"
+    text: "Empty"
+- assertVisible:
+    id: "guesses_left"
+    text: "10 guesses left"

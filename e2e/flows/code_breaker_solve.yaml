@@ -1,0 +1,34 @@
+appId: com.joclegg.puzzles
+name: Code Breaker - guessing the code solves it and records it in the stats
+tags:
+  - fast
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixture: "code_breaker_known"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: "colour_red"
+- tapOn:
+    id: "colour_orange"
+- tapOn:
+    id: "colour_yellow"
+- tapOn:
+    id: "colour_green"
+- tapOn:
+    id: "check"
+- assertVisible:
+    id: "solved_dialog"
+- tapOn:
+    id: "solved_home"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: "stats"
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: "level_easy_solved"
+    text: "1/1"

@@ -1,6 +1,8 @@
+import CodeBreakerEngine
 import CrosswordEngine
 import FiveLettersEngine
 import KakuroEngine
+import MinesEngine
 import PuzzlesCore
 import SightlinesEngine
 import SlideOutEngine
@@ -23,7 +25,7 @@ struct HistoryEntry: Identifiable {
 @MainActor
 enum AllHistory {
     static var entries: [HistoryEntry] {
-        (sudoku + solitaire + twoTone + sightlines + fiveLetters + kakuro + slideOut + wordWheel + crossword)
+        (sudoku + solitaire + twoTone + sightlines + fiveLetters + kakuro + slideOut + wordWheel + crossword + codeBreaker + mines)
             .sorted { $0.startedAt > $1.startedAt }
     }
 
@@ -90,10 +92,27 @@ enum AllHistory {
                 case .inProgress: "In progress"
                 case .abandoned: "Abandoned"
                 case .revealed: "Solution shown"
+                case .lost: "Lost"
                 }
             return HistoryEntry(
                 id: "kakuro_\(game.id)", tab: .kakuro, title: game.ref.title, startedAt: game.startedAt, time: time(game.elapsedMs),
                 result: withHints(status, game.hints))
+        }
+    }
+
+    private static var codeBreaker: [HistoryEntry] {
+        CodeBreakerStore.shared.history.map { game in
+            HistoryEntry(
+                id: "code_breaker_\(game.id)", tab: .codeBreaker, title: game.title, startedAt: game.startedAt, time: time(game.elapsedMs),
+                result: withHints(game.gameStatus.label, game.hints))
+        }
+    }
+
+    private static var mines: [HistoryEntry] {
+        MinesStore.shared.history.map { game in
+            HistoryEntry(
+                id: "mines_\(game.id)", tab: .mines, title: game.title, startedAt: game.startedAt, time: time(game.elapsedMs),
+                result: withHints(game.gameStatus.label, game.hints))
         }
     }
 
@@ -105,6 +124,7 @@ enum AllHistory {
                 case .inProgress: "In progress"
                 case .abandoned: "Abandoned"
                 case .revealed: "Solution shown"
+                case .lost: "Lost"
                 }
             return HistoryEntry(
                 id: "crossword_\(game.id)", tab: .crossword, title: game.ref.title, startedAt: game.startedAt,
