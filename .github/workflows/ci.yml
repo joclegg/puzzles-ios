@@ -39,13 +39,13 @@ jobs:
           retention-days: 3
 
   e2e:
-    name: Maestro e2e (part ${{ matrix.part }} of 5)
+    name: Maestro e2e (part ${{ matrix.part }} of 10)
     runs-on: macos-26
     needs: build
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     env:
       MAESTRO_CLI_NO_ANALYTICS: "1"
       E2E_APP_PATH: Puzzles.app
@@ -67,7 +67,7 @@ jobs:
         with:
           name: puzzles-app
       - run: ditto -x -k Puzzles.app.zip .
-      - run: e2e/run.sh --part ${{ matrix.part }}/5
+      - run: e2e/run.sh --part ${{ matrix.part }}/10
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
