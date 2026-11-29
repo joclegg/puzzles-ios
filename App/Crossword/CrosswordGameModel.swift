@@ -174,9 +174,6 @@ final class CrosswordGameModel {
         timer = timer.start(nowMs: Self.monotonicNowMs())
         ticker?.cancel()
         ticker = Task {
-            if E2E.freezeClock {
-                return
-            }
             while !Task.isCancelled {
                 elapsedMs = timer.elapsedMs(nowMs: Self.monotonicNowMs())
                 try? await Task.sleep(for: .milliseconds(500))
