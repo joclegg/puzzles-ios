@@ -78,8 +78,10 @@ public struct GameState: Sendable, Equatable {
         maxGuesses - guesses.count
     }
 
-    public func placePeg(_ colour: Int) -> GameState {
-        guard !isOver, let slot = draft.firstIndex(where: { $0 == nil }) else {
+    public func placePeg(_ colour: Int, at target: Int? = nil) -> GameState {
+        guard !isOver, let slot = target ?? draft.firstIndex(where: { $0 == nil }),
+            draft.indices.contains(slot), draft[slot] == nil
+        else {
             return self
         }
         var next = self

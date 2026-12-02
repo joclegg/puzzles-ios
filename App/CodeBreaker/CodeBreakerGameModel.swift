@@ -11,6 +11,8 @@ final class CodeBreakerGameModel {
     private let store: CodeBreakerStore
     private let record: CodeBreakerGameRecord
     private(set) var game: GameState
+    private(set) var selectedSlot: Int?
+    private(set) var selectedColour: Int?
     private(set) var hints: Int
     private(set) var newBest = false
     private(set) var resultSaved = false
@@ -55,12 +57,31 @@ final class CodeBreakerGameModel {
         Int64(ProcessInfo.processInfo.systemUptime * 1000)
     }
 
-    func onColour(_ colour: Int) {
-        move { $0.placePeg(colour) }
+    func onColour(_ colour: Int, colourFirst: Bool) {
+        if colourFirst && selectedSlot == nil {
+            selectedColour = selectedColour == colour ? nil : colour
+            return
+        }
+        selectedColour = nil
+        let slot = selectedSlot
+        selectedSlot = nil
+        move { $0.placePeg(colour, at: slot) }
     }
 
-    func onSlot(_ slot: Int) {
-        move { $0.clearPeg(slot) }
+    func onSlot(_ slot: Int, colourFirst: Bool) {
+        guard !isOver, !game.revealed.contains(slot) else {
+            return
+        }
+        if game.draft[slot] == nil {
+            if colourFirst, let colour = selectedColour {
+                move { $0.placePeg(colour, at: slot) }
+            } else {
+                selectedSlot = slot
+            }
+        } else {
+            selectedSlot = nil
+            move { $0.clearPeg(slot) }
+        }
     }
 
     func onCheck() {
@@ -75,6 +96,7 @@ final class CodeBreakerGameModel {
         guard next != game else {
             return
         }
+        selectedSlot = nil
         game = next
         hints += 1
         persist()
@@ -93,6 +115,8 @@ final class CodeBreakerGameModel {
         guard !isOver else {
             return
         }
+        selectedSlot = nil
+        selectedColour = nil
         game = game.restart()
         timer = GameTimer()
         hints = 0

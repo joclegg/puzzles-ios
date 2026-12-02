@@ -22,7 +22,7 @@ private let rules = [
 ]
 
 private let tutorial = [
-    TourStep(target: "palette", text: "Tap colours to fill your guess from the left. Tap a peg in your guess to take it out."),
+    TourStep(target: "palette", text: "Tap an empty slot to choose where the next colour goes. Tap a filled peg to remove it."),
     TourStep(
         target: "board",
         text:
@@ -45,6 +45,7 @@ struct CodeBreakerGameView: View {
     @State private var settingsOpen = false
 
     @AppStorage(CodeBreakerSettingKey.showTimer) private var showTimer = true
+    @AppStorage(CodeBreakerSettingKey.colourFirst) private var colourFirst = false
     @AppStorage(CodeBreakerSettingKey.showColourNumbers) private var showColourNumbers = false
     @AppStorage(CodeBreakerSettingKey.showHints) private var showHints = false
     @AppStorage(CodeBreakerSettingKey.showTutorial) private var showTutorial = true
@@ -89,12 +90,20 @@ struct CodeBreakerGameView: View {
                     Text(model.isOver ? model.level.label : guessesLeftLabel(model.game.guessesLeft))
                         .font(.subheadline)
                         .accessibilityIdentifier("guesses_left")
-                    CodeBreakerBoardView(game: model.game, over: model.isOver, showNumbers: showColourNumbers, onSlot: model.onSlot)
-                        .anchorPreference(key: TourAnchors.self, value: .bounds) { ["board": $0] }
+                    CodeBreakerBoardView(
+                        game: model.game,
+                        over: model.isOver,
+                        showNumbers: showColourNumbers,
+                        selectedSlot: model.selectedSlot,
+                        onSlot: { model.onSlot($0, colourFirst: colourFirst) }
+                    )
+                    .anchorPreference(key: TourAnchors.self, value: .bounds) { ["board": $0] }
                     if !model.isOver {
                         CodeBreakerPalette(
                             colours: model.game.puzzle.colours, showNumbers: showColourNumbers,
-                            enabled: model.game.draft.contains(nil), onColour: model.onColour
+                            enabled: colourFirst || model.game.draft.contains(nil),
+                            selectedColour: colourFirst ? model.selectedColour : nil,
+                            onColour: { model.onColour($0, colourFirst: colourFirst) }
                         )
                         .anchorPreference(key: TourAnchors.self, value: .bounds) { ["palette": $0] }
                         Button("Check", action: model.onCheck)
