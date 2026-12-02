@@ -32,6 +32,7 @@ struct CodeBreakerBoardView: View {
     let game: GameState
     let over: Bool
     let showNumbers: Bool
+    let selectedSlot: Int?
     let onSlot: (Int) -> Void
 
     private var pegSize: CGFloat {
@@ -66,6 +67,13 @@ struct CodeBreakerBoardView: View {
                             colour: game.draft[slot], showNumber: showNumbers, size: pegSize, highlighted: game.revealed.contains(slot))
                     }
                     .buttonStyle(.plain)
+                    .overlay {
+                        if slot == selectedSlot {
+                            Circle().strokeBorder(CodeBreakerColors.accent, lineWidth: 2).allowsHitTesting(false)
+                        }
+                    }
+                    .disabled(game.revealed.contains(slot))
+                    .accessibilityAddTraits(slot == selectedSlot ? .isSelected : [])
                     .accessibilityIdentifier("peg_slot_\(slot + 1)")
                 } else {
                     CodeBreakerPeg(colour: nil, showNumber: false, size: pegSize)
@@ -107,6 +115,7 @@ struct CodeBreakerPalette: View {
     let colours: Int
     let showNumbers: Bool
     let enabled: Bool
+    let selectedColour: Int?
     let onColour: (Int) -> Void
 
     var body: some View {
@@ -118,6 +127,12 @@ struct CodeBreakerPalette: View {
                     CodeBreakerPeg(colour: colour, showNumber: showNumbers, size: colours > 7 ? 38 : 42)
                 }
                 .buttonStyle(.plain)
+                .overlay {
+                    if colour == selectedColour {
+                        Circle().strokeBorder(CodeBreakerColors.accent, lineWidth: 2).allowsHitTesting(false)
+                    }
+                }
+                .accessibilityAddTraits(colour == selectedColour ? .isSelected : [])
                 .disabled(!enabled)
                 .accessibilityIdentifier("colour_\(CodeBreakerColors.names[colour].lowercased())")
             }

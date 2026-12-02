@@ -47,6 +47,15 @@ struct CodeBreakerTests {
         #expect(codes.allSatisfy { Set($0).count == $0.count })
     }
 
+    @Test("given an empty guess when the third slot is chosen then only that slot fills")
+    func placeInThirdSlot() {
+        let state = GameState(puzzle: puzzle).placePeg(2, at: 2)
+
+        #expect(state.draft == [nil, nil, 2, nil])
+        #expect(state.placePeg(3, at: 2) == state)
+        #expect(state.placePeg(3).draft == [3, nil, 2, nil])
+    }
+
     @Test("given two pegs placed when one is cleared then only that slot empties")
     func clear() {
         // Act

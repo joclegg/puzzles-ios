@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct CodeBreakerSettingsView: View {
+    @AppStorage(CodeBreakerSettingKey.colourFirst) private var colourFirst = false
     @AppStorage(CodeBreakerSettingKey.showColourNumbers) private var showColourNumbers = false
     @AppStorage(CodeBreakerSettingKey.showTimer) private var showTimer = true
     @AppStorage(CodeBreakerSettingKey.showHints) private var showHints = false
@@ -14,6 +15,9 @@ struct CodeBreakerSettingsView: View {
                     toggle(
                         "Number the colours", "Show a number on each peg, so colours are easy to tell apart.",
                         "setting_show_colour_numbers", $showColourNumbers)
+                    toggle(
+                        "Colour first", "Choose a colour, then tap the slot where it goes.",
+                        "setting_colour_first", $colourFirst)
                     toggle("Show the timer", nil, "setting_show_timer", $showTimer)
                     toggle("Hints", "Show the hint button.", "setting_show_hints", $showHints)
                     toggle("How to play", "Show the ? button with the rules and a walkthrough.", "setting_show_tutorial", $showTutorial)

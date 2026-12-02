@@ -21,6 +21,7 @@ enum CodeBreakerColors {
 
 enum CodeBreakerSettingKey {
     static let showTimer = "code_breaker_show_timer"
+    static let colourFirst = "code_breaker_colour_first"
     static let showColourNumbers = "code_breaker_show_colour_numbers"
     static let showHints = "code_breaker_show_hints"
     static let showTutorial = "code_breaker_show_tutorial"

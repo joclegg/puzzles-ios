@@ -164,6 +164,7 @@ enum GameSyncSources {
                 "code_breaker_",
                 [
                     ("showTimer", "show_timer", true), ("showColourNumbers", "show_colour_numbers", false),
+                    ("colourFirst", "colour_first", false),
                     ("showHints", "show_hints", false), ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
                 ])
         ),
