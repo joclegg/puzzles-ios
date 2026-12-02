@@ -97,7 +97,7 @@ struct CodeBreakerGameView: View {
                         selectedSlot: model.selectedSlot,
                         onSlot: { model.onSlot($0, colourFirst: colourFirst) }
                     )
-                        .anchorPreference(key: TourAnchors.self, value: .bounds) { ["board": $0] }
+                    .anchorPreference(key: TourAnchors.self, value: .bounds) { ["board": $0] }
                     if !model.isOver {
                         CodeBreakerPalette(
                             colours: model.game.puzzle.colours, showNumbers: showColourNumbers,
