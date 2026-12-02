@@ -101,7 +101,7 @@ struct CodeBreakerGameView: View {
                     if !model.isOver {
                         CodeBreakerPalette(
                             colours: model.game.puzzle.colours, showNumbers: showColourNumbers,
-                            enabled: model.game.draft.contains(nil),
+                            enabled: colourFirst || model.game.draft.contains(nil),
                             selectedColour: colourFirst ? model.selectedColour : nil,
                             onColour: { model.onColour($0, colourFirst: colourFirst) }
                         )

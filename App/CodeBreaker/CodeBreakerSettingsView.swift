@@ -15,9 +15,20 @@ struct CodeBreakerSettingsView: View {
                     toggle(
                         "Number the colours", "Show a number on each peg, so colours are easy to tell apart.",
                         "setting_show_colour_numbers", $showColourNumbers)
-                    toggle(
-                        "Colour first", "Choose a colour, then tap the slot where it goes.",
-                        "setting_colour_first", $colourFirst)
+                    Text("Entering colours").font(.headline)
+                    Picker("Entering colours", selection: $colourFirst) {
+                        Text("Fill from left").tag(false)
+                        Text("Colour first").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("setting_colour_first")
+                    Text(
+                        colourFirst
+                            ? "Choose a colour, then tap each empty slot where it goes."
+                            : "Choose a colour to fill the next empty slot, or tap an empty slot first."
+                    )
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                     toggle("Show the timer", nil, "setting_show_timer", $showTimer)
                     toggle("Hints", "Show the hint button.", "setting_show_hints", $showHints)
                     toggle("How to play", "Show the ? button with the rules and a walkthrough.", "setting_show_tutorial", $showTutorial)

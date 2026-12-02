@@ -74,7 +74,6 @@ final class CodeBreakerGameModel {
         }
         if game.draft[slot] == nil {
             if colourFirst, let colour = selectedColour {
-                selectedColour = nil
                 move { $0.placePeg(colour, at: slot) }
             } else {
                 selectedSlot = slot
@@ -86,7 +85,6 @@ final class CodeBreakerGameModel {
     }
 
     func onCheck() {
-        selectedColour = nil
         move { $0.submit() }
     }
 
@@ -99,7 +97,6 @@ final class CodeBreakerGameModel {
             return
         }
         selectedSlot = nil
-        selectedColour = nil
         game = next
         hints += 1
         persist()
