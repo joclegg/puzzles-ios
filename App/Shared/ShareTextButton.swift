@@ -25,7 +25,7 @@ extension SettingsTab {
         }
         let medals = dailyDayMap.mapValues(\.medal)
         return PuzzlesCore.dailiesShareText(
-            game: rawValue, date: date, medal: medals[date] ?? .none, body: body,
+            game: displayName, date: date, medal: medals[date] ?? .none, body: body,
             lastSeven: lastSevenMedals(medals, ending: date))
     }
 
@@ -44,7 +44,7 @@ extension SettingsTab {
     @MainActor
     func sizeRecordsText(_ rows: [(label: String, solved: Int, bestMs: Int64?)]) -> String {
         recordsShareText(
-            game: rawValue,
+            game: displayName,
             lines: rows.compactMap { row in row.bestMs.map { recordLine(label: row.label, bestMs: $0) } },
             summary: solvedSummary(count: rows.reduce(0) { $0 + $1.solved }, streak: dailyStreak))
     }

@@ -5,7 +5,6 @@ import UIKit
 struct LauncherView: View {
     private struct Entry: Identifiable {
         let id: String
-        let name: String
         let detail: String
         let icon: AnyView
         let light: UInt32
@@ -23,64 +22,65 @@ struct LauncherView: View {
         }
     }
 
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     @State private var signingIn = false
 
     private let entries = [
         Entry(
-            id: "sudoku", name: "Sudoku", detail: "Classic and killer, from 6x6 to evil", icon: AnyView(SudokuGameIcon()), light: 0x1565D8,
+            id: "sudoku", detail: "Classic and killer, from 6x6 to evil", icon: AnyView(SudokuGameIcon()), light: 0x1565D8,
             dark: 0x7DB5FF,
             home: SudokuGame.home, fixture: SudokuGame.fixture, banks: ["sudoku/"]
         ),
         Entry(
-            id: "solitaire", name: "Solitaire", detail: "Klondike, draw 1 or 3, or reverse", icon: AnyView(SolitaireGameIcon()),
+            id: "solitaire", detail: "Klondike, draw 1 or 3, or reverse", icon: AnyView(SolitaireGameIcon()),
             light: 0x2E8B57,
             dark: 0x5CC58A,
             home: SolitaireGame.home, fixture: SolitaireGame.fixture
         ),
         Entry(
-            id: "two_tone", name: "Two Tone", detail: "Fill the grid red and blue, three simple rules", icon: AnyView(TwoToneGameIcon()),
+            id: "two_tone", detail: "Fill the grid red and blue, three simple rules", icon: AnyView(TwoToneGameIcon()),
             light: 0xE0603F, dark: 0xEC7F62,
             home: TwoToneGame.home, fixture: TwoToneGame.fixture
         ),
         Entry(
-            id: "sightlines", name: "Sightlines", detail: "Blue dots count what they can see", icon: AnyView(SightlinesGameIcon()),
+            id: "sightlines", detail: "Blue dots count what they can see", icon: AnyView(SightlinesGameIcon()),
             light: 0x2A93B3, dark: 0x52BDDC,
             home: SightlinesGame.home, fixture: SightlinesGame.fixture
         ),
         Entry(
-            id: "five_letters", name: "Five Letters", detail: "Guess the word in six tries, a new one every day",
+            id: "five_letters", detail: "Guess the word in six tries, a new one every day",
             icon: AnyView(FiveLettersGameIcon()),
             light: 0x4F9A53, dark: 0x72BF6D,
             home: FiveLettersGame.home, fixture: FiveLettersGame.fixture, banks: ["words/"]
         ),
         Entry(
-            id: "kakuro", name: "Kakuro", detail: "Cross sums: runs of different digits that add up", icon: AnyView(KakuroGameIcon()),
+            id: "kakuro", detail: "Cross sums: runs of different digits that add up", icon: AnyView(KakuroGameIcon()),
             light: 0x7C5CD6, dark: 0xA993F2,
             home: KakuroGame.home, fixture: KakuroGame.fixture, banks: ["kakuro/"]
         ),
         Entry(
-            id: "slide_out", name: "Slide Out", detail: "Slide the blocks to free the red one", icon: AnyView(SlideOutGameIcon()),
+            id: "slide_out", detail: "Slide the blocks to free the red one", icon: AnyView(SlideOutGameIcon()),
             light: 0xC27A2C, dark: 0xE3A85C,
             home: SlideOutGame.home, fixture: SlideOutGame.fixture, banks: ["slideout/"]
         ),
         Entry(
-            id: "word_wheel", name: "Word Wheel", detail: "Swipe the letters to fill the crossword", icon: AnyView(WordWheelGameIcon()),
+            id: "word_wheel", detail: "Swipe the letters to fill the crossword", icon: AnyView(WordWheelGameIcon()),
             light: 0x4F5BD5, dark: 0x939BFF,
             home: WordWheelGame.home, fixture: WordWheelGame.fixture, banks: ["wordwheel/"]
         ),
         Entry(
-            id: "crossword", name: "Crossword", detail: "A British quick crossword, a new grid every day",
+            id: "crossword", detail: "A British quick crossword, a new grid every day",
             icon: AnyView(CrosswordGameIcon()),
             light: 0x2E7D9A, dark: 0x6FB8D2,
             home: CrosswordGame.home, fixture: CrosswordGame.fixture, banks: ["crossword/"]
         ),
         Entry(
-            id: "code_breaker", name: "Code Breaker", detail: "Crack the hidden colour code in ten guesses",
+            id: "code_breaker", detail: "Crack the hidden colour code in ten guesses",
             icon: AnyView(CodeBreakerGameIcon()), light: 0xB8467A, dark: 0xEF8FBB,
             home: CodeBreakerGame.home, fixture: CodeBreakerGame.fixture
         ),
         Entry(
-            id: "mines", name: "Mines", detail: "Clear the board, no guessing needed", icon: AnyView(MinesGameIcon()),
+            id: "mines", detail: "Clear the board, no guessing needed", icon: AnyView(MinesGameIcon()),
             light: 0x5B7083, dark: 0x9FB4C8,
             home: MinesGame.home, fixture: MinesGame.fixture
         ),
@@ -188,7 +188,7 @@ struct LauncherView: View {
                 .background(Color(.systemBackground), in: .rect(cornerRadius: 20))
                 .shadow(radius: 1)
             VStack(alignment: .leading) {
-                Text(entry.name).font(.title3.weight(.medium))
+                Text(AlternativeNames.name(for: entry.tab, enabled: alternativeNames)).font(.title3.weight(.medium))
                 Text(entry.detail).font(.subheadline).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -10,6 +10,7 @@ enum MinesRoute: Hashable {
 }
 
 struct MinesHomeView: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     var fixture: PuzzleRef?
 
     @State private var store = MinesStore.shared
@@ -99,7 +100,8 @@ struct MinesHomeView: View {
 
     private var header: some View {
         HStack(spacing: 4) {
-            Text("Mines").font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.7)
+            Text(AlternativeNames.name(for: .mines, enabled: alternativeNames))
+                .font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.7)
             Spacer()
             DailyCalendarButton(tab: .mines)
             headerButton("chart.bar", "Stats", "stats") { route = .stats }

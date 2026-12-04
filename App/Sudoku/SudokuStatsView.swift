@@ -35,7 +35,7 @@ struct SudokuStatsView: View {
         }
         let solved = bests.reduce(0) { $0 + $1.completed }
         return recordsShareText(
-            game: SettingsTab.sudoku.rawValue, lines: lines,
+            game: SettingsTab.sudoku.displayName, lines: lines,
             summary: solvedSummary(count: solved, streak: SettingsTab.sudoku.dailyStreak))
     }
 

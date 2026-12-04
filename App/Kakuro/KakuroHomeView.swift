@@ -3,6 +3,7 @@ import PuzzlesCore
 import SwiftUI
 
 struct KakuroHomeView: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     let navigator: KakuroNavigator
     let onBack: () -> Void
 
@@ -50,7 +51,7 @@ struct KakuroHomeView: View {
     private var header: some View {
         HStack(spacing: 0) {
             KakuroBackButton(action: onBack)
-            Text("Kakuro").font(.largeTitle)
+            Text(AlternativeNames.name(for: .kakuro, enabled: alternativeNames)).font(.largeTitle)
             Spacer()
             DailyCalendarButton(tab: .kakuro)
             headerButton("chart.bar", "Stats", "stats") { navigator.path.append(.stats) }

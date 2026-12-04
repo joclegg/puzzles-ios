@@ -190,7 +190,7 @@ struct AllHistoryView: View {
     private func row(_ entry: HistoryEntry) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.tab.rawValue).font(.caption.weight(.semibold)).foregroundStyle(entry.tab.accent)
+                Text(entry.tab.displayName).font(.caption.weight(.semibold)).foregroundStyle(entry.tab.accent)
                 Text(entry.title).font(.subheadline.weight(.medium))
                 Text(Self.dateFormat.string(from: Date(timeIntervalSince1970: Double(entry.startedAt) / 1000)))
                     .font(.caption)

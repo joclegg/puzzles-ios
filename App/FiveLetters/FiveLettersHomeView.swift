@@ -7,6 +7,7 @@ struct FiveLettersGameRoute: Hashable, Identifiable {
 }
 
 struct FiveLettersHomeView: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     var fixture: WordRef?
 
     private let theme = FiveLettersTheme()
@@ -38,7 +39,7 @@ struct FiveLettersHomeView: View {
                 .padding(.horizontal, 4)
         } dialog: {
         }
-        .fiveLettersHeader("Five Letters")
+        .fiveLettersHeader(AlternativeNames.name(for: .fiveLetters, enabled: alternativeNames))
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 DailyCalendarButton(tab: .fiveLetters)

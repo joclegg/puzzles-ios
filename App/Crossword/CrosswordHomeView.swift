@@ -3,6 +3,7 @@ import PuzzlesCore
 import SwiftUI
 
 struct CrosswordHomeView: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     let navigator: CrosswordNavigator
     let onBack: () -> Void
 
@@ -50,7 +51,7 @@ struct CrosswordHomeView: View {
     private var header: some View {
         HStack(spacing: 0) {
             CrosswordBackButton(action: onBack)
-            Text("Crossword").font(.largeTitle)
+            Text(AlternativeNames.name(for: .crossword, enabled: alternativeNames)).font(.largeTitle)
             Spacer()
             DailyCalendarButton(tab: .crossword)
             headerButton("chart.bar", "Stats", "stats") { navigator.path.append(.stats) }

@@ -34,7 +34,7 @@ struct FiveLettersStatsView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 ShareTextButton(
                     text: recordsShareText(
-                        game: SettingsTab.fiveLetters.rawValue, lines: guessChartLines(counts: stats.guessCounts),
+                        game: SettingsTab.fiveLetters.displayName, lines: guessChartLines(counts: stats.guessCounts),
                         summary: fiveLettersSummary(
                             won: stats.won, played: stats.played,
                             streak: DailyStreak(current: stats.currentStreak, longest: stats.maxStreak))),

@@ -3,6 +3,7 @@ import SwiftUI
 import WordWheelEngine
 
 struct WordWheelHomeView: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     var fixture: PuzzleRef?
 
     @State private var openGame: Int64?
@@ -17,7 +18,7 @@ struct WordWheelHomeView: View {
 
     var body: some View {
         content
-            .navigationTitle("Word Wheel")
+            .navigationTitle(AlternativeNames.name(for: .wordWheel, enabled: alternativeNames))
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     DailyCalendarButton(tab: .wordWheel)
