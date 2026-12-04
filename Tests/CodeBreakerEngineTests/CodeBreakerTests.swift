@@ -10,6 +10,13 @@ struct CodeBreakerTests {
         colours.reduce(state) { $0.placePeg($1) }.submit()
     }
 
+    @Test("given a solved code when shared then the score and feedback are included")
+    func sharedResult() {
+        let state = guess(guess(GameState(puzzle: puzzle), [0, 2, 4, 5]), puzzle.code)
+
+        #expect(state.shareText(title: "Easy") == "Easy 2/10\n🟩🟨⬛⬛\n🟩🟩🟩🟩")
+    }
+
     @Test(
         "given a code and a guess when scored then the pegs count right places and wrong places",
         arguments: [

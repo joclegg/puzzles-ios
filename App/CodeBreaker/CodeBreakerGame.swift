@@ -29,14 +29,18 @@ enum CodeBreakerGame: GameDefinition {
         open: { date, level in
             String(await CodeBreakerStore.shared.openDaily(date: date, level: level))
         },
-        share: { date, level in
-            let store = CodeBreakerStore.shared
-            let id = PuzzleRef.dailyId(date: date, level: level)
-            return DailyShareEntry(
-                label: level.label,
-                timeMs: store.history.filter { $0.puzzleId == id && $0.gameStatus == .solved }.map(\.elapsedMs).min(),
-                bestMs: store.stats.first { $0.level == level }?.bestMs
-            )
+        shareBody: { date in
+            let history = CodeBreakerStore.shared.history
+            return Level.allCases.map { level in
+                let id = PuzzleRef.dailyId(date: date, level: level)
+                guard let saved = history.first(where: {
+                    $0.puzzleId == id && ($0.gameStatus == .solved || $0.gameStatus == .lost)
+                }), let ref = saved.ref else {
+                    return dailyShareLine(DailyShareEntry(label: level.label, timeMs: nil))
+                }
+                return GameState.replay(puzzle: ref.puzzle, progress: ProgressCodec.decode(saved.changes))
+                    .shareText(title: level.label)
+            }
         }
     )
 
