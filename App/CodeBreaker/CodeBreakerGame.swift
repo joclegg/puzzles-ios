@@ -33,9 +33,9 @@ enum CodeBreakerGame: GameDefinition {
             let history = CodeBreakerStore.shared.history
             return Level.allCases.map { level in
                 let id = PuzzleRef.dailyId(date: date, level: level)
-                guard let saved = history.first(where: {
-                    $0.puzzleId == id && ($0.gameStatus == .solved || $0.gameStatus == .lost)
-                }), let ref = saved.ref else {
+                guard let saved = history.first(where: { $0.puzzleId == id && ($0.gameStatus == .solved || $0.gameStatus == .lost) }),
+                    let ref = saved.ref
+                else {
                     return dailyShareLine(DailyShareEntry(label: level.label, timeMs: nil))
                 }
                 return GameState.replay(puzzle: ref.puzzle, progress: ProgressCodec.decode(saved.changes))
