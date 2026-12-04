@@ -14,7 +14,7 @@ struct CodeBreakerTests {
     func sharedResult() {
         let state = guess(guess(GameState(puzzle: puzzle), [0, 2, 4, 5]), puzzle.code)
 
-        #expect(state.shareText(title: "Easy") == "Easy 2/10\n🟩🟨⬛⬛\n🟩🟩🟩🟩")
+        #expect(state.shareText(title: "Easy", duration: "0:42") == "Easy 2/10 · 0:42\n🟩🟨⬛⬛\n🟩🟩🟩🟩")
     }
 
     @Test(

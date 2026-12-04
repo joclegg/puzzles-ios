@@ -78,7 +78,7 @@ public struct GameState: Sendable, Equatable {
         maxGuesses - guesses.count
     }
 
-    public func shareText(title: String) -> String {
+    public func shareText(title: String, duration: String) -> String {
         let score = isSolved ? String(guesses.count) : "X"
         let grid = guesses.map { guess in
             let marks = feedback(code: puzzle.code, guess: guess)
@@ -86,7 +86,7 @@ public struct GameState: Sendable, Equatable {
                 + String(repeating: "🟨", count: marks.partial)
                 + String(repeating: "⬛", count: puzzle.pegs - marks.exact - marks.partial)
         }
-        return (["\(title) \(score)/\(maxGuesses)"] + grid).joined(separator: "\n")
+        return (["\(title) \(score)/\(maxGuesses) · \(duration)"] + grid).joined(separator: "\n")
     }
 
     public func placePeg(_ colour: Int, at target: Int? = nil) -> GameState {

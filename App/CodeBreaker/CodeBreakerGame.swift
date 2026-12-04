@@ -39,7 +39,7 @@ enum CodeBreakerGame: GameDefinition {
                     return dailyShareLine(DailyShareEntry(label: level.label, timeMs: nil))
                 }
                 return GameState.replay(puzzle: ref.puzzle, progress: ProgressCodec.decode(saved.changes))
-                    .shareText(title: level.label)
+                    .shareText(title: level.label, duration: formatDuration(saved.elapsedMs))
             }
         }
     )
