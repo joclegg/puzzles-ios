@@ -14,6 +14,7 @@ enum SightlinesScreen: Hashable, Identifiable {
 }
 
 struct SightlinesHomeView: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     var fixture: PuzzleRef?
     private let store = SightlinesStore.shared
     @State private var screen: SightlinesScreen?
@@ -48,7 +49,7 @@ struct SightlinesHomeView: View {
                 resumeDialog(saved)
             }
         }
-        .navigationTitle("Sightlines")
+        .navigationTitle(AlternativeNames.name(for: .sightlines, enabled: alternativeNames))
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 DailyCalendarButton(tab: .sightlines)

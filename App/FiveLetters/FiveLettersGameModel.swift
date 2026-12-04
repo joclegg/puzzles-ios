@@ -26,7 +26,7 @@ final class FiveLettersGameModel {
     }
 
     var title: String {
-        saved?.ref.title ?? ""
+        saved.map { AlternativeNames.fiveLettersTitle($0.ref.title) } ?? ""
     }
 
     var isDated: Bool {

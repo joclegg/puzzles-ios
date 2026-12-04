@@ -48,7 +48,7 @@ struct SlideOutStatsView: View {
             return recordLine(label: level.label, bestMs: best, fewestMoves: atLevel.map(\.moveCount).min())
         }
         return recordsShareText(
-            game: SettingsTab.slideOut.rawValue, lines: lines,
+            game: SettingsTab.slideOut.displayName, lines: lines,
             summary: solvedSummary(count: solved.count, streak: SettingsTab.slideOut.dailyStreak))
     }
 

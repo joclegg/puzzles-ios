@@ -30,7 +30,7 @@ struct SolitaireStatsView: View {
     private var recordsText: String {
         let modes = store.stats()
         return recordsShareText(
-            game: SettingsTab.solitaire.rawValue,
+            game: SettingsTab.solitaire.displayName,
             lines: solitaireRecordLines(
                 fastestMs: modes.compactMap(\.bestMs).min(), fewestMoves: modes.compactMap(\.fewestMoves).min()),
             summary: solitaireSummary(

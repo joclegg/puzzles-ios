@@ -3,6 +3,7 @@ import SudokuEngine
 import SwiftUI
 
 struct SudokuHomeView: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     @Environment(SudokuNavigator.self) private var navigator
     @Environment(\.sudokuPalette) private var palette
     @State private var mode = GameMode.classic
@@ -44,7 +45,7 @@ struct SudokuHomeView: View {
     private var header: some View {
         HStack(spacing: 0) {
             SudokuBackButton(action: navigator.back)
-            Text("Sudoku").font(.largeTitle.weight(.regular))
+            Text(AlternativeNames.name(for: .sudoku, enabled: alternativeNames)).font(.largeTitle.weight(.regular))
             Spacer()
             DailyCalendarButton(tab: .sudoku)
             SudokuIconButton(symbol: "chart.bar", label: "Best times", id: "stats") { navigator.push(.stats) }

@@ -10,6 +10,7 @@ enum TwoToneRoute: Hashable {
 }
 
 struct TwoToneHomeView: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     var fixture: PuzzleRef?
 
     @State private var store = TwoToneStore.shared
@@ -99,7 +100,8 @@ struct TwoToneHomeView: View {
 
     private var header: some View {
         HStack(spacing: 4) {
-            Text("Two Tone").font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.7)
+            Text(AlternativeNames.name(for: .twoTone, enabled: alternativeNames))
+                .font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.7)
             Spacer()
             DailyCalendarButton(tab: .twoTone)
             headerButton("chart.bar", "Stats", "stats") { route = .stats }

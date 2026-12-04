@@ -32,7 +32,7 @@ struct GameDaily {
     }
 
     var labelWithGame: String {
-        "\(tab.rawValue) \(tab == .sudoku ? calendarLabel : label)"
+        "\(tab.displayName) \(tab == .sudoku ? calendarLabel : label)"
     }
 }
 

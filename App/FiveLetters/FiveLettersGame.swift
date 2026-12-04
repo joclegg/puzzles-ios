@@ -68,7 +68,7 @@ enum FiveLettersGame: GameDefinition {
         guard game.status == .won || game.status == .lost else {
             return nil
         }
-        return game.gameState.shareText(title: game.ref.title)
+        return game.gameState.shareText(title: AlternativeNames.fiveLettersTitle(game.ref.title))
     }
 
     @MainActor

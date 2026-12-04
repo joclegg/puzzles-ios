@@ -15,6 +15,7 @@ private enum DealKind {
 }
 
 struct SolitaireHomeView: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     private let startDeal: DealRef?
 
     @State private var store = SolitaireStore.shared
@@ -80,7 +81,7 @@ struct SolitaireHomeView: View {
     private var header: some View {
         HStack(spacing: 0) {
             SolitaireBackButton { dismiss() }
-            Text("Solitaire")
+            Text(AlternativeNames.name(for: .solitaire, enabled: alternativeNames))
                 .font(.largeTitle)
                 .frame(maxWidth: .infinity, alignment: .leading)
             DailyCalendarButton(tab: .solitaire)

@@ -11,6 +11,7 @@ enum SlideOutRoute: Hashable {
 }
 
 struct SlideOutHomeView: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     var fixture: PuzzleRef?
 
     @Environment(\.dismiss) private var dismiss
@@ -64,7 +65,8 @@ struct SlideOutHomeView: View {
     private var header: some View {
         HStack(spacing: 0) {
             SlideOutBackButton { dismiss() }
-            Text("Slide Out").font(.largeTitle).lineLimit(1).minimumScaleFactor(0.7)
+            Text(AlternativeNames.name(for: .slideOut, enabled: alternativeNames))
+                .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.7)
             Spacer()
             DailyCalendarButton(tab: .slideOut).id(games.count { $0.gameStatus == .solved })
             SlideOutIconButton(systemName: "chart.bar", label: "Stats", id: "stats") { route = .stats }

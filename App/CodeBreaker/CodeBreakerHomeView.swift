@@ -10,6 +10,7 @@ enum CodeBreakerRoute: Hashable {
 }
 
 struct CodeBreakerHomeView: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     var fixture: PuzzleRef?
 
     @State private var store = CodeBreakerStore.shared
@@ -99,7 +100,8 @@ struct CodeBreakerHomeView: View {
 
     private var header: some View {
         HStack(spacing: 4) {
-            Text("Code Breaker").font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.7)
+            Text(AlternativeNames.name(for: .codeBreaker, enabled: alternativeNames))
+                .font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.7)
             Spacer()
             DailyCalendarButton(tab: .codeBreaker)
             headerButton("chart.bar", "Stats", "stats") { route = .stats }

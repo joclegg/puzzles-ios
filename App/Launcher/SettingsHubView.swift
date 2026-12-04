@@ -93,6 +93,7 @@ struct SettingsHubView: View {
     var sudokuMode = GameMode.classic
     var onBack: (() -> Void)?
 
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     @State private var tab: SettingsTab
     @Environment(\.dismiss) private var dismiss
 
@@ -142,7 +143,7 @@ struct SettingsHubView: View {
                             tab = option
                         } label: {
                             VStack(spacing: 6) {
-                                Text(option.rawValue)
+                                Text(AlternativeNames.name(for: option, enabled: alternativeNames))
                                     .foregroundStyle(tab == option ? option.accent : .secondary)
                                 Capsule().fill(tab == option ? option.accent : .clear).frame(height: 3)
                             }
@@ -166,6 +167,10 @@ struct SettingsHubView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     SudokuGeneralSettings()
+                    Toggle("Alternative names", isOn: $alternativeNames)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .accessibilityIdentifier("setting_alternative_names")
                     AccountSettings()
                     PrivacyPolicyLink()
                 }
