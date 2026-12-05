@@ -31,13 +31,26 @@ enum MinesGame: GameDefinition {
         share: { date, level in
             let store = MinesStore.shared
             let id = PuzzleRef.dailyId(date: date, level: level)
+            let attempts = store.history.filter { $0.puzzleId == id }
+            let time = attempts.filter { $0.gameStatus == .solved }.map(\.elapsedMs).min()
+            let openedSquares = time == nil ? lossProgress(attempts) : nil
             return DailyShareEntry(
                 label: level.label,
-                timeMs: store.history.filter { $0.puzzleId == id && $0.gameStatus == .solved }.map(\.elapsedMs).min(),
-                bestMs: store.stats.first { $0.level == level }?.bestMs
+                timeMs: time,
+                bestMs: store.stats.first { $0.level == level }?.bestMs,
+                openedSquares: openedSquares
             )
         }
     )
+
+    @MainActor
+    private static func lossProgress(_ attempts: [MinesGameRecord]) -> Int? {
+        guard let loss = attempts.first(where: { $0.gameStatus == .lost }), let ref = loss.ref else {
+            return nil
+        }
+        let game = GameState.replay(board: ref.puzzle, moves: MoveCodec.decode(loss.changes))
+        return game.isLost ? game.opened.filter { $0 }.count : nil
+    }
 
     @MainActor
     static func home() -> AnyView {

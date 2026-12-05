@@ -5,12 +5,14 @@ public struct DailyShareEntry: Sendable, Equatable {
     public let timeMs: Int64?
     public let bestMs: Int64?
     public let moves: Int?
+    public let openedSquares: Int?
 
-    public init(label: String, timeMs: Int64?, bestMs: Int64? = nil, moves: Int? = nil) {
+    public init(label: String, timeMs: Int64?, bestMs: Int64? = nil, moves: Int? = nil, openedSquares: Int? = nil) {
         self.label = label
         self.timeMs = timeMs
         self.bestMs = bestMs
         self.moves = moves
+        self.openedSquares = openedSquares
     }
 }
 
@@ -52,6 +54,9 @@ public func medalSquare(_ medal: Medal) -> String {
 
 public func dailyShareLine(_ entry: DailyShareEntry) -> String {
     guard let time = entry.timeMs else {
+        if let openedSquares = entry.openedSquares {
+            return "\(entry.label) · Lost · Squares opened: \(openedSquares)"
+        }
         return "\(entry.label) ⬛"
     }
     var line = "\(entry.label) \(formatDuration(time))"
