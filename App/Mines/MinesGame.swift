@@ -54,7 +54,7 @@ enum MinesGame: GameDefinition {
         }
         let opened = game.opened.filter { $0 }.count
         let safe = game.board.cells - game.board.mineTotal
-        return "\(label) · Lost · \(opened)/\(safe) safe squares opened"
+        return "\(label) \(opened)/\(safe)"
     }
 
     @MainActor
