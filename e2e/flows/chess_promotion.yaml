@@ -7,10 +7,15 @@ tags:
     clearState: true
     arguments:
       fixture: "chess_promotion"
-- waitForAnimationToEnd:
-    timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: "chess_status"
+    timeout: 120000
 - tapOn:
     id: "square_b7"
+- assertVisible:
+    id: "square_b7"
+    text: ".*selected.*"
 - tapOn:
     id: "square_b8"
 - assertVisible:

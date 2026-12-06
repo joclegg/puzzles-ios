@@ -5,8 +5,10 @@ name: Chess - a wrong move is taken back and counted, and the opponent answers r
     clearState: true
     arguments:
       fixture: "chess_tactic"
-- waitForAnimationToEnd:
-    timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: "chess_status"
+    timeout: 120000
 - tapOn:
     id: "square_d3"
 - tapOn:

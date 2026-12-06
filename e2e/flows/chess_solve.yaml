@@ -7,8 +7,10 @@ tags:
     clearState: true
     arguments:
       fixture: "chess_mate_in_one"
-- waitForAnimationToEnd:
-    timeout: 1500
+- extendedWaitUntil:
+    visible:
+      id: "chess_status"
+    timeout: 120000
 - assertVisible:
     id: "chess_status"
     text: "Black to play, mate in 1"
