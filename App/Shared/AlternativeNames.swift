@@ -25,7 +25,7 @@ enum AlternativeNames {
             .sudoku: numbers[0], .kakuro: numbers[1],
             .fiveLetters: words[0], .wordWheel: words[1], .crossword: words[2],
             .mines: random.nextBool() ? "Shortsightedlines" : "Oopsquares",
-            .codeBreaker: "Colour Words", .slideOut: "Rectangles", .solitaire: "Card Stacks",
+            .codeBreaker: "Colour Words", .slideOut: "Rectangles", .solitaire: "Card Stacks", .chess: "Horse Squares",
         ]
     }
 

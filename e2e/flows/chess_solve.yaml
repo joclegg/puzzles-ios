@@ -1,0 +1,23 @@
+appId: com.joclegg.puzzles
+name: Chess - a mate in one is solved first try with the black pieces
+tags:
+  - fast
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixture: "chess_mate_in_one"
+- waitForAnimationToEnd:
+    timeout: 1500
+- assertVisible:
+    id: "chess_status"
+    text: "Black to play, mate in 1"
+- tapOn:
+    id: "square_d5"
+- tapOn:
+    id: "square_g2"
+- assertVisible:
+    id: "solved_dialog"
+- assertVisible:
+    id: "solved_mistakes"
+    text: "None, first try!"

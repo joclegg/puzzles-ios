@@ -1,6 +1,6 @@
 # puzzles-ios
 
-Puzzles is a collection of eleven logic and word games for iPhone that play fully offline once their puzzles are downloaded. This is the iOS app; [puzzles-android](https://github.com/joclegg/puzzles-android) and [puzzles-web](https://github.com/joclegg/puzzles-web) have the same games, and an optional sign-in syncs scores and history across all three.
+Puzzles is a collection of twelve logic and word games for iPhone that play fully offline once their puzzles are downloaded. This is the iOS app; [puzzles-android](https://github.com/joclegg/puzzles-android) and [puzzles-web](https://github.com/joclegg/puzzles-web) have the same games, and an optional sign-in syncs scores and history across all three.
 
 ## The games
 
@@ -15,6 +15,7 @@ Puzzles is a collection of eleven logic and word games for iPhone that play full
 - **Crossword**: British quick crosswords, small to large
 - **Code Breaker**: crack the hidden colour code in ten guesses
 - **Mines**: clear the board without touching a mine, no guessing needed
+- **Chess**: find the winning moves in positions from real games, with puzzles from the Lichess database
 
 Every game has daily puzzles, stats and a history, and a shared calendar tracks the dailies.
 

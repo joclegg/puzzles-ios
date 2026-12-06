@@ -236,6 +236,16 @@ enum GameSyncSources {
                 ])
         ),
         SettingsBridge(
+            game: "chess",
+            fields: prefixed(
+                "chess_",
+                [
+                    ("showTimer", "show_timer", true), ("showCoordinates", "show_coordinates", true),
+                    ("showHints", "show_hints", false), ("showTutorial", "show_tutorial", true),
+                    ("allowReveal", "allow_reveal", false),
+                ])
+        ),
+        SettingsBridge(
             game: "wordWheel",
             fields: prefixed(
                 "word_wheel_",

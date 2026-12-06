@@ -1,0 +1,38 @@
+appId: com.joclegg.puzzles
+name: Chess - a daily opens, and reopens the same game
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixture: "chess_daily_beginner"
+- extendedWaitUntil:
+    visible:
+      id: "game_chess"
+    timeout: 120000
+- scrollUntilVisible:
+    element:
+      id: "game_chess"
+    centerElement: true
+- tapOn:
+    id: "game_chess"
+- tapOn:
+    id: "daily_beginner"
+- assertVisible:
+    id: "game_title"
+    text: "Daily.*Beginner"
+- tapOn:
+    id: "back"
+- tapOn:
+    id: "daily_beginner"
+- assertVisible:
+    id: "game_title"
+    text: "Daily.*Beginner"
+- tapOn:
+    id: "back"
+- tapOn:
+    id: "history"
+- assertVisible:
+    id: "history_item"
+- assertNotVisible:
+    id: "history_item"
+    index: 1

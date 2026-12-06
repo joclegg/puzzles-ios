@@ -1,3 +1,4 @@
+import ChessEngine
 import CodeBreakerEngine
 import CrosswordEngine
 import FiveLettersEngine
@@ -25,7 +26,8 @@ struct HistoryEntry: Identifiable {
 @MainActor
 enum AllHistory {
     static var entries: [HistoryEntry] {
-        (sudoku + solitaire + twoTone + sightlines + fiveLetters + kakuro + slideOut + wordWheel + crossword + codeBreaker + mines)
+        (sudoku + solitaire + twoTone + sightlines + fiveLetters + kakuro + slideOut + wordWheel + crossword + codeBreaker + mines
+            + chess)
             .sorted { $0.startedAt > $1.startedAt }
     }
 
@@ -138,6 +140,15 @@ enum AllHistory {
             HistoryEntry(
                 id: "slide_out_\(game.id)", tab: .slideOut, title: game.title, startedAt: game.startedAt, time: time(game.elapsedMs),
                 result: "\(game.gameStatus.label) · \(game.moveCount) moves")
+        }
+    }
+
+    private static var chess: [HistoryEntry] {
+        let records = ChessStore.context.fetchOrEmpty(FetchDescriptor<ChessGameRecord>())
+        return records.map { game in
+            HistoryEntry(
+                id: "chess_\(game.id)", tab: .chess, title: game.title, startedAt: game.startedAt, time: time(game.elapsedMs),
+                result: "\(game.gameStatus.label) · \(mistakesText(game.mistakes))")
         }
     }
 

@@ -15,6 +15,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case crossword = "Crossword"
     case codeBreaker = "Code Breaker"
     case mines = "Mines"
+    case chess = "Chess"
 
     var id: Self {
         self
@@ -46,6 +47,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
             "code_breaker"
         case .mines:
             "mines"
+        case .chess:
+            "chess"
         }
     }
 
@@ -74,6 +77,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
                 (0xB8467A, 0xEF8FBB)
             case .mines:
                 (0x5B7083, 0x9FB4C8)
+            case .chess:
+                (0x4A7A52, 0x8CC296)
             }
         return Color(
             uiColor: UIColor { traits in
@@ -197,6 +202,8 @@ struct SettingsHubView: View {
             CodeBreakerSettingsView()
         case .mines:
             MinesSettingsView()
+        case .chess:
+            ChessSettingsView {}
         }
     }
 }

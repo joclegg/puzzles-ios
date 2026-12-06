@@ -84,6 +84,10 @@ struct LauncherView: View {
             light: 0x5B7083, dark: 0x9FB4C8,
             home: MinesGame.home, fixture: MinesGame.fixture
         ),
+        Entry(
+            id: "chess", detail: "Find the winning moves", icon: AnyView(ChessGameIcon()), light: 0x4A7A52, dark: 0x8CC296,
+            home: ChessGame.home, fixture: ChessGame.fixture, banks: ["chess/"]
+        ),
     ]
 
     @State private var router = DailyRouter.shared
