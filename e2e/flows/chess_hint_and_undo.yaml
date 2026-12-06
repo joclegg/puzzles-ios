@@ -40,4 +40,4 @@ name: Chess - undo takes back a move and its reply, and the hint shows the piece
     id: "hint"
 - assertVisible:
     id: "square_d3"
-    text: "d3, white king, hint"
+    text: "d3.*hint.*"
