@@ -1,0 +1,34 @@
+appId: com.joclegg.puzzles
+name: Chess - a wrong move is taken back and counted, and the opponent answers right ones
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixture: "chess_tactic"
+- extendedWaitUntil:
+    visible:
+      id: "chess_status"
+    timeout: 120000
+- tapOn:
+    id: "square_d3"
+- tapOn:
+    id: "square_e3"
+- assertVisible:
+    id: "chess_status"
+    text: "Not the best move. Try again."
+- tapOn:
+    id: "square_d3"
+- tapOn:
+    id: "square_d4"
+- assertVisible:
+    id: "chess_status"
+    text: "Correct! Keep going."
+- tapOn:
+    id: "square_f4"
+- tapOn:
+    id: "square_g5"
+- assertVisible:
+    id: "solved_dialog"
+- assertVisible:
+    id: "solved_mistakes"
+    text: "1"

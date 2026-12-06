@@ -1,0 +1,26 @@
+appId: com.joclegg.puzzles
+name: Chess - a pawn promotes to the chosen piece
+tags:
+  - fast
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixture: "chess_promotion"
+- extendedWaitUntil:
+    visible:
+      id: "chess_status"
+    timeout: 120000
+- tapOn:
+    id: "square_b7"
+- assertVisible:
+    id: "square_b7"
+    text: ".*selected.*"
+- tapOn:
+    id: "square_b8"
+- assertVisible:
+    id: "promotion_dialog"
+- tapOn:
+    id: "promote_q"
+- assertVisible:
+    id: "solved_dialog"

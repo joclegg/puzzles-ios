@@ -1,3 +1,8 @@
+chess_daily 30
+chess_hint_and_undo 45
+chess_promotion 16
+chess_solve 16
+chess_wrong_move 28
 code_breaker_clear_peg 7
 code_breaker_smoke 21
 code_breaker_solve 14

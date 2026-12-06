@@ -2,7 +2,7 @@
 
 ## Structure
 
-Puzzles for iOS: eleven games (Sudoku, Solitaire, Two Tone, Sightlines, Five Letters, Kakuro, Slide Out, Word Wheel, Crossword, Code Breaker, Mines) that match puzzles-android and puzzles-web and play offline. SwiftUI, SwiftData, Swift 6 for iOS 26, no third-party packages.
+Puzzles for iOS: twelve games (Sudoku, Solitaire, Two Tone, Sightlines, Five Letters, Kakuro, Slide Out, Word Wheel, Crossword, Code Breaker, Mines, Chess) that match puzzles-android and puzzles-web and play offline. SwiftUI, SwiftData, Swift 6 for iOS 26, no third-party packages.
 
 - `Package.swift`: the Swift package with every engine, `PuzzlesCore` and `PuzzlesSync`, and their test targets.
 - `Sources/<Game>Engine/`: every rule of one game as pure functions on its state, with no SwiftUI or SwiftData.
@@ -34,7 +34,7 @@ Puzzles for iOS: eleven games (Sudoku, Solitaire, Two Tone, Sightlines, Five Let
 - MUST NOT commit secrets. The Supabase publishable key is public, as it is on Android; settings and Actions secrets are managed in joclegg-infra.
 - MUST NOT run more than one simulator or build at a time on a laptop, and MUST pass `-jobs 4` to `xcodebuild`.
 - MUST NOT trust a local build alone: GitHub's `macos-26` runner can be on an older Xcode than yours.
-- MUST have the same eleven games as puzzles-android and puzzles-web, behaving the same; a change to one usually needs the same change in the others.
+- MUST have the same twelve games as puzzles-android and puzzles-web, behaving the same; a change to one usually needs the same change in the others.
 - MUST read Android from `origin/main` of puzzles-android, not a local checkout that may be behind.
 - MUST put every game rule in that game's engine under `Sources/` as a pure function with tests. MUST NOT depend on one game's engine from another; shared rules go in `PuzzlesCore`.
 - MUST draw every random number from `XorWowRandom`, in the same order as Android, so seeded and daily puzzles match on every platform.

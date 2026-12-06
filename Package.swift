@@ -18,6 +18,7 @@ let package = Package(
         .library(name: "SlideOutEngine", targets: ["SlideOutEngine"]),
         .library(name: "WordWheelEngine", targets: ["WordWheelEngine"]),
         .library(name: "CrosswordEngine", targets: ["CrosswordEngine"]),
+        .library(name: "ChessEngine", targets: ["ChessEngine"]),
     ],
     targets: [
         .target(name: "PuzzlesCore"),
@@ -46,5 +47,7 @@ let package = Package(
         .testTarget(name: "WordWheelEngineTests", dependencies: ["WordWheelEngine"]),
         .target(name: "CrosswordEngine", dependencies: ["PuzzlesCore"]),
         .testTarget(name: "CrosswordEngineTests", dependencies: ["CrosswordEngine"]),
+        .target(name: "ChessEngine", dependencies: ["PuzzlesCore"]),
+        .testTarget(name: "ChessEngineTests", dependencies: ["ChessEngine"]),
     ]
 )

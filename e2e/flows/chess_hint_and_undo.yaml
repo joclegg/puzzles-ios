@@ -1,0 +1,42 @@
+appId: com.joclegg.puzzles
+name: Chess - undo takes back a move and its reply, and the hint shows the piece to move
+---
+- launchApp:
+    clearState: true
+    arguments:
+      fixture: "chess_tactic"
+- extendedWaitUntil:
+    visible:
+      id: "chess_status"
+    timeout: 120000
+- tapOn:
+    id: "game_menu"
+- tapOn:
+    id: "menu_settings"
+- waitForAnimationToEnd:
+    timeout: 1500
+- scrollUntilVisible:
+    element:
+      id: "setting_show_hints"
+- tapOn:
+    id: "setting_show_hints"
+- tapOn:
+    id: "back"
+- waitForAnimationToEnd:
+    timeout: 1500
+- tapOn:
+    id: "square_d3"
+- tapOn:
+    id: "square_d4"
+- assertVisible:
+    id: "chess_status"
+    text: "Correct! Keep going."
+- tapOn:
+    id: "undo"
+- assertVisible:
+    id: "chess_status"
+    text: "White to play"
+- tapOn:
+    id: "hint"
+- assertVisible:
+    text: "d3, white king, hint"
