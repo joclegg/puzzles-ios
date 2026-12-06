@@ -94,7 +94,8 @@ struct MinesGameView: View {
                 lost(model)
             }
             MinesBoardView(
-                game: model.game, showMines: model.isOver, zoomed: model.zoomed, focusCell: model.focusCell,
+                game: model.game, showMines: model.isOver, zoomed: model.zoomed, canZoom: model.level != .easy,
+                focusCell: model.focusCell, onZoom: { model.zoomed = $0 },
                 onOpen: { model.onCell($0, chordOpen: chordOpen) }, onFlag: model.onFlag
             )
             .anchorPreference(key: TourAnchors.self, value: .bounds) { ["board": $0] }
