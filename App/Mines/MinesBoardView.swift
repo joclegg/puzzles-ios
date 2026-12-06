@@ -9,7 +9,9 @@ struct MinesBoardView: View {
     let game: GameState
     let showMines: Bool
     let zoomed: Bool
+    let canZoom: Bool
     let focusCell: Int
+    let onZoom: (Bool) -> Void
     let onOpen: (Int) -> Void
     let onFlag: (Int) -> Void
 
@@ -18,18 +20,31 @@ struct MinesBoardView: View {
             let columns = CGFloat(game.board.columns)
             let fitted = min((proxy.size.width - Self.gap * (columns + 1)) / columns, Self.maxCell)
             let cell = zoomed ? Self.zoomedCell : fitted
-            if zoomed {
-                ScrollViewReader { reader in
-                    ScrollView([.horizontal, .vertical]) {
-                        grid(cell)
+            Group {
+                if zoomed {
+                    ScrollViewReader { reader in
+                        ScrollView([.horizontal, .vertical]) {
+                            grid(cell)
+                        }
+                        .onAppear { reader.scrollTo(focusCell, anchor: .center) }
                     }
-                    .onAppear { reader.scrollTo(focusCell, anchor: .center) }
-                }
-            } else {
-                ScrollView(.vertical) {
-                    grid(cell).frame(maxWidth: .infinity)
+                } else {
+                    ScrollView(.vertical) {
+                        grid(cell).frame(maxWidth: .infinity)
+                    }
                 }
             }
+            .simultaneousGesture(
+                MagnifyGesture(minimumScaleDelta: 0.15)
+                    .onEnded { value in
+                        if value.magnification >= 1.15 {
+                            onZoom(true)
+                        } else if value.magnification <= 0.85 {
+                            onZoom(false)
+                        }
+                    },
+                including: canZoom ? .all : .subviews
+            )
         }
     }
 
