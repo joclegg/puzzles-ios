@@ -50,6 +50,33 @@ import Testing
         #expect(line == "Easy 1:05 · 12 moves ⭐")
     }
 
+    @Test("given retries when a daily line is built then they come after the time and before the star")
+    func retriesInLine() {
+        // Act
+        let line = dailyShareLine(DailyShareEntry(label: "Easy", timeMs: 61_000, bestMs: 61_000, retries: 2))
+
+        // Assert
+        #expect(line == "Easy 1:01 · 2 retries ⭐")
+    }
+
+    @Test("given a lost daily tried twice when its line is built then the failed line shows one retry")
+    func retriesOnFailedLine() {
+        // Act
+        let line = dailyShareLine(DailyShareEntry(label: "Easy", timeMs: nil, failedLine: "Easy 9/71", retries: 2))
+
+        // Assert
+        #expect(line == "Easy 9/71 · 1 retry")
+    }
+
+    @Test("given a grid share when retries are added then only the first line changes")
+    func withRetriesFirstLine() {
+        // Assert
+        #expect(withRetries("Easy 3/8 · 1:00\n🟩🟩", retries: 1) == "Easy 3/8 · 1:00 · 1 retry\n🟩🟩")
+        #expect(withRetries("Easy 3/8", retries: 0) == "Easy 3/8")
+        #expect(dailyRetries(losses: 2, won: false) == 1)
+        #expect(dailyRetries(losses: 2, won: true) == 2)
+    }
+
     @Test("given records when they are shared then the text has the lines and summary")
     func records() {
         // Act

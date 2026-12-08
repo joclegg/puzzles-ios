@@ -38,7 +38,8 @@ enum MinesGame: GameDefinition {
                 label: level.label,
                 timeMs: time,
                 bestMs: store.stats.first { $0.level == level }?.bestMs,
-                failedLine: failedLine
+                failedLine: failedLine,
+                retries: attempts.filter { $0.gameStatus == .lost }.count
             )
         }
     )

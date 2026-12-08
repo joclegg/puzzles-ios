@@ -197,6 +197,11 @@ struct MinesGameView: View {
         HStack(spacing: 12) {
             Text("Boom! That was a mine.").font(.subheadline.weight(.semibold))
             Spacer()
+            if let date = dailyDate(fromId: model.puzzleId) {
+                Button("Try again") { retryDaily(model, date: date) }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("lost_try_again")
+            }
             Button("New board") { newPuzzle(model) }.buttonStyle(.borderedProminent).accessibilityIdentifier("lost_new_board")
             Button("Home", action: onHome).accessibilityIdentifier("lost_home")
         }
@@ -205,6 +210,13 @@ struct MinesGameView: View {
         .padding(.horizontal, 16)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("lost")
+    }
+
+    private func retryDaily(_ model: MinesGameModel, date: CalendarDay) {
+        let level = model.level
+        Task {
+            onOpen(await store.start { PuzzleRef.daily(date: date, level: level) })
+        }
     }
 
     private func newPuzzle(_ model: MinesGameModel) {

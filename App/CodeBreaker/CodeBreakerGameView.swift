@@ -203,6 +203,11 @@ struct CodeBreakerGameView: View {
                 }
             }
             HStack(spacing: 16) {
+                if model.game.isLost, let date = dailyDate(fromId: model.puzzleId) {
+                    Button("Try again") { retryDaily(model, date: date) }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("answer_try_again")
+                }
                 Button("New code") { newPuzzle(model) }.buttonStyle(.borderedProminent).accessibilityIdentifier("answer_new_code")
                 Button("Home", action: onHome).accessibilityIdentifier("answer_home")
             }
@@ -211,6 +216,13 @@ struct CodeBreakerGameView: View {
         .overlay { RoundedRectangle(cornerRadius: 12).stroke(.secondary.opacity(0.4)) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("answer")
+    }
+
+    private func retryDaily(_ model: CodeBreakerGameModel, date: CalendarDay) {
+        let level = model.level
+        Task {
+            onOpen(await store.start { PuzzleRef.daily(date: date, level: level) })
+        }
     }
 
     private func newPuzzle(_ model: CodeBreakerGameModel) {
