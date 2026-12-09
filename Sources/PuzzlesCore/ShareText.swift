@@ -92,7 +92,7 @@ public func retriesText(_ retries: Int) -> String {
 }
 
 public func withRetries(_ text: String, retries: Int) -> String {
-    var lines = text.components(separatedBy: "\n")
+    var lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
     lines[0] += retriesText(retries)
     return lines.joined(separator: "\n")
 }
