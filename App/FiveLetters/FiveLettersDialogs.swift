@@ -83,6 +83,16 @@ struct FiveLettersResultDialog: View {
 
     private let theme = FiveLettersTheme()
 
+    private var message: String {
+        if !isDated {
+            return "Play another practice word, or share your grid."
+        }
+        if game.isWon {
+            return "A new word comes tomorrow. Share your grid without giving the word away."
+        }
+        return "Try the word again, or share your grid without giving the word away."
+    }
+
     var body: some View {
         WinDialog(
             title: game.resultTitle,
@@ -91,12 +101,7 @@ struct FiveLettersResultDialog: View {
             newBest: false,
             stats: [],
             tag: "result_dialog",
-            message:
-                isDated && !game.isWon
-                ? "Try the word again, or share your grid without giving the word away."
-                : isDated
-                ? "A new word comes tomorrow. Share your grid without giving the word away."
-                : "Play another practice word, or share your grid.",
+            message: message,
             titleTag: "result_title",
             lost: !game.isWon,
             newLabel: "Word",
