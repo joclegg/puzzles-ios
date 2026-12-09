@@ -79,8 +79,19 @@ struct FiveLettersResultDialog: View {
     let shareText: String
     let onClose: () -> Void
     let onNewPractice: () -> Void
+    let onTryAgain: () -> Void
 
     private let theme = FiveLettersTheme()
+
+    private var message: String {
+        if !isDated {
+            return "Play another practice word, or share your grid."
+        }
+        if game.isWon {
+            return "A new word comes tomorrow. Share your grid without giving the word away."
+        }
+        return "Try the word again, or share your grid without giving the word away."
+    }
 
     var body: some View {
         WinDialog(
@@ -90,10 +101,7 @@ struct FiveLettersResultDialog: View {
             newBest: false,
             stats: [],
             tag: "result_dialog",
-            message:
-                isDated
-                ? "A new word comes tomorrow. Share your grid without giving the word away."
-                : "Play another practice word, or share your grid.",
+            message: message,
             titleTag: "result_title",
             lost: !game.isWon,
             newLabel: "Word",
@@ -101,6 +109,9 @@ struct FiveLettersResultDialog: View {
             onNew: isDated ? nil : onNewPractice,
             onDismiss: onClose
         ) {
+            if isDated && !game.isWon {
+                Button("Try again", action: onTryAgain).accessibilityIdentifier("result_try_again")
+            }
             ShareLink("Share", item: shareText)
                 .labelStyle(.titleOnly)
                 .accessibilityIdentifier("result_share")

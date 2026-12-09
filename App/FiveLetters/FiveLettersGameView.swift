@@ -169,6 +169,8 @@ struct FiveLettersGameView: View {
                 model.resultClosed = true
             } onNewPractice: {
                 Task { await model.newPractice() }
+            } onTryAgain: {
+                Task { await model.retryDaily() }
             }
         }
     }

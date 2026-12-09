@@ -86,6 +86,14 @@ final class FiveLettersGameModel {
         store.finish(saved, won: false)
     }
 
+    func retryDaily() async {
+        guard let saved else {
+            return
+        }
+        let next = store.start(ref: saved.ref, hardMode: saved.hardMode)
+        await load(uuid: next.uuid)
+    }
+
     func newPractice() async {
         guard let saved, let words = await attempt("Five Letters words", { try await store.words() }) else {
             return

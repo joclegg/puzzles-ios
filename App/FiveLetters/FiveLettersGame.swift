@@ -53,8 +53,8 @@ enum FiveLettersGame: GameDefinition {
         open: { date, daily in await openDaily(daily, date: date) },
         shareBody: { date in
             let store = FiveLettersStore.shared
-            let puzzles = store.existing(wordId: Daily.word.id(date)).flatMap(finishedShareText)
-            let daily2 = store.existing(wordId: Daily.daily2.id(date))
+            let puzzles = shownAttempt(Daily.word.id(date)).flatMap(finishedShareText)
+            let daily2 = shownAttempt(Daily.daily2.id(date))
                 .flatMap { finishedDay($0.finishedAt) == date ? $0 : nil }
                 .flatMap(finishedShareText)
             return fiveLettersDailiesBody(
@@ -68,7 +68,17 @@ enum FiveLettersGame: GameDefinition {
         guard game.status == .won || game.status == .lost else {
             return nil
         }
-        return game.gameState.shareText(title: AlternativeNames.fiveLettersTitle(game.ref.title))
+        let losses = FiveLettersStore.shared.history.filter { $0.ref.id == game.ref.id && $0.status == .lost }.count
+        return withRetries(
+            game.gameState.shareText(title: AlternativeNames.fiveLettersTitle(game.ref.title)),
+            retries: dailyRetries(losses: losses, won: game.status == .won)
+        )
+    }
+
+    @MainActor
+    private static func shownAttempt(_ id: String) -> SavedGame? {
+        let attempts = FiveLettersStore.shared.history.filter { $0.ref.id == id }
+        return attempts.first { $0.status == .won } ?? attempts.first { $0.status == .lost }
     }
 
     @MainActor

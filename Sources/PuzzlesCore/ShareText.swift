@@ -6,13 +6,22 @@ public struct DailyShareEntry: Sendable, Equatable {
     public let bestMs: Int64?
     public let moves: Int?
     public let failedLine: String?
+    public let retries: Int
 
-    public init(label: String, timeMs: Int64?, bestMs: Int64? = nil, moves: Int? = nil, failedLine: String? = nil) {
+    public init(
+        label: String,
+        timeMs: Int64?,
+        bestMs: Int64? = nil,
+        moves: Int? = nil,
+        failedLine: String? = nil,
+        retries: Int = 0
+    ) {
         self.label = label
         self.timeMs = timeMs
         self.bestMs = bestMs
         self.moves = moves
         self.failedLine = failedLine
+        self.retries = retries
     }
 }
 
@@ -54,20 +63,42 @@ public func medalSquare(_ medal: Medal) -> String {
 
 public func dailyShareLine(_ entry: DailyShareEntry) -> String {
     guard let time = entry.timeMs else {
-        return entry.failedLine ?? "\(entry.label) ⬛"
+        return entry.failedLine.map { $0 + retriesText(entry.retries - 1) } ?? "\(entry.label) ⬛"
     }
     var line = "\(entry.label) \(formatDuration(time))"
     if let moves = entry.moves {
         line += " · \(moves) moves"
     }
+    line += retriesText(entry.retries)
     if let best = entry.bestMs, best == time {
         line += " ⭐"
     }
     return line
 }
 
-public func solitaireDailyLine(wonMs: Int64?) -> String {
-    wonMs.map { "Won in \(formatDuration($0))" } ?? "Not won"
+public func solitaireDailyLine(wonMs: Int64?, retries: Int = 0) -> String {
+    wonMs.map { "Won in \(formatDuration($0))\(retriesText(retries))" } ?? "Not won"
+}
+
+public func retriesText(_ retries: Int) -> String {
+    switch retries {
+    case ...0:
+        ""
+    case 1:
+        " · 1 retry"
+    default:
+        " · \(retries) retries"
+    }
+}
+
+public func withRetries(_ text: String, retries: Int) -> String {
+    var lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+    lines[0] += retriesText(retries)
+    return lines.joined(separator: "\n")
+}
+
+public func dailyRetries(losses: Int, won: Bool) -> Int {
+    won ? losses : max(0, losses - 1)
 }
 
 public func fiveLettersDailiesBody(puzzles: String, daily2: String?) -> [String] {
