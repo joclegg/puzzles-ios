@@ -91,7 +91,8 @@ struct MinesBoardView: View {
         .accessibilityElement()
         .accessibilityLabel(
             "Row \(row + 1), column \(column + 1), "
-                + state(cell, opened: opened, flagged: flagged, mine: mine, number: number))
+                + state(cell, opened: opened, flagged: flagged, mine: mine, number: number)
+        )
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "Flag") { onFlag(cell) }
         .accessibilityIdentifier("cell_r\(row + 1)c\(column + 1)")
