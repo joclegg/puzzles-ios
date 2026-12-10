@@ -27,10 +27,15 @@ final class CodeBreakerGameModel {
         }
         self.store = store
         self.record = record
-        game = GameState.replay(puzzle: ref.puzzle, progress: ProgressCodec.decode(record.changes))
+        game = GameState.replay(
+            puzzle: ref.puzzle, progress: ProgressCodec.decode(record.changes), extraGuesses: store.lossesBefore(record))
         hints = record.hints
         elapsedMs = record.elapsedMs
         timer = GameTimer(accumulatedMs: record.elapsedMs)
+    }
+
+    func retry() -> Int64? {
+        store.retry(record, changes: ProgressCodec.encode(game.progress), elapsedMs: elapsedMs)
     }
 
     var title: String {

@@ -41,7 +41,7 @@ struct CodeBreakerBoardView: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            ForEach(0..<maxGuesses, id: \.self) { row in
+            ForEach(0..<game.guessLimit, id: \.self) { row in
                 rowView(row)
             }
         }

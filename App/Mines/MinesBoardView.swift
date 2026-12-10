@@ -80,7 +80,7 @@ struct MinesBoardView: View {
                 Text("\(number)").font(.system(size: size * 0.55, weight: .bold)).foregroundStyle(MinesColors.numbers[number - 1])
             } else if !opened && flagged {
                 PuzzleIcon.image("flag.fill").resizable().frame(width: size * 0.6, height: size * 0.6).foregroundStyle(MinesColors.flag)
-            } else if !opened && showMines && mine {
+            } else if !opened && (showMines || cell == game.exploded) && mine {
                 Circle().fill(MinesColors.mine).frame(width: size * 0.45, height: size * 0.45)
             }
         }
@@ -89,7 +89,8 @@ struct MinesBoardView: View {
         .onTapGesture { onOpen(cell) }
         .onLongPressGesture(minimumDuration: 0.4) { onFlag(cell) }
         .accessibilityElement()
-        .accessibilityLabel("Row \(row + 1), column \(column + 1), \(state(opened: opened, flagged: flagged, mine: mine, number: number))")
+        .accessibilityLabel(
+            "Row \(row + 1), column \(column + 1), \(state(cell, opened: opened, flagged: flagged, mine: mine, number: number))")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "Flag") { onFlag(cell) }
         .accessibilityIdentifier("cell_r\(row + 1)c\(column + 1)")
@@ -108,14 +109,14 @@ struct MinesBoardView: View {
         return MinesColors.hidden
     }
 
-    private func state(opened: Bool, flagged: Bool, mine: Bool, number: Int) -> String {
+    private func state(_ cell: Int, opened: Bool, flagged: Bool, mine: Bool, number: Int) -> String {
         if opened {
             return number > 0 ? "\(number)" : "open"
         }
         if flagged {
             return "flagged"
         }
-        return showMines && mine ? "mine" : "hidden"
+        return (showMines || cell == game.exploded) && mine ? "mine" : "hidden"
     }
 }
 

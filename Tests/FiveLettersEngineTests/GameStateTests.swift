@@ -82,6 +82,19 @@ struct GameStateTests {
         #expect(after.isLost)
     }
 
+    @Test("given an extra guess when six guesses miss then the seventh can win")
+    func extraGuessWins() {
+        // Arrange
+        let missed = (1...6).reduce(GameState(answer: "CRANE", extraGuesses: 1)) { state, _ in state.enter("adieu") }
+
+        // Act
+        let after = missed.enter("crane")
+
+        // Assert
+        #expect(!missed.isLost)
+        #expect(after.isWon)
+    }
+
     @Test("given a won game when it is shared then the grid shows colours and no letters")
     func shareGrid() {
         // Arrange

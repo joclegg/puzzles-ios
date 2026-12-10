@@ -111,11 +111,16 @@ public struct SavedGame: Hashable, Sendable {
     }
 
     public var gameState: GameState {
+        gameState(extraGuesses: 0)
+    }
+
+    public func gameState(extraGuesses: Int) -> GameState {
         GameState(
             answer: ref.answer,
             guesses: guesses,
             hardMode: hardMode,
-            revealed: status == .lost && guesses.count < maxGuesses
+            revealed: status == .lost && guesses.count < maxGuesses + extraGuesses,
+            extraGuesses: extraGuesses
         )
     }
 }

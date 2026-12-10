@@ -50,6 +50,7 @@ public struct GameState: Sendable, Equatable {
     public var hardMode: Bool
     public var rejection: Rejection?
     public var revealed: Bool
+    public var extraGuesses: Int
 
     public init(
         answer: String,
@@ -57,7 +58,8 @@ public struct GameState: Sendable, Equatable {
         typing: String = "",
         hardMode: Bool = false,
         rejection: Rejection? = nil,
-        revealed: Bool = false
+        revealed: Bool = false,
+        extraGuesses: Int = 0
     ) {
         self.answer = answer
         self.guesses = guesses
@@ -65,6 +67,11 @@ public struct GameState: Sendable, Equatable {
         self.hardMode = hardMode
         self.rejection = rejection
         self.revealed = revealed
+        self.extraGuesses = extraGuesses
+    }
+
+    public var guessLimit: Int {
+        maxGuesses + extraGuesses
     }
 
     public var marks: [[Mark]] {
@@ -76,7 +83,7 @@ public struct GameState: Sendable, Equatable {
     }
 
     public var isLost: Bool {
-        !isWon && (revealed || guesses.count == maxGuesses)
+        !isWon && (revealed || guesses.count >= guessLimit)
     }
 
     public var isOver: Bool {

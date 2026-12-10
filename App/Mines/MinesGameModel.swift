@@ -31,6 +31,10 @@ final class MinesGameModel {
         timer = GameTimer(accumulatedMs: record.elapsedMs)
     }
 
+    func retry() -> Int64? {
+        store.retry(record, changes: MoveCodec.encode(game.retry().moves), elapsedMs: elapsedMs)
+    }
+
     var title: String {
         record.title
     }
