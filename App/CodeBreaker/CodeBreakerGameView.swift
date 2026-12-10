@@ -208,8 +208,8 @@ struct CodeBreakerGameView: View {
                 }
             }
             HStack(spacing: 16) {
-                if model.game.isLost, dailyDate(fromId: model.puzzleId) != nil {
-                    Button("Try again") { retryDaily(model) }
+                if model.game.isLost {
+                    Button("Try again") { retry(model) }
                         .buttonStyle(.borderedProminent)
                         .accessibilityIdentifier("answer_try_again")
                 }
@@ -224,10 +224,10 @@ struct CodeBreakerGameView: View {
     }
 
     private func codeHidden(_ model: CodeBreakerGameModel) -> Bool {
-        model.game.isLost && !codeShown && dailyDate(fromId: model.puzzleId) != nil
+        model.game.isLost && !codeShown
     }
 
-    private func retryDaily(_ model: CodeBreakerGameModel) {
+    private func retry(_ model: CodeBreakerGameModel) {
         codeShown = false
         if let id = model.retry() {
             onOpen(id)

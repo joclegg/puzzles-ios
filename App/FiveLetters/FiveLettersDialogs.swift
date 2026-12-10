@@ -85,7 +85,7 @@ struct FiveLettersResultDialog: View {
     private let theme = FiveLettersTheme()
 
     private var canRetry: Bool {
-        isDated && game.isLost && !game.revealed
+        game.isLost && !game.revealed
     }
 
     private var hidden: Bool {
