@@ -170,7 +170,7 @@ struct FiveLettersGameView: View {
             } onNewPractice: {
                 Task { await model.newPractice() }
             } onTryAgain: {
-                Task { await model.retryDaily() }
+                Task { await model.retry() }
             }
         }
     }

@@ -201,11 +201,9 @@ struct MinesGameView: View {
             if minesHidden(model) {
                 Button("Show mines") { minesShown = true }.accessibilityIdentifier("lost_show_mines")
             }
-            if dailyDate(fromId: model.puzzleId) != nil {
-                Button("Try again") { retryDaily(model) }
-                    .buttonStyle(.borderedProminent)
-                    .accessibilityIdentifier("lost_try_again")
-            }
+            Button("Try again") { retry(model) }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("lost_try_again")
             Button("New board") { newPuzzle(model) }.buttonStyle(.borderedProminent).accessibilityIdentifier("lost_new_board")
             Button("Home", action: onHome).accessibilityIdentifier("lost_home")
         }
@@ -217,10 +215,10 @@ struct MinesGameView: View {
     }
 
     private func minesHidden(_ model: MinesGameModel) -> Bool {
-        model.game.isLost && !minesShown && dailyDate(fromId: model.puzzleId) != nil
+        model.game.isLost && !minesShown
     }
 
-    private func retryDaily(_ model: MinesGameModel) {
+    private func retry(_ model: MinesGameModel) {
         minesShown = false
         if let id = model.retry() {
             onOpen(id)

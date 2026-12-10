@@ -86,7 +86,7 @@ final class FiveLettersGameModel {
         store.finish(saved, won: false)
     }
 
-    func retryDaily() async {
+    func retry() async {
         guard let saved else {
             return
         }
