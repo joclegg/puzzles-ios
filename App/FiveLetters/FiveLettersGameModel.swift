@@ -20,7 +20,7 @@ final class FiveLettersGameModel {
         let words = await attempt("Five Letters words") { try await store.words() }
         self.words = words
         saved = loaded
-        game = loaded.gameState
+        game = loaded.gameState(extraGuesses: store.lossesBefore(loaded))
         hint = nil
         resultClosed = false
     }
@@ -90,7 +90,7 @@ final class FiveLettersGameModel {
         guard let saved else {
             return
         }
-        let next = store.start(ref: saved.ref, hardMode: saved.hardMode)
+        let next = store.retry(saved)
         await load(uuid: next.uuid)
     }
 

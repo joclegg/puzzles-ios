@@ -150,6 +150,24 @@ final class MinesStore {
         record.ref.map(insert)
     }
 
+    func lossesBefore(_ record: MinesGameRecord) -> Int {
+        history.filter { $0.puzzleId == record.puzzleId && $0.id != record.id && $0.gameStatus == .lost }.count
+    }
+
+    func retry(_ record: MinesGameRecord, changes: String, elapsedMs: Int64) -> Int64? {
+        guard let ref = record.ref else {
+            return nil
+        }
+        let id = insert(ref)
+        if let game = game(id: id) {
+            game.changes = changes
+            game.hints = record.hints
+            game.elapsedMs = elapsedMs
+            commit()
+        }
+        return id
+    }
+
     func save(_ record: MinesGameRecord, changes: String, hints: Int, elapsedMs: Int64) {
         record.changes = changes
         record.hints = hints

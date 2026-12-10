@@ -40,6 +40,7 @@ struct CodeBreakerGameView: View {
     @State private var store = CodeBreakerStore.shared
     @State private var model: CodeBreakerGameModel?
     @State private var revealing = false
+    @State private var codeShown = false
     @State private var rulesOpen = false
     @State private var tourStep: Int?
     @State private var settingsOpen = false
@@ -197,14 +198,18 @@ struct CodeBreakerGameView: View {
     private func answer(_ model: CodeBreakerGameModel) -> some View {
         VStack(spacing: 12) {
             Text(model.game.isLost ? "Out of guesses" : "The code").font(.headline)
-            HStack(spacing: 8) {
-                ForEach(Array(model.game.puzzle.code.enumerated()), id: \.offset) { _, colour in
-                    CodeBreakerPeg(colour: colour, showNumber: showColourNumbers)
+            if codeHidden(model) {
+                Button("Show the code") { codeShown = true }.accessibilityIdentifier("answer_show_code")
+            } else {
+                HStack(spacing: 8) {
+                    ForEach(Array(model.game.puzzle.code.enumerated()), id: \.offset) { _, colour in
+                        CodeBreakerPeg(colour: colour, showNumber: showColourNumbers)
+                    }
                 }
             }
             HStack(spacing: 16) {
-                if model.game.isLost, let date = dailyDate(fromId: model.puzzleId) {
-                    Button("Try again") { retryDaily(model, date: date) }
+                if model.game.isLost, dailyDate(fromId: model.puzzleId) != nil {
+                    Button("Try again") { retryDaily(model) }
                         .buttonStyle(.borderedProminent)
                         .accessibilityIdentifier("answer_try_again")
                 }
@@ -218,10 +223,14 @@ struct CodeBreakerGameView: View {
         .accessibilityIdentifier("answer")
     }
 
-    private func retryDaily(_ model: CodeBreakerGameModel, date: CalendarDay) {
-        let level = model.level
-        Task {
-            onOpen(await store.start { PuzzleRef.daily(date: date, level: level) })
+    private func codeHidden(_ model: CodeBreakerGameModel) -> Bool {
+        model.game.isLost && !codeShown && dailyDate(fromId: model.puzzleId) != nil
+    }
+
+    private func retryDaily(_ model: CodeBreakerGameModel) {
+        codeShown = false
+        if let id = model.retry() {
+            onOpen(id)
         }
     }
 

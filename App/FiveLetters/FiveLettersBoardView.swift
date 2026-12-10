@@ -7,13 +7,13 @@ struct FiveLettersBoard: View {
     private let gap: CGFloat = 6
 
     private var rows: [String] {
-        Array((game.guesses + (game.isOver ? [] : [game.typing])).prefix(maxGuesses))
+        Array((game.guesses + (game.isOver ? [] : [game.typing])).dropFirst(game.extraGuesses).prefix(maxGuesses))
     }
 
     var body: some View {
         GeometryReader { proxy in
             let tile = tileSize(in: proxy.size)
-            let marks = game.marks
+            let marks = Array(game.marks.dropFirst(game.extraGuesses))
             let rows = rows
             VStack(spacing: gap) {
                 ForEach(0..<maxGuesses, id: \.self) { row in

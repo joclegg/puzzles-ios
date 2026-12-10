@@ -39,6 +39,7 @@ struct MinesGameView: View {
     @State private var store = MinesStore.shared
     @State private var model: MinesGameModel?
     @State private var revealing = false
+    @State private var minesShown = false
     @State private var rulesOpen = false
     @State private var tourStep: Int?
     @State private var settingsOpen = false
@@ -94,7 +95,7 @@ struct MinesGameView: View {
                 lost(model)
             }
             MinesBoardView(
-                game: model.game, showMines: model.isOver, zoomed: model.zoomed, canZoom: model.level != .easy,
+                game: model.game, showMines: model.isOver && !minesHidden(model), zoomed: model.zoomed, canZoom: model.level != .easy,
                 focusCell: model.focusCell, onZoom: { model.zoomed = $0 },
                 onOpen: { model.onCell($0, chordOpen: chordOpen) }, onFlag: model.onFlag
             )
@@ -197,8 +198,11 @@ struct MinesGameView: View {
         HStack(spacing: 12) {
             Text("Boom! That was a mine.").font(.subheadline.weight(.semibold))
             Spacer()
-            if let date = dailyDate(fromId: model.puzzleId) {
-                Button("Try again") { retryDaily(model, date: date) }
+            if minesHidden(model) {
+                Button("Show mines") { minesShown = true }.accessibilityIdentifier("lost_show_mines")
+            }
+            if dailyDate(fromId: model.puzzleId) != nil {
+                Button("Try again") { retryDaily(model) }
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("lost_try_again")
             }
@@ -212,10 +216,14 @@ struct MinesGameView: View {
         .accessibilityIdentifier("lost")
     }
 
-    private func retryDaily(_ model: MinesGameModel, date: CalendarDay) {
-        let level = model.level
-        Task {
-            onOpen(await store.start { PuzzleRef.daily(date: date, level: level) })
+    private func minesHidden(_ model: MinesGameModel) -> Bool {
+        model.game.isLost && !minesShown && dailyDate(fromId: model.puzzleId) != nil
+    }
+
+    private func retryDaily(_ model: MinesGameModel) {
+        minesShown = false
+        if let id = model.retry() {
+            onOpen(id)
         }
     }
 

@@ -45,17 +45,23 @@ public struct GameState: Sendable, Equatable {
     public private(set) var guesses: [[Int]]
     public private(set) var revealed: [Int]
     public private(set) var draft: [Int?]
+    public let extraGuesses: Int
 
-    public init(puzzle: Puzzle, guesses: [[Int]] = [], revealed: [Int] = []) {
+    public init(puzzle: Puzzle, guesses: [[Int]] = [], revealed: [Int] = [], extraGuesses: Int = 0) {
         self.puzzle = puzzle
+        self.extraGuesses = extraGuesses
         self.guesses = guesses
         self.revealed = revealed
         draft = Array(repeating: nil, count: puzzle.pegs)
         fillRevealed()
     }
 
-    public static func replay(puzzle: Puzzle, progress: Progress) -> GameState {
-        GameState(puzzle: puzzle, guesses: progress.guesses, revealed: progress.revealed)
+    public static func replay(puzzle: Puzzle, progress: Progress, extraGuesses: Int = 0) -> GameState {
+        GameState(puzzle: puzzle, guesses: progress.guesses, revealed: progress.revealed, extraGuesses: extraGuesses)
+    }
+
+    public var guessLimit: Int {
+        maxGuesses + extraGuesses
     }
 
     public var progress: Progress {
@@ -67,7 +73,7 @@ public struct GameState: Sendable, Equatable {
     }
 
     public var isLost: Bool {
-        !isSolved && guesses.count >= maxGuesses
+        !isSolved && guesses.count >= guessLimit
     }
 
     public var isOver: Bool {
@@ -75,7 +81,7 @@ public struct GameState: Sendable, Equatable {
     }
 
     public var guessesLeft: Int {
-        maxGuesses - guesses.count
+        guessLimit - guesses.count
     }
 
     public func shareText(title: String, duration: String) -> String {
@@ -133,7 +139,7 @@ public struct GameState: Sendable, Equatable {
     }
 
     public func restart() -> GameState {
-        GameState(puzzle: puzzle)
+        GameState(puzzle: puzzle, extraGuesses: extraGuesses)
     }
 
     private mutating func fillRevealed() {

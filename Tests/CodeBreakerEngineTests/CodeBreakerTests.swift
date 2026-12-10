@@ -91,6 +91,19 @@ struct CodeBreakerTests {
         #expect(guess(state, [0, 1, 2, 3]).guesses.count == maxGuesses)
     }
 
+    @Test("given an extra guess when the usual guesses miss then one more guess can solve it")
+    func extraGuess() {
+        // Arrange
+        let missed = (0..<maxGuesses).reduce(GameState(puzzle: puzzle, extraGuesses: 1)) { state, _ in guess(state, [5, 5, 5, 5]) }
+
+        // Act
+        let after = guess(missed, puzzle.code)
+
+        // Assert
+        #expect(!missed.isLost)
+        #expect(after.isSolved)
+    }
+
     @Test("given a hint when shown then the first wrong peg is revealed and kept")
     func hint() {
         // Act

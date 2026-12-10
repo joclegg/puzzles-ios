@@ -62,6 +62,19 @@ struct MinesTests {
         #expect(state.isLost)
     }
 
+    @Test("given a lost board when retried then only the mine is undone")
+    func retry() {
+        // Arrange
+        let lost = GameState(board: board).flag(7).open(3)
+
+        // Act
+        let state = lost.retry()
+
+        // Assert
+        #expect(!state.isLost)
+        #expect(state.moves == [Move(kind: .flag, cell: 7)])
+    }
+
     @Test("given the last safe cell when opened then the game is solved")
     func solved() {
         // Assert

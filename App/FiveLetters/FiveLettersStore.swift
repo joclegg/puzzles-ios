@@ -139,6 +139,18 @@ final class FiveLettersStore {
         return game
     }
 
+    func lossesBefore(_ game: SavedGame) -> Int {
+        history.filter { $0.ref.id == game.ref.id && $0.uuid != game.uuid && $0.status == .lost }.count
+    }
+
+    func retry(_ from: SavedGame) -> SavedGame {
+        let game = SavedGame(
+            uuid: UUID().uuidString.lowercased(), ref: from.ref, guesses: from.guesses, hardMode: from.hardMode, startedAt: Self.now())
+        context.insert(FiveLettersGameRecord(game: game, updatedAt: Self.now()))
+        commit()
+        return game
+    }
+
     func save(_ game: SavedGame) {
         let record = write(game)
         context.saveOrReport()

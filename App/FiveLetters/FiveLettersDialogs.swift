@@ -81,9 +81,21 @@ struct FiveLettersResultDialog: View {
     let onNewPractice: () -> Void
     let onTryAgain: () -> Void
 
+    @State private var wordShown = false
     private let theme = FiveLettersTheme()
 
+    private var canRetry: Bool {
+        isDated && game.isLost && !game.revealed
+    }
+
+    private var hidden: Bool {
+        canRetry && !wordShown
+    }
+
     private var message: String {
+        if hidden {
+            return "Try again with one more guess, or share your grid without giving the word away."
+        }
         if !isDated {
             return "Play another practice word, or share your grid."
         }
@@ -95,7 +107,7 @@ struct FiveLettersResultDialog: View {
 
     var body: some View {
         WinDialog(
-            title: game.resultTitle,
+            title: hidden ? "Out of guesses" : game.resultTitle,
             accent: theme.accent,
             dailyGroup: "FIVE_LETTERS",
             newBest: false,
@@ -109,8 +121,11 @@ struct FiveLettersResultDialog: View {
             onNew: isDated ? nil : onNewPractice,
             onDismiss: onClose
         ) {
-            if isDated && !game.isWon {
+            if canRetry {
                 Button("Try again", action: onTryAgain).accessibilityIdentifier("result_try_again")
+            }
+            if hidden {
+                Button("Show the word") { wordShown = true }.accessibilityIdentifier("result_show_word")
             }
             ShareLink("Share", item: shareText)
                 .labelStyle(.titleOnly)

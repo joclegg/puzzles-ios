@@ -131,6 +131,13 @@ public struct GameState: Sendable, Equatable {
         GameState(board: board)
     }
 
+    public func retry() -> GameState {
+        guard isLost else {
+            return self
+        }
+        return GameState.replay(board: board, moves: moves.dropLast())
+    }
+
     public func withHint() -> GameState {
         guard !isOver else {
             return self
