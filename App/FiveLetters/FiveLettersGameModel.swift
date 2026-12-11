@@ -9,6 +9,8 @@ final class FiveLettersGameModel {
     private(set) var game: GameState?
     private(set) var words: Words?
     private(set) var hint: String?
+    private(set) var selectedSlot: Int?
+    private(set) var selectedLetter: Character?
     var resultClosed = false
 
     private let store = FiveLettersStore.shared
@@ -22,6 +24,8 @@ final class FiveLettersGameModel {
         saved = loaded
         game = loaded.gameState(extraGuesses: store.lossesBefore(loaded))
         hint = nil
+        selectedSlot = nil
+        selectedLetter = nil
         resultClosed = false
     }
 
@@ -45,7 +49,31 @@ final class FiveLettersGameModel {
     }
 
     func type(_ letter: Character) {
-        game = game?.type(letter)
+        let slot = selectedSlot
+        selectedSlot = nil
+        game = game?.type(letter, at: slot)
+    }
+
+    func onLetter(_ letter: Character, letterFirst: Bool) {
+        if letterFirst && selectedSlot == nil {
+            selectedLetter = selectedLetter == letter ? nil : letter
+            return
+        }
+        type(letter)
+    }
+
+    func onSlot(_ slot: Int, letterFirst: Bool) {
+        guard let current = game, !current.isOver, current.draft.indices.contains(slot) else {
+            return
+        }
+        if current.draft[slot] != nil {
+            selectedSlot = nil
+            game = current.clear(slot)
+        } else if letterFirst, let letter = selectedLetter {
+            game = current.type(letter, at: slot)
+        } else {
+            selectedSlot = selectedSlot == slot ? nil : slot
+        }
     }
 
     func delete() {
@@ -61,6 +89,7 @@ final class FiveLettersGameModel {
         guard after.guesses != before.guesses, var snapshot = saved else {
             return
         }
+        selectedSlot = nil
         snapshot.guesses = after.guesses
         saved = snapshot
         if after.isOver {

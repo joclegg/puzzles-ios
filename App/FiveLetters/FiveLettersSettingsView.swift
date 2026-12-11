@@ -3,6 +3,7 @@ import SwiftUI
 enum FiveLettersSetting: String, CaseIterable, Identifiable {
     case hardMode = "hard_mode"
     case highContrast = "high_contrast"
+    case letterFirst = "letter_first"
     case showHints = "show_hints"
     case showTutorial = "show_tutorial"
     case allowReveal = "allow_reveal"
@@ -17,7 +18,7 @@ enum FiveLettersSetting: String, CaseIterable, Identifiable {
 
     var defaultValue: Bool {
         switch self {
-        case .hardMode, .highContrast, .showHints, .allowReveal:
+        case .hardMode, .highContrast, .letterFirst, .showHints, .allowReveal:
             false
         case .showTutorial:
             true
@@ -30,6 +31,8 @@ enum FiveLettersSetting: String, CaseIterable, Identifiable {
             "Hard mode"
         case .highContrast:
             "High contrast colours"
+        case .letterFirst:
+            "Letter first"
         case .showHints:
             "Hints"
         case .showTutorial:
@@ -45,6 +48,8 @@ enum FiveLettersSetting: String, CaseIterable, Identifiable {
             "Every green and yellow letter you find must be used in later guesses. Applies to new games."
         case .highContrast:
             "Orange and blue instead of green and yellow."
+        case .letterFirst:
+            "Choose a letter, then tap each empty square where it goes."
         case .showHints:
             "Show the hint button."
         case .showTutorial:
@@ -60,10 +65,32 @@ enum FiveLettersSetting: String, CaseIterable, Identifiable {
 }
 
 struct FiveLettersSettingsView: View {
+    @AppStorage(FiveLettersSetting.letterFirst.key) private var letterFirst = FiveLettersSetting.letterFirst.defaultValue
+
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                ForEach(FiveLettersSetting.allCases) { setting in
+                ForEach([FiveLettersSetting.hardMode, .highContrast]) { setting in
+                    FiveLettersSettingRow(setting: setting)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Entering letters").font(.headline)
+                    Picker("Entering letters", selection: $letterFirst) {
+                        Text("Fill from left").tag(false)
+                        Text("Letter first").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("setting_letter_first")
+                    Text(
+                        letterFirst
+                            ? FiveLettersSetting.letterFirst.detail
+                            : "Type to fill the next empty square, or tap an empty square first."
+                    )
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                ForEach([FiveLettersSetting.showHints, .showTutorial, .allowReveal]) { setting in
                     FiveLettersSettingRow(setting: setting)
                 }
             }

@@ -207,7 +207,8 @@ enum GameSyncSources {
             fields: prefixed(
                 "fiveLetters.",
                 [
-                    ("hardMode", "hard_mode", false), ("highContrast", "high_contrast", false), ("showHints", "show_hints", false),
+                    ("hardMode", "hard_mode", false), ("highContrast", "high_contrast", false), ("letterFirst", "letter_first", false),
+                    ("showHints", "show_hints", false),
                     ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
                 ])
         ),

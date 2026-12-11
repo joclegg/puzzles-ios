@@ -3,11 +3,17 @@ import SwiftUI
 
 struct FiveLettersBoard: View {
     let game: GameState
+    let selectedSlot: Int?
+    let onSlot: (Int) -> Void
     private let theme = FiveLettersTheme()
     private let gap: CGFloat = 6
 
     private var rows: [String] {
-        Array((game.guesses + (game.isOver ? [] : [game.typing])).dropFirst(game.extraGuesses).prefix(maxGuesses))
+        Array(game.guesses.dropFirst(game.extraGuesses).prefix(maxGuesses))
+    }
+
+    private var draftRow: Int? {
+        game.isOver || rows.count >= maxGuesses ? nil : rows.count
     }
 
     var body: some View {
@@ -15,16 +21,34 @@ struct FiveLettersBoard: View {
             let tile = tileSize(in: proxy.size)
             let marks = Array(game.marks.dropFirst(game.extraGuesses))
             let rows = rows
+            let draftRow = draftRow
             VStack(spacing: gap) {
                 ForEach(0..<maxGuesses, id: \.self) { row in
                     HStack(spacing: gap) {
                         ForEach(0..<wordLength, id: \.self) { column in
-                            tileView(
-                                letter: letter(rows, row: row, column: column),
-                                mark: row < marks.count ? marks[row][column] : nil,
-                                size: tile
-                            )
-                            .accessibilityIdentifier("letter_r\(row + 1)c\(column + 1)")
+                            if row == draftRow {
+                                let chosen = column == selectedSlot
+                                Button {
+                                    onSlot(column)
+                                } label: {
+                                    tileView(
+                                        letter: game.draft[column].map { String($0) } ?? "",
+                                        mark: nil,
+                                        size: tile,
+                                        chosen: chosen
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(chosen ? .isSelected : [])
+                                .accessibilityIdentifier("letter_r\(row + 1)c\(column + 1)")
+                            } else {
+                                tileView(
+                                    letter: letter(rows, row: row, column: column),
+                                    mark: row < marks.count ? marks[row][column] : nil,
+                                    size: tile
+                                )
+                                .accessibilityIdentifier("letter_r\(row + 1)c\(column + 1)")
+                            }
                         }
                     }
                 }
@@ -47,7 +71,7 @@ struct FiveLettersBoard: View {
         return column < letters.count ? String(letters[column]) : ""
     }
 
-    private func tileView(letter: String, mark: Mark?, size: CGFloat) -> some View {
+    private func tileView(letter: String, mark: Mark?, size: CGFloat, chosen: Bool = false) -> some View {
         Text(letter)
             .font(.system(size: size * 0.5, weight: .bold))
             .foregroundStyle(mark == nil ? theme.text : theme.markedText)
@@ -56,7 +80,10 @@ struct FiveLettersBoard: View {
             .overlay {
                 if mark == nil {
                     RoundedRectangle(cornerRadius: 4)
-                        .strokeBorder(letter.isEmpty ? theme.emptyBorder : theme.typedBorder, lineWidth: 2)
+                        .strokeBorder(
+                            chosen ? theme.text : letter.isEmpty ? theme.emptyBorder : theme.typedBorder,
+                            lineWidth: chosen ? 3 : 2
+                        )
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -71,6 +98,7 @@ struct FiveLettersKeyboard: View {
     private static let spacing: CGFloat = 5
 
     let letterMarks: [Character: Mark]
+    var selectedLetter: Character?
     let onLetter: (Character) -> Void
     let onEnter: () -> Void
     let onDelete: () -> Void
@@ -97,6 +125,12 @@ struct FiveLettersKeyboard: View {
                             ) {
                                 onLetter(letter)
                             }
+                            .overlay {
+                                if letter == selectedLetter {
+                                    RoundedRectangle(cornerRadius: 6).strokeBorder(theme.text, lineWidth: 3)
+                                }
+                            }
+                            .accessibilityAddTraits(letter == selectedLetter ? .isSelected : [])
                             .accessibilityIdentifier("key_\(letter)")
                         }
                         if row.hasPrefix("Z") {
