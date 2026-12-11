@@ -47,9 +47,9 @@ struct FiveLettersGameView: View {
                 selectedSlot: model.selectedSlot,
                 onSlot: { model.onSlot($0, letterFirst: letterFirst) }
             )
-                .padding(.horizontal, 12)
-                .padding(.top, 12)
-                .tourTarget("board", in: $tour)
+            .padding(.horizontal, 12)
+            .padding(.top, 12)
+            .tourTarget("board", in: $tour)
             Text(model.message)
                 .font(.subheadline.weight(.semibold))
                 .frame(minHeight: 20)
