@@ -18,6 +18,7 @@ struct FiveLettersGameView: View {
     @AppStorage(FiveLettersSetting.showHints.key) private var showHints = FiveLettersSetting.showHints.defaultValue
     @AppStorage(FiveLettersSetting.showTutorial.key) private var showTutorial = FiveLettersSetting.showTutorial.defaultValue
     @AppStorage(FiveLettersSetting.allowReveal.key) private var allowReveal = FiveLettersSetting.allowReveal.defaultValue
+    @AppStorage(FiveLettersSetting.letterFirst.key) private var letterFirst = FiveLettersSetting.letterFirst.defaultValue
 
     var body: some View {
         Group {
@@ -41,10 +42,14 @@ struct FiveLettersGameView: View {
     private func content(_ game: GameState) -> some View {
         VStack(spacing: 0) {
             HelpersButton { settingsOpen = true }
-            FiveLettersBoard(game: game)
-                .padding(.horizontal, 12)
-                .padding(.top, 12)
-                .tourTarget("board", in: $tour)
+            FiveLettersBoard(
+                game: game,
+                selectedSlot: model.selectedSlot,
+                onSlot: { model.onSlot($0, letterFirst: letterFirst) }
+            )
+            .padding(.horizontal, 12)
+            .padding(.top, 12)
+            .tourTarget("board", in: $tour)
             Text(model.message)
                 .font(.subheadline.weight(.semibold))
                 .frame(minHeight: 20)
@@ -52,7 +57,8 @@ struct FiveLettersGameView: View {
                 .accessibilityIdentifier("message")
             FiveLettersKeyboard(
                 letterMarks: game.letterMarks,
-                onLetter: model.type,
+                selectedLetter: letterFirst ? model.selectedLetter : nil,
+                onLetter: { model.onLetter($0, letterFirst: letterFirst) },
                 onEnter: model.enter,
                 onDelete: model.delete
             )

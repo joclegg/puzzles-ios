@@ -19,7 +19,7 @@ struct GameStateTests {
 
         // Assert
         #expect(after.guesses == ["ADIEU"])
-        #expect(after.typing.isEmpty)
+        #expect(after.draftWord.isEmpty)
     }
 
     @Test(
@@ -32,7 +32,7 @@ struct GameStateTests {
 
         // Assert
         #expect(after.guesses.isEmpty)
-        #expect(after.typing == word.uppercased())
+        #expect(after.draftWord == word.uppercased())
         #expect(after.rejection == rejection)
     }
 
@@ -60,6 +60,60 @@ struct GameStateTests {
         #expect(after.guesses.count == 2)
     }
 
+    @Test("given a chosen slot when a letter is typed then it goes there and the next fills the first gap")
+    func typeIntoSlot() {
+        // Act
+        let after = GameState(answer: "CRANE").type("e", at: 4).type("c")
+
+        // Assert
+        #expect(after.draft == ["C", nil, nil, nil, "E"])
+    }
+
+    @Test("given a filled slot when a letter is typed into it then nothing changes")
+    func filledSlotKept() {
+        // Arrange
+        let game = GameState(answer: "CRANE").type("c")
+
+        // Act
+        let after = game.type("x", at: 0)
+
+        // Assert
+        #expect(after == game)
+    }
+
+    @Test("given a full row when one slot is cleared then the rest stay")
+    func clearSlot() {
+        // Arrange
+        let game = "crane".reduce(GameState(answer: "CRANE")) { $0.type($1) }
+
+        // Act
+        let after = game.clear(1)
+
+        // Assert
+        #expect(after.draft == ["C", nil, "A", "N", "E"])
+    }
+
+    @Test("given a gap when delete is pressed then the last letter goes")
+    func deleteAfterGap() {
+        // Arrange
+        let game = GameState(answer: "CRANE").type("c").type("e", at: 4)
+
+        // Act
+        let after = game.delete()
+
+        // Assert
+        #expect(after.draft == ["C", nil, nil, nil, nil])
+    }
+
+    @Test("given a row with a gap when it is submitted then it is too short")
+    func gapTooShort() {
+        // Act
+        let after = GameState(answer: "CRANE").type("e", at: 4).submit(words: words)
+
+        // Assert
+        #expect(after.rejection == .tooShort)
+    }
+
     @Test("given the answer when it is guessed then the game is won and further typing does nothing")
     func winStopsTyping() {
         // Arrange
@@ -70,7 +124,7 @@ struct GameStateTests {
 
         // Assert
         #expect(after.isWon)
-        #expect(after.typing.isEmpty)
+        #expect(after.draftWord.isEmpty)
     }
 
     @Test("given six wrong guesses when the last is submitted then the game is lost")

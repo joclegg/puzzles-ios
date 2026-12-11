@@ -43,10 +43,12 @@ public func score(guess: String, answer: String) -> [Mark] {
     return marks
 }
 
+private let emptyDraft = [Character?](repeating: nil, count: wordLength)
+
 public struct GameState: Sendable, Equatable {
     public var answer: String
     public var guesses: [String]
-    public var typing: String
+    public var draft: [Character?]
     public var hardMode: Bool
     public var rejection: Rejection?
     public var revealed: Bool
@@ -55,7 +57,7 @@ public struct GameState: Sendable, Equatable {
     public init(
         answer: String,
         guesses: [String] = [],
-        typing: String = "",
+        draft: [Character?] = Array(repeating: nil, count: wordLength),
         hardMode: Bool = false,
         rejection: Rejection? = nil,
         revealed: Bool = false,
@@ -63,7 +65,7 @@ public struct GameState: Sendable, Equatable {
     ) {
         self.answer = answer
         self.guesses = guesses
-        self.typing = typing
+        self.draft = draft
         self.hardMode = hardMode
         self.rejection = rejection
         self.revealed = revealed
@@ -88,6 +90,10 @@ public struct GameState: Sendable, Equatable {
 
     public var isOver: Bool {
         isWon || isLost
+    }
+
+    public var draftWord: String {
+        String(draft.compactMap { $0 })
     }
 
     public var letterMarks: [Character: Mark] {
@@ -117,30 +123,40 @@ public struct GameState: Sendable, Equatable {
 
     public func revealWord() -> GameState {
         var next = self
-        next.typing = ""
+        next.draft = emptyDraft
         next.rejection = nil
         next.revealed = true
         return next
     }
 
-    public func type(_ letter: Character) -> GameState {
-        if isOver || typing.count == wordLength || !letter.isLetter {
+    public func type(_ letter: Character, at slot: Int? = nil) -> GameState {
+        guard let target = slot ?? draft.firstIndex(where: { $0 == nil }),
+            draft.indices.contains(target), draft[target] == nil, !isOver, letter.isLetter,
+            let upper = letter.uppercased().first
+        else {
             return self
         }
         var next = self
-        next.typing += letter.uppercased()
+        next.draft[target] = upper
+        next.rejection = nil
+        return next
+    }
+
+    public func clear(_ slot: Int) -> GameState {
+        guard !isOver, draft.indices.contains(slot), draft[slot] != nil else {
+            return self
+        }
+        var next = self
+        next.draft[slot] = nil
         next.rejection = nil
         return next
     }
 
     public func delete() -> GameState {
-        if isOver || typing.isEmpty {
+        guard let slot = draft.lastIndex(where: { $0 != nil }) else {
             return self
         }
-        var next = self
-        next.typing.removeLast()
-        next.rejection = nil
-        return next
+        return clear(slot)
     }
 
     public func submit(words: Words) -> GameState {
@@ -148,15 +164,16 @@ public struct GameState: Sendable, Equatable {
             return self
         }
         var next = self
-        if typing.count < wordLength {
+        let word = draftWord
+        if draft.contains(nil) {
             next.rejection = .tooShort
-        } else if typing != answer && !words.isAllowed(typing) {
+        } else if word != answer && !words.isAllowed(word) {
             next.rejection = .notAWord
-        } else if hardMode && !usesHints(typing) {
+        } else if hardMode && !usesHints(word) {
             next.rejection = .mustUseHints
         } else {
-            next.guesses.append(typing)
-            next.typing = ""
+            next.guesses.append(word)
+            next.draft = emptyDraft
             next.rejection = nil
         }
         return next
