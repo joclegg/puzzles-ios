@@ -113,6 +113,28 @@ final class DefaultsSyncStore: SyncStoring {
 }
 
 @MainActor
+final class DefaultsFriendsStore: FriendsStoring {
+    private static let prefix = "sync.store.friends."
+
+    private let defaults = UserDefaults.standard
+
+    var pendingFriendCode: String? {
+        get { defaults.string(forKey: Self.prefix + "pending_code") }
+        set { defaults.set(newValue, forKey: Self.prefix + "pending_code") }
+    }
+
+    var myFriendCode: String? {
+        get { defaults.string(forKey: Self.prefix + "my_code") }
+        set { defaults.set(newValue, forKey: Self.prefix + "my_code") }
+    }
+
+    var uploadedResults: Set<String> {
+        get { Set(defaults.stringArray(forKey: Self.prefix + "uploaded") ?? []) }
+        set { defaults.set(newValue.sorted(), forKey: Self.prefix + "uploaded") }
+    }
+}
+
+@MainActor
 @Observable
 final class SyncCenter: NSObject {
     static let shared = SyncCenter()
@@ -123,7 +145,9 @@ final class SyncCenter: NSObject {
     @ObservationIgnored private let store = DefaultsSyncStore()
     @ObservationIgnored private let http = URLSessionHttp()
     @ObservationIgnored private(set) lazy var auth = SupabaseAuth(store: store, http: http, now: Self.nowMs)
-    @ObservationIgnored private lazy var engine = SyncEngine(sources: GameSyncSources.all, auth: auth, store: store, http: http)
+    @ObservationIgnored private(set) lazy var friends = Friends(auth: auth, store: DefaultsFriendsStore(), http: http)
+    @ObservationIgnored private lazy var engine = SyncEngine(
+        sources: GameSyncSources.all, auth: auth, store: store, http: http, friends: friends)
     @ObservationIgnored private var saveObserver: NSObjectProtocol?
     @ObservationIgnored private var defaultsObserver: NSObjectProtocol?
     @ObservationIgnored private var pending: Task<Void, Never>?

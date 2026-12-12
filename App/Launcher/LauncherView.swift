@@ -108,6 +108,14 @@ struct LauncherView: View {
                                 .buttonStyle(.plain)
                                 .accessibilityIdentifier("game_\(entry.id)")
                             }
+                            NavigationLink {
+                                FriendsView()
+                            } label: {
+                                Text("Friends: compare daily times")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("friends")
                         }
                         .padding()
                     }
