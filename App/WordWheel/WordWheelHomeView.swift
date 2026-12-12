@@ -163,6 +163,7 @@ struct WordWheelHomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("daily_\(level.letters)")
+        .dailyShare(game: "wordWheel", puzzleId: PuzzleRef.dailyId(date: .today, level: level))
     }
 
     private func levelTile(_ level: Level) -> some View {

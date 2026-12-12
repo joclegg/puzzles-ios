@@ -13,9 +13,24 @@ struct WinFriendRow: Identifiable {
     }
 }
 
+struct WinFriends {
+    var rows: [WinFriendRow] = []
+    var waiting: [String] = []
+    var board: BoardStart?
+}
+
+struct BoardStart: Identifiable, Equatable {
+    let game: String
+    let date: String
+    let play: String
+
+    var id: String {
+        "\(game)/\(date)/\(play)"
+    }
+}
+
 @MainActor
 enum FriendTimes {
-    private static let shown = 3
 
     static func lastDaily(group: String) -> FinishedDaily? {
         let sources = GameSyncSources.all.filter { group.uppercased().hasPrefix(enumName(fromJSON: $0.game)) }
@@ -25,24 +40,36 @@ enum FriendTimes {
         return Challenges.lastGameDaily(game: source.game, saves: source.changed(since: 0).map(\.data))
     }
 
-    static func rows(group: String) async -> [WinFriendRow] {
+    static func friends(group: String) async -> WinFriends {
         guard SyncCenter.shared.signedIn, let daily = lastDaily(group: group) else {
-            return []
+            return WinFriends()
         }
         await SyncCenter.shared.friends.pushResults(sources: GameSyncSources.all)
         let times = await SyncCenter.shared.friends.times(game: daily.game, puzzleId: daily.puzzleId)
-        return rows(game: daily.game, times: times)
+        guard !times.isEmpty else {
+            return WinFriends()
+        }
+        return WinFriends(
+            rows: rows(game: daily.game, times: times),
+            waiting: await SyncCenter.shared.friends.waiting(times: times),
+            board: BoardStart(game: daily.game, date: daily.date, play: daily.play))
+    }
+
+    static func dailyShare(game: String, puzzleId: String) -> String? {
+        guard let daily = Challenges.dailyPlay(puzzleId) else {
+            return nil
+        }
+        return Challenges.dailyShare(
+            text: "Can you beat me at this puzzle?", game: game, play: daily.play, date: daily.date,
+            friendCode: SyncCenter.shared.friends.myFriendCode)
     }
 
     static func rows(game: String, times: [FriendTime]) -> [WinFriendRow] {
-        guard times.count > 1, let leader = times.first else {
+        guard let leader = times.first else {
             return []
         }
-        return times.enumerated().compactMap { index, time in
-            guard index < shown || time.isMe else {
-                return nil
-            }
-            return WinFriendRow(
+        return times.enumerated().map { index, time in
+            WinFriendRow(
                 rank: index + 1,
                 name: time.isMe ? "You" : (time.name ?? "Friend"),
                 score: scoreText(game: game, score: time.score),

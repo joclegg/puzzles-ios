@@ -123,6 +123,7 @@ struct SudokuHomeView: View {
         }
         .buttonStyle(SudokuPressStyle())
         .accessibilityIdentifier("daily_\(level.name.lowercased())")
+        .dailyShare(game: "sudoku", puzzleId: DailyIds.of(mode: mode, difficulty: level, date: date))
     }
 
     private func levels(_ inProgress: [SudokuSavedGame]) -> some View {

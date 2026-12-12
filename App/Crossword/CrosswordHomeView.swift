@@ -135,6 +135,7 @@ struct CrosswordHomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("daily_\(size)")
+        .dailyShare(game: "crossword", puzzleId: PuzzleRef.dailyId(date: .today, size: size))
     }
 
     private func sizeTile(size: Int) -> some View {

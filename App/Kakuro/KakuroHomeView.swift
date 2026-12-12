@@ -134,6 +134,7 @@ struct KakuroHomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("daily_\(size)")
+        .dailyShare(game: "kakuro", puzzleId: PuzzleRef.dailyId(date: .today, size: size))
     }
 
     private func sizeTile(size: Int) -> some View {

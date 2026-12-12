@@ -137,6 +137,7 @@ struct SlideOutHomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("daily_\(level.name.lowercased())")
+        .dailyShare(game: "slideOut", puzzleId: PuzzleRef.dailyId(date: today, level: level))
     }
 
     private var levelSection: some View {

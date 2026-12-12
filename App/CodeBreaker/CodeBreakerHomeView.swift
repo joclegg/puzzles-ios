@@ -187,6 +187,7 @@ struct CodeBreakerHomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("daily_\(level.id)")
+        .dailyShare(game: "codeBreaker", puzzleId: PuzzleRef.dailyId(date: today, level: level))
     }
 
     private func levelTile(_ level: Level, saved: CodeBreakerGameRecord?) -> some View {

@@ -137,6 +137,7 @@ struct ChessHomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("daily_\(level.name.lowercased())")
+        .dailyShare(game: "chess", puzzleId: PuzzleRef.dailyId(date: today, level: level))
     }
 
     private var levelSection: some View {

@@ -154,6 +154,7 @@ struct SolitaireHomeView: View {
             tag: "daily",
             action: openDaily
         )
+        .dailyShare(game: "solitaire", puzzleId: DealRef.dailyId(CalendarDay.today))
     }
 
     private var newGameTile: some View {

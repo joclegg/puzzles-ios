@@ -38,12 +38,25 @@ public struct FinishedDaily: Equatable, Sendable {
     }
 }
 
+public struct BoardTab: Equatable, Sendable {
+    public let play: String
+    public let label: String
+    public let times: [FriendTime]
+
+    public init(play: String, label: String, times: [FriendTime]) {
+        self.play = play
+        self.label = label
+        self.times = times
+    }
+}
+
 public enum Challenges {
     public static let siteUrl = "https://joclegg.github.io/puzzles-web/"
     public static let todayPlay = "today"
     private static let shareLink = "joclegg.github.io/puzzles-web"
     private static let movesFirstGames: Set<String> = ["codeBreaker", "fiveLetters"]
     private static let doneStatuses: Set<String> = ["solved", "completed", "won"]
+    private static let playOrder = ["today", "beginner", "easy", "medium", "hard", "expert"]
 
     public static func route(_ game: String) -> String {
         var result = ""
@@ -59,6 +72,42 @@ public enum Challenges {
 
     public static func movesFirst(_ game: String) -> Bool {
         movesFirstGames.contains(game)
+    }
+
+    public static func boardTabs(game: String, rows: [(puzzleId: String, time: FriendTime)]) -> [BoardTab] {
+        var byPlay: [String: [FriendTime]] = [:]
+        for row in rows {
+            if let play = dailyPlay(row.puzzleId)?.play {
+                byPlay[play, default: []].append(row.time)
+            }
+        }
+        return
+            byPlay
+            .map { play, times in
+                BoardTab(
+                    play: play, label: playLabel(play),
+                    times: times.sorted { compare(game: game, mine: $0.score, theirs: $1.score) < 0 })
+            }
+            .sorted { a, b in
+                let groups = (playGroup(a.play), playGroup(b.play))
+                if groups.0 != groups.1 {
+                    return groups.0 < groups.1
+                }
+                let ranks = (playRank(a.play), playRank(b.play))
+                if ranks.0 != ranks.1 {
+                    return ranks.0 < ranks.1
+                }
+                return a.play.compare(b.play, options: .numeric) == .orderedAscending
+            }
+    }
+
+    public static func playLabel(_ play: String) -> String {
+        let words = play.replacingOccurrences(of: "_", with: " ")
+        return words.prefix(1).uppercased() + words.dropFirst()
+    }
+
+    public static func dailyShare(text: String, game: String, play: String, date: String, friendCode: String?) -> String {
+        withLink(text, link: link(game: game, play: play, date: date, friendCode: friendCode))
     }
 
     public static func dailyPlay(_ puzzleId: String) -> DailyPlay? {
@@ -166,6 +215,15 @@ public enum Challenges {
 
     public static func isFriendCode(_ code: String) -> Bool {
         (4...16).contains(code.count) && code.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
+    }
+
+    private static func playGroup(_ play: String) -> String {
+        play.split(separator: "_").map(String.init).filter { !playOrder.contains($0) }.joined(separator: "_")
+    }
+
+    private static func playRank(_ play: String) -> Int {
+        let words = play.split(separator: "_").map(String.init)
+        return playOrder.firstIndex { words.contains($0) } ?? playOrder.count
     }
 
     private static func isDate(_ text: String) -> Bool {

@@ -70,4 +70,39 @@ struct ChallengesTests {
         #expect(Challenges.compare(game: "fiveLetters", mine: Score(ms: 300000, moves: 3), theirs: Score(ms: 60000, moves: 4)) < 0)
         #expect(Challenges.compare(game: "sudoku", mine: Score(ms: 300000, moves: 3), theirs: Score(ms: 60000, moves: 4)) > 0)
     }
+
+    @Test("given a day of friends' sudoku times when the board is built then each difficulty is a tab ranked by time")
+    func boardTabsGroupByDifficulty() {
+        // Arrange
+        func time(_ user: String, _ ms: Int64) -> FriendTime {
+            FriendTime(userId: user, name: user, score: Score(ms: ms, moves: nil), isMe: user == "me")
+        }
+        let rows: [(puzzleId: String, time: FriendTime)] = [
+            ("daily_classic_hard:2026-12-12", time("me", 9000)),
+            ("daily_classic_easy:2026-12-12", time("me", 5000)),
+            ("daily_classic_easy:2026-12-12", time("ann", 4000)),
+            ("daily2_2026-12-12", time("bob", 1000)),
+        ]
+
+        // Act
+        let tabs = Challenges.boardTabs(game: "sudoku", rows: rows)
+
+        // Assert
+        #expect(
+            tabs == [
+                BoardTab(play: "classic_easy", label: "Classic easy", times: [time("ann", 4000), time("me", 5000)]),
+                BoardTab(play: "classic_hard", label: "Classic hard", times: [time("me", 9000)]),
+            ])
+    }
+
+    @Test("given a daily not yet played when it is shared then the link has no time")
+    func dailyShareHasNoTime() {
+        // Act
+        let text = Challenges.dailyShare(
+            text: "Can you beat me at this puzzle?", game: "kakuro", play: "8", date: "2026-12-12", friendCode: "JO7K2Q")
+
+        // Assert
+        #expect(
+            text == "Can you beat me at this puzzle?\nhttps://joclegg.github.io/puzzles-web/#/kakuro/play/8?d=2026-12-12&f=JO7K2Q")
+    }
 }

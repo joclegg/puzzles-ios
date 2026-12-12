@@ -1,4 +1,5 @@
 import CoreImage.CIFilterBuiltins
+import PuzzlesCore
 import PuzzlesSync
 import SwiftUI
 import UIKit
@@ -9,6 +10,11 @@ final class FriendsModel {
     private(set) var loaded = false
     private(set) var profile: FriendProfile?
     private(set) var friends: [Friend] = []
+    var boardGame = Games.all[0].syncSource.game
+    var boardDay = CalendarDay.today
+    var boardPlay: String?
+    private(set) var boardTabs: [BoardTab]?
+    private var boardKey = ""
 
     private var service: Friends {
         SyncCenter.shared.friends
@@ -21,6 +27,48 @@ final class FriendsModel {
         profile = await service.profile()
         friends = await service.friends()
         loaded = true
+        await loadBoard()
+    }
+
+    func start(_ start: BoardStart?) {
+        guard let start else {
+            return
+        }
+        boardGame = start.game
+        boardDay = parseCalendarDay(start.date).map { min($0, .today) } ?? .today
+        boardPlay = start.play
+    }
+
+    func selectGame(_ game: String) async {
+        boardGame = game
+        boardPlay = nil
+        await loadBoard()
+    }
+
+    func moveDay(_ days: Int) async {
+        let next = boardDay.adding(days: days)
+        guard next <= .today else {
+            return
+        }
+        boardDay = next
+        await loadBoard()
+    }
+
+    var boardTab: BoardTab? {
+        boardTabs?.first { $0.play == boardPlay } ?? boardTabs?.first
+    }
+
+    private func loadBoard() async {
+        guard SyncCenter.shared.signedIn else {
+            return
+        }
+        let key = "\(boardGame)/\(boardDay.isoString)"
+        boardKey = key
+        boardTabs = nil
+        let rows = await service.board(game: boardGame, date: boardDay.isoString)
+        if boardKey == key {
+            boardTabs = Challenges.boardTabs(game: boardGame, rows: rows)
+        }
     }
 
     func saveName(_ name: String) async {
@@ -49,11 +97,17 @@ struct FriendsView: View {
     private static let maxNameLength = 30
     private static let maxCodeLength = 16
 
+    let start: BoardStart?
+
     @State private var model = FriendsModel()
     @State private var name = ""
     @State private var code = ""
     @State private var showingQr = false
     @State private var signingIn = false
+
+    init(start: BoardStart? = nil) {
+        self.start = start
+    }
 
     var body: some View {
         Form {
@@ -72,6 +126,7 @@ struct FriendsView: View {
         .navigationTitle("Friends")
         .sheet(isPresented: $signingIn) { SignInView() }
         .task(id: SyncCenter.shared.signedIn) {
+            model.start(start)
             await model.refresh()
             name = model.profile?.name ?? ""
         }
@@ -79,6 +134,7 @@ struct FriendsView: View {
 
     @ViewBuilder
     private var signedIn: some View {
+        leaderboard
         Section {
             HStack {
                 TextField("Your name", text: $name)
@@ -149,6 +205,74 @@ struct FriendsView: View {
                 }
                 .accessibilityIdentifier("friend_row")
             }
+        }
+    }
+
+    @ViewBuilder
+    private var leaderboard: some View {
+        Section {
+            Picker("Game", selection: Binding(get: { model.boardGame }, set: { game in Task { await model.selectGame(game) } })) {
+                ForEach(Games.all.map { ($0.syncSource.game, $0.tab.displayName) }, id: \.0) { game, name in
+                    Text(name).tag(game)
+                }
+            }
+            .accessibilityIdentifier("board_game")
+            HStack {
+                Button {
+                    Task { await model.moveDay(-1) }
+                } label: {
+                    PuzzleIcon.image("chevron.left")
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Previous day")
+                .accessibilityIdentifier("board_previous_day")
+                Spacer()
+                Text(model.boardDay == .today ? "Today" : model.boardDay.isoString)
+                    .monospacedDigit()
+                    .accessibilityIdentifier("board_date")
+                Spacer()
+                Button {
+                    Task { await model.moveDay(1) }
+                } label: {
+                    PuzzleIcon.image("chevron.right")
+                }
+                .buttonStyle(.borderless)
+                .disabled(model.boardDay >= .today)
+                .accessibilityLabel("Next day")
+                .accessibilityIdentifier("board_next_day")
+            }
+            if let tabs = model.boardTabs, tabs.count > 1 {
+                Picker("Difficulty", selection: Binding(get: { model.boardTab?.play ?? "" }, set: { model.boardPlay = $0 })) {
+                    ForEach(tabs, id: \.play) { tab in
+                        Text(tab.label).tag(tab.play)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("board_tabs")
+            }
+            if model.boardTabs == nil {
+                Text("Loading…").foregroundStyle(.secondary)
+            } else if let tab = model.boardTab {
+                if model.boardTabs?.count == 1 {
+                    Text(tab.label).foregroundStyle(.secondary)
+                }
+                ForEach(Array(tab.times.enumerated()), id: \.element.userId) { index, time in
+                    HStack(spacing: 8) {
+                        Text("\(index + 1)").foregroundStyle(.secondary).monospacedDigit()
+                        Text(time.isMe ? "You" : (time.name ?? "Friend")).fontWeight(time.isMe ? .semibold : .regular)
+                        Spacer()
+                        Text(FriendTimes.scoreText(game: model.boardGame, score: time.score)).monospacedDigit()
+                    }
+                    .accessibilityIdentifier("board_row")
+                }
+                if !tab.times.contains(where: \.isMe) {
+                    Text("Solve this daily to see your friends' times.").foregroundStyle(.secondary)
+                }
+            } else {
+                Text("No times yet. Solve this game's daily to see your friends' times.").foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Leaderboard")
         }
     }
 
