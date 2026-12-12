@@ -37,6 +37,7 @@ struct WinDialog<Buttons: View>: View {
     @State private var dailies: [DailyLeft] = []
     @State private var friends = WinFriends()
     @State private var board: BoardStart?
+    @State private var challenge: String?
     @State private var linkedShare: String?
     @State private var popScale: CGFloat = 0.6
     @State private var allGolds = false
@@ -121,6 +122,7 @@ struct WinDialog<Buttons: View>: View {
                 allGolds = true
             }
             if !lost {
+                challenge = AppLinks.challengeText(group: dailyGroup)
                 friends = await FriendTimes.friends(group: dailyGroup)
             }
         }
@@ -224,6 +226,18 @@ struct WinDialog<Buttons: View>: View {
 
     @ViewBuilder
     private var friendsSection: some View {
+        if let challenge {
+            Text(challenge)
+                .font(.subheadline)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .accessibilityIdentifier("challenge_result")
+        }
         if friends.rows.count > 1 || !friends.waiting.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 Text("FRIENDS").font(.caption2).foregroundStyle(.secondary)

@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Score: Equatable, Sendable {
+public struct Score: Codable, Equatable, Sendable {
     public let ms: Int64
     public let moves: Int?
 
