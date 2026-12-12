@@ -78,6 +78,7 @@ two_tone_hint_and_undo 27
 two_tone_pick_colour 24
 two_tone_resume 37
 two_tone_smoke 37
+two_tone_friends_times 30
 two_tone_solve 28
 two_tone_starting_tiles 20
 word_wheel_bonus 33
