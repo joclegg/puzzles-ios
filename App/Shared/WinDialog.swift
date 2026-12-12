@@ -244,7 +244,12 @@ struct WinDialog<Buttons: View>: View {
                 ForEach(friends.rows) { row in
                     HStack(spacing: 8) {
                         Text("\(row.rank)").foregroundStyle(.secondary).monospacedDigit()
-                        Text(row.name).fontWeight(row.isMe ? .semibold : .regular).lineLimit(1)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(row.name).fontWeight(row.isMe ? .semibold : .regular).lineLimit(1)
+                            if !row.details.isEmpty {
+                                Text(row.details).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            }
+                        }
                         Spacer()
                         Text(row.score).monospacedDigit()
                         Text(row.behind ?? "")

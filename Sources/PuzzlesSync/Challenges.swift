@@ -3,10 +3,14 @@ import Foundation
 public struct Score: Codable, Equatable, Sendable {
     public let ms: Int64
     public let moves: Int?
+    public let hints: Int?
+    public let mistakes: Int?
 
-    public init(ms: Int64, moves: Int?) {
+    public init(ms: Int64, moves: Int?, hints: Int? = nil, mistakes: Int? = nil) {
         self.ms = ms
         self.moves = moves
+        self.hints = hints
+        self.mistakes = mistakes
     }
 }
 
@@ -77,6 +81,20 @@ public enum Challenges {
         return changes.split(separator: ";", omittingEmptySubsequences: false).first.map {
             $0.split(separator: ",").count
         }
+    }
+
+    public static func scoreDetails(game: String, score: Score) -> String {
+        [
+            movesFirst(game) ? nil : score.moves.map { countText($0, "move") },
+            score.hints.flatMap { $0 > 0 ? countText($0, "hint") : nil },
+            score.mistakes.flatMap { $0 > 0 ? countText($0, "mistake") : nil },
+        ]
+        .compactMap { $0 }
+        .joined(separator: " · ")
+    }
+
+    private static func countText(_ count: Int, _ one: String) -> String {
+        count == 1 ? "1 \(one)" : "\(count) \(one)s"
     }
 
     public static func movesFirst(_ game: String) -> Bool {
@@ -167,7 +185,10 @@ public enum Challenges {
             let moves = number(save["moveCount"]).map { Int($0) } ?? guesses
             return FinishedDaily(
                 game: game, puzzleId: puzzleId.lowercased(), date: daily.date, play: daily.play,
-                score: Score(ms: ms, moves: moves), finishedAt: finishedAt)
+                score: Score(
+                    ms: ms, moves: moves, hints: number(save["hints"]).map { Int($0) },
+                    mistakes: number(save["mistakes"]).map { Int($0) }),
+                finishedAt: finishedAt)
         }
     }
 

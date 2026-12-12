@@ -85,6 +85,16 @@ struct ChallengesTests {
         #expect(Challenges.compare(game: "sudoku", mine: Score(ms: 300000, moves: 3), theirs: Score(ms: 60000, moves: 4)) > 0)
     }
 
+    @Test("given moves, hints and mistakes when details are written then each is counted") func scoreDetailsCountEach() {
+        #expect(
+            Challenges.scoreDetails(game: "slideOut", score: Score(ms: 1, moves: 12, hints: 1, mistakes: 2))
+                == "12 moves · 1 hint · 2 mistakes")
+    }
+
+    @Test("given Code Breaker attempts and no hints when details are written then there are none") func scoreDetailsSkipAttempts() {
+        #expect(Challenges.scoreDetails(game: "codeBreaker", score: Score(ms: 1, moves: 4, hints: 0, mistakes: nil)).isEmpty)
+    }
+
     @Test("given Two Tone board sizes when the board is built then the tabs go by size") func boardTabsOrderSizesByNumber() {
         // Arrange
         let time = FriendTime(userId: "me", name: "me", score: Score(ms: 1000, moves: nil), isMe: true)
