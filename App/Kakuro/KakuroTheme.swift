@@ -36,7 +36,7 @@ struct KakuroColors {
         block: Color(hex: 0x2A2E35),
         clue: Color(hex: 0xDDE1E7),
         line: Color(hex: 0x555E6C),
-        givenCell: Color(hex: 0x353A42),
+        givenCell: Color(hex: 0x5C6573),
         digit: Color(hex: 0xE9ECF1),
         note: Color(hex: 0xB8BEC8),
         selected: Color(hex: 0x2F5E99),
