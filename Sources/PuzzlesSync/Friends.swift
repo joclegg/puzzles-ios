@@ -174,7 +174,8 @@ public final class Friends {
         }
         let id = puzzleId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? puzzleId
         guard
-            let rows = await select("results?select=user_id,time_ms,moves,hints,mistakes&game=eq.\(game)&puzzle_id=eq.\(id)", token: token)
+            let rows = await select(
+                "results?select=user_id,time_ms,moves,hints,mistakes,retries&game=eq.\(game)&puzzle_id=eq.\(id)", token: token)
         else {
             return []
         }
@@ -208,7 +209,8 @@ public final class Friends {
     public func board(game: String, date: String) async -> [(puzzleId: String, time: FriendTime)] {
         guard let token = await auth.accessToken(), let me = await userId(token: token),
             let rows = await select(
-                "results?select=user_id,puzzle_id,time_ms,moves,hints,mistakes&game=eq.\(game)&puzzle_id=like.daily*\(date)*", token: token)
+                "results?select=user_id,puzzle_id,time_ms,moves,hints,mistakes,retries&game=eq.\(game)&puzzle_id=like.daily*\(date)*",
+                token: token)
         else {
             return []
         }
@@ -251,6 +253,7 @@ public final class Friends {
                 "moves": daily.score.moves.map { $0 as Any } ?? NSNull(),
                 "hints": daily.score.hints.map { $0 as Any } ?? NSNull(),
                 "mistakes": daily.score.mistakes.map { $0 as Any } ?? NSNull(),
+                "retries": daily.score.retries.map { $0 as Any } ?? NSNull(),
             ]
         }
     }
@@ -258,7 +261,7 @@ public final class Friends {
     private func score(_ row: [String: Any], ms: Int64) -> Score {
         Score(
             ms: ms, moves: (row["moves"] as? NSNumber)?.intValue, hints: (row["hints"] as? NSNumber)?.intValue,
-            mistakes: (row["mistakes"] as? NSNumber)?.intValue)
+            mistakes: (row["mistakes"] as? NSNumber)?.intValue, retries: (row["retries"] as? NSNumber)?.intValue)
     }
 
     private func rpc(_ name: String, _ body: [String: Any]) async -> Bool {

@@ -83,7 +83,7 @@ enum FriendTimes {
 
     static func scoreText(game: String, score: Score) -> String {
         if Challenges.movesFirst(game), let moves = score.moves {
-            return "\(moves) \(moves == 1 ? "attempt" : "attempts") · \(formatDuration(score.ms))"
+            return "\(Challenges.movesText(game: game, count: moves)) · \(formatDuration(score.ms))"
         }
         return formatDuration(score.ms)
     }

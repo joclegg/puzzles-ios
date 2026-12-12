@@ -45,7 +45,7 @@ struct ChallengesTests {
         let dailies = Challenges.finishedDailies(game: "codeBreaker", saves: [save])
 
         // Assert
-        #expect(dailies.map(\.score) == [Score(ms: 90000, moves: 3)])
+        #expect(dailies.map(\.score) == [Score(ms: 90000, moves: 3, retries: 0)])
     }
 
     @Test("given a Five Letters win when dailies are found then it scores by guesses") func fiveLettersScoresByGuesses() {
@@ -62,7 +62,7 @@ struct ChallengesTests {
             dailies == [
                 FinishedDaily(
                     game: "fiveLetters", puzzleId: "daily_2026-12-12", date: "2026-12-12", play: "today",
-                    score: Score(ms: 60000, moves: 3), finishedAt: 61000)
+                    score: Score(ms: 60000, moves: 3, retries: 0), finishedAt: 61000)
             ])
     }
 
@@ -87,12 +87,46 @@ struct ChallengesTests {
 
     @Test("given moves, hints and mistakes when details are written then each is counted") func scoreDetailsCountEach() {
         #expect(
-            Challenges.scoreDetails(game: "slideOut", score: Score(ms: 1, moves: 12, hints: 1, mistakes: 2))
+            Challenges.scoreDetails(game: "sudoku", score: Score(ms: 1, moves: 12, hints: 1, mistakes: 2))
                 == "12 moves · 1 hint · 2 mistakes")
     }
 
     @Test("given Code Breaker attempts and no hints when details are written then there are none") func scoreDetailsSkipAttempts() {
         #expect(Challenges.scoreDetails(game: "codeBreaker", score: Score(ms: 1, moves: 4, hints: 0, mistakes: nil)).isEmpty)
+    }
+
+    @Test("given Mines losses before the win when dailies are found then they count as retries") func minesRetries() {
+        // Arrange
+        let saves: [[String: Any]] = [
+            ["puzzleId": "daily_2026-12-12_easy", "status": "lost", "finishedAt": 10],
+            ["puzzleId": "daily_2026-12-12_easy", "status": "lost", "finishedAt": 20],
+            ["puzzleId": "daily_2026-12-12_easy", "status": "solved", "elapsedMs": 5000, "finishedAt": 30],
+        ]
+
+        // Act
+        let dailies = Challenges.finishedDailies(game: "mines", saves: saves)
+
+        // Assert
+        #expect(dailies.map(\.score.retries) == [2])
+    }
+
+    @Test("given fewer retries but a slower time when scores are compared then fewer retries rank first") func fewerRetriesFirst() {
+        #expect(
+            Challenges.compare(
+                game: "mines", mine: Score(ms: 90000, moves: nil, retries: 0), theirs: Score(ms: 30000, moves: nil, retries: 1)) < 0)
+    }
+
+    @Test("given fewer hints but a slower time when scores are compared then fewer hints rank first") func fewerHintsFirst() {
+        #expect(
+            Challenges.compare(
+                game: "sudoku", mine: Score(ms: 90000, moves: nil, hints: 0, mistakes: 3),
+                theirs: Score(ms: 30000, moves: nil, hints: 1, mistakes: 0)) < 0)
+    }
+
+    @Test("given Slide Out moves when scores are compared then fewer moves win") func slideOutByMoves() {
+        #expect(
+            Challenges.scoreGap(game: "slideOut", mine: Score(ms: 90000, moves: 10), theirs: Score(ms: 30000, moves: 12))?.text == "2 moves"
+        )
     }
 
     @Test("given Two Tone board sizes when the board is built then the tabs go by size") func boardTabsOrderSizesByNumber() {
