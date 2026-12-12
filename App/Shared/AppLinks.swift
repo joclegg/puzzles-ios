@@ -49,7 +49,7 @@ enum AppLinks {
         let gap: String
         if Challenges.movesFirst(game), let mineMoves = mine.moves, let theirMoves = theirs.moves, mineMoves != theirMoves {
             let moves = abs(mineMoves - theirMoves)
-            gap = "\(moves) \(moves == 1 ? "move" : "moves")"
+            gap = "\(moves) \(moves == 1 ? "attempt" : "attempts")"
         } else {
             gap = formatDuration(abs(mine.ms - theirs.ms))
         }

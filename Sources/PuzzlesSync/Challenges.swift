@@ -70,6 +70,15 @@ public enum Challenges {
         return result
     }
 
+    private static func codeBreakerGuesses(game: String, changes: Any?) -> Int? {
+        guard game == "codeBreaker", let changes = changes as? String, !changes.isEmpty else {
+            return nil
+        }
+        return changes.split(separator: ";", omittingEmptySubsequences: false).first.map {
+            $0.split(separator: ",").count
+        }
+    }
+
     public static func movesFirst(_ game: String) -> Bool {
         movesFirstGames.contains(game)
     }
@@ -154,7 +163,7 @@ public enum Challenges {
             guard let ms = number(save["elapsedMs"]) ?? started.map({ finishedAt - $0 }), ms >= 0 else {
                 return nil
             }
-            let guesses = (save["guesses"] as? [Any])?.count
+            let guesses = (save["guesses"] as? [Any])?.count ?? codeBreakerGuesses(game: game, changes: save["changes"])
             let moves = number(save["moveCount"]).map { Int($0) } ?? guesses
             return FinishedDaily(
                 game: game, puzzleId: puzzleId.lowercased(), date: daily.date, play: daily.play,

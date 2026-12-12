@@ -34,6 +34,20 @@ struct ChallengesTests {
         #expect(Challenges.dailyPlay("daily2_2026-12-12") == nil)
     }
 
+    @Test("given a Code Breaker win when dailies are found then it scores by guesses") func codeBreakerScoresByGuesses() {
+        // Arrange
+        let save: [String: Any] = [
+            "puzzleId": "daily_2026-12-12_easy", "status": "solved", "changes": "1234,5612,3456;2", "elapsedMs": 90000,
+            "startedAt": 1000, "finishedAt": 91000,
+        ]
+
+        // Act
+        let dailies = Challenges.finishedDailies(game: "codeBreaker", saves: [save])
+
+        // Assert
+        #expect(dailies.map(\.score) == [Score(ms: 90000, moves: 3)])
+    }
+
     @Test("given a Five Letters win when dailies are found then it scores by guesses") func fiveLettersScoresByGuesses() {
         // Arrange
         let save: [String: Any] = [
