@@ -132,6 +132,11 @@ final class DefaultsFriendsStore: FriendsStoring {
         get { Set(defaults.stringArray(forKey: Self.prefix + "uploaded") ?? []) }
         set { defaults.set(newValue.sorted(), forKey: Self.prefix + "uploaded") }
     }
+
+    var filledResults: Set<String> {
+        get { Set(defaults.stringArray(forKey: Self.prefix + "filled") ?? []) }
+        set { defaults.set(newValue.sorted(), forKey: Self.prefix + "filled") }
+    }
 }
 
 @MainActor

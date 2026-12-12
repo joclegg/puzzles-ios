@@ -7,6 +7,7 @@ struct WinFriendRow: Identifiable {
     let score: String
     let behind: String?
     let isMe: Bool
+    let details: String
 
     var id: Int {
         rank
@@ -74,14 +75,15 @@ enum FriendTimes {
                 name: time.isMe ? "You" : (time.name ?? "Friend"),
                 score: scoreText(game: game, score: time.score),
                 behind: index == 0 ? nil : "+" + formatDuration(max(0, time.score.ms - leader.score.ms)),
-                isMe: time.isMe
+                isMe: time.isMe,
+                details: Challenges.scoreDetails(game: game, score: time.score)
             )
         }
     }
 
     static func scoreText(game: String, score: Score) -> String {
         if Challenges.movesFirst(game), let moves = score.moves {
-            return "\(moves) · \(formatDuration(score.ms))"
+            return "\(Challenges.movesText(game: game, count: moves)) · \(formatDuration(score.ms))"
         }
         return formatDuration(score.ms)
     }

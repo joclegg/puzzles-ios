@@ -32,9 +32,25 @@ func medalColour(_ medal: Medal) -> Color {
 
 struct DailyCalendarButton: View {
     let tab: SettingsTab
+    @State private var board: BoardStart?
 
     var body: some View {
         let medal = tab.dailyDayMap[.today]?.medal ?? Medal.none
+        Button {
+            board = BoardStart(game: Games.definition(for: tab).syncKey, date: CalendarDay.today.isoString, play: "")
+        } label: {
+            Image(systemName: "person.2")
+                .frame(width: 40, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Friends' times")
+        .accessibilityIdentifier("friends_times")
+        .sheet(item: $board) { start in
+            NavigationStack {
+                FriendsView(start: start)
+            }
+        }
         ZStack {
             Button {
                 DailyRouter.shared.openCalendar(tab)
@@ -63,6 +79,7 @@ struct DailyCalendarView: View {
     @State private var firstOfMonth = CalendarDay.today.firstOfMonth
     @State private var chosen: CalendarDay?
     @State private var days: [CalendarDay: DailyDay] = [:]
+    @State private var board: BoardStart?
 
     private let today = CalendarDay.today
 
@@ -95,6 +112,11 @@ struct DailyCalendarView: View {
             }
         }
         .onAppear { days = tab.dailyDayMap }
+        .sheet(item: $board) { start in
+            NavigationStack {
+                FriendsView(start: start)
+            }
+        }
         .tint(tab.accent)
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
@@ -221,6 +243,10 @@ struct DailyCalendarView: View {
                 .frame(maxHeight: 320)
                 .fixedSize(horizontal: false, vertical: true)
                 HStack {
+                    Button("Friends' times") {
+                        board = BoardStart(game: Games.definition(for: tab).syncKey, date: date.isoString, play: "")
+                    }
+                    .accessibilityIdentifier("calendar_friends_times")
                     Spacer()
                     Button("Close") { chosen = nil }
                 }

@@ -3,10 +3,16 @@ import Foundation
 public struct Score: Codable, Equatable, Sendable {
     public let ms: Int64
     public let moves: Int?
+    public let hints: Int?
+    public let mistakes: Int?
+    public let retries: Int?
 
-    public init(ms: Int64, moves: Int?) {
+    public init(ms: Int64, moves: Int?, hints: Int? = nil, mistakes: Int? = nil, retries: Int? = nil) {
         self.ms = ms
         self.moves = moves
+        self.hints = hints
+        self.mistakes = mistakes
+        self.retries = retries
     }
 }
 
@@ -54,7 +60,8 @@ public enum Challenges {
     public static let siteUrl = "https://joclegg.github.io/puzzles-web/"
     public static let todayPlay = "today"
     private static let shareLink = "joclegg.github.io/puzzles-web"
-    private static let movesFirstGames: Set<String> = ["codeBreaker", "fiveLetters"]
+    private static let attemptGames: Set<String> = ["codeBreaker", "fiveLetters"]
+    private static let movesFirstGames: Set<String> = attemptGames.union(["slideOut", "solitaire"])
     private static let doneStatuses: Set<String> = ["solved", "completed", "won"]
     private static let playOrder = ["today", "beginner", "easy", "medium", "hard", "expert"]
 
@@ -68,6 +75,49 @@ public enum Challenges {
             }
         }
         return result
+    }
+
+    private static func codeBreakerGuesses(game: String, changes: Any?) -> Int? {
+        guard game == "codeBreaker", let changes = changes as? String, !changes.isEmpty else {
+            return nil
+        }
+        return changes.split(separator: ";", omittingEmptySubsequences: false).first.map {
+            $0.split(separator: ",").count
+        }
+    }
+
+    public static func scoreDetails(game: String, score: Score) -> String {
+        [
+            movesFirst(game) ? nil : score.moves.map { countText($0, "move") },
+            score.hints.flatMap { $0 > 0 ? countText($0, "hint") : nil },
+            score.mistakes.flatMap { $0 > 0 ? countText($0, "mistake") : nil },
+            score.retries.flatMap { $0 > 0 ? countText($0, "retry", "retries") : nil },
+        ]
+        .compactMap { $0 }
+        .joined(separator: " · ")
+    }
+
+    private static func countText(_ count: Int, _ one: String, _ many: String? = nil) -> String {
+        count == 1 ? "1 \(one)" : "\(count) \(many ?? one + "s")"
+    }
+
+    public static func movesText(game: String, count: Int) -> String {
+        countText(count, attemptGames.contains(game) ? "attempt" : "move")
+    }
+
+    public static func scoreGap(game: String, mine: Score, theirs: Score) -> (by: Int, text: String)? {
+        let keys: [(Int?, Int?, (Int) -> String)] = [
+            (mine.retries, theirs.retries, { countText($0, "retry", "retries") }),
+            (movesFirst(game) ? mine.moves : nil, theirs.moves, { movesText(game: game, count: $0) }),
+            (mine.hints, theirs.hints, { countText($0, "hint") }),
+            (mine.mistakes, theirs.mistakes, { countText($0, "mistake") }),
+        ]
+        for (first, second, text) in keys {
+            if let first, let second, first != second {
+                return (first - second, text(abs(first - second)))
+            }
+        }
+        return nil
     }
 
     public static func movesFirst(_ game: String) -> Bool {
@@ -91,7 +141,7 @@ public enum Challenges {
             .sorted { a, b in
                 let groups = (playGroup(a.play), playGroup(b.play))
                 if groups.0 != groups.1 {
-                    return groups.0 < groups.1
+                    return groups.0.compare(groups.1, options: .numeric) == .orderedAscending
                 }
                 let ranks = (playRank(a.play), playRank(b.play))
                 if ranks.0 != ranks.1 {
@@ -142,7 +192,16 @@ public enum Challenges {
     }
 
     public static func finishedDailies(game: String, saves: [[String: Any]]) -> [FinishedDaily] {
-        saves.compactMap { save in
+        let losses: [(id: String, at: Int64)] = saves.compactMap { save in
+            guard save["status"] as? String == "lost",
+                let id = text(save["puzzleId"]) ?? text(save["dealId"]) ?? text(save["wordId"]),
+                let at = number(save["finishedAt"])
+            else {
+                return nil
+            }
+            return (id.lowercased(), at)
+        }
+        return saves.compactMap { save in
             guard let puzzleId = text(save["puzzleId"]) ?? text(save["dealId"]) ?? text(save["wordId"]),
                 let finishedAt = number(save["finishedAt"]),
                 let status = save["status"] as? String, doneStatuses.contains(status),
@@ -154,11 +213,15 @@ public enum Challenges {
             guard let ms = number(save["elapsedMs"]) ?? started.map({ finishedAt - $0 }), ms >= 0 else {
                 return nil
             }
-            let guesses = (save["guesses"] as? [Any])?.count
+            let guesses = (save["guesses"] as? [Any])?.count ?? codeBreakerGuesses(game: game, changes: save["changes"])
             let moves = number(save["moveCount"]).map { Int($0) } ?? guesses
             return FinishedDaily(
                 game: game, puzzleId: puzzleId.lowercased(), date: daily.date, play: daily.play,
-                score: Score(ms: ms, moves: moves), finishedAt: finishedAt)
+                score: Score(
+                    ms: ms, moves: moves, hints: number(save["hints"]).map { Int($0) },
+                    mistakes: number(save["mistakes"]).map { Int($0) },
+                    retries: losses.filter { $0.id == puzzleId.lowercased() && $0.at < finishedAt }.count),
+                finishedAt: finishedAt)
         }
     }
 
@@ -203,10 +266,10 @@ public enum Challenges {
     }
 
     public static func compare(game: String, mine: Score, theirs: Score) -> Int64 {
-        if movesFirst(game), let mineMoves = mine.moves, let theirMoves = theirs.moves, mineMoves != theirMoves {
-            return Int64(mineMoves - theirMoves)
+        guard let gap = scoreGap(game: game, mine: mine, theirs: theirs) else {
+            return mine.ms - theirs.ms
         }
-        return mine.ms - theirs.ms
+        return Int64(gap.by)
     }
 
     public static func withLink(_ text: String, link: String) -> String {

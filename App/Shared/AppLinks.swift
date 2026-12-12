@@ -46,13 +46,7 @@ enum AppLinks {
         if order == 0 {
             return "It's a tie!"
         }
-        let gap: String
-        if Challenges.movesFirst(game), let mineMoves = mine.moves, let theirMoves = theirs.moves, mineMoves != theirMoves {
-            let moves = abs(mineMoves - theirMoves)
-            gap = "\(moves) \(moves == 1 ? "move" : "moves")"
-        } else {
-            gap = formatDuration(abs(mine.ms - theirs.ms))
-        }
+        let gap = Challenges.scoreGap(game: game, mine: mine, theirs: theirs)?.text ?? formatDuration(abs(mine.ms - theirs.ms))
         return order < 0 ? "You won by \(gap)" : "\(gap) behind"
     }
 

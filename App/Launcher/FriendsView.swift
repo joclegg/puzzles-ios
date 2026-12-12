@@ -259,7 +259,13 @@ struct FriendsView: View {
                 ForEach(Array(tab.times.enumerated()), id: \.element.userId) { index, time in
                     HStack(spacing: 8) {
                         Text("\(index + 1)").foregroundStyle(.secondary).monospacedDigit()
-                        Text(time.isMe ? "You" : (time.name ?? "Friend")).fontWeight(time.isMe ? .semibold : .regular)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(time.isMe ? "You" : (time.name ?? "Friend")).fontWeight(time.isMe ? .semibold : .regular)
+                            let details = Challenges.scoreDetails(game: model.boardGame, score: time.score)
+                            if !details.isEmpty {
+                                Text(details).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
                         Spacer()
                         Text(FriendTimes.scoreText(game: model.boardGame, score: time.score)).monospacedDigit()
                     }

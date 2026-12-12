@@ -33,6 +33,7 @@ public protocol FriendsStoring: AnyObject {
     var pendingFriendCode: String? { get set }
     var myFriendCode: String? { get set }
     var uploadedResults: Set<String> { get set }
+    var filledResults: Set<String> { get set }
 }
 
 @MainActor
@@ -60,14 +61,10 @@ public final class Friends {
         let dailies = sources.flatMap { source in
             Challenges.finishedDailies(game: source.game, saves: source.changed(since: 0).map(\.data))
         }
-        let rows = Challenges.firstSolves(dailies).filter { !uploaded.contains("\($0.game)/\($0.puzzleId)") }
+        let solves = Challenges.firstSolves(dailies)
+        let rows = solves.filter { !uploaded.contains("\($0.game)/\($0.puzzleId)") }
         if !rows.isEmpty {
-            let body: [[String: Any]] = rows.map { daily in
-                [
-                    "game": daily.game, "puzzle_id": daily.puzzleId, "time_ms": max(1, daily.score.ms),
-                    "moves": daily.score.moves.map { $0 as Any } ?? NSNull(),
-                ]
-            }
+            let body = resultsJson(rows)
             var headers = json(token)
             headers["Prefer"] = "resolution=ignore-duplicates"
             guard let data = try? JSONSerialization.data(withJSONObject: body),
@@ -79,6 +76,14 @@ public final class Friends {
                 return false
             }
             store.uploadedResults = uploaded.union(rows.map { "\($0.game)/\($0.puzzleId)" })
+        }
+        let filled = store.filledResults
+        let fills = solves.filter { !filled.contains("\($0.game)/\($0.puzzleId)") }
+        if !fills.isEmpty {
+            guard await rpc("fill_results", ["rows": resultsJson(fills)]) else {
+                return false
+            }
+            store.filledResults = filled.union(fills.map { "\($0.game)/\($0.puzzleId)" })
         }
         return await addPendingFriend(token: token)
     }
@@ -168,7 +173,9 @@ public final class Friends {
             return []
         }
         let id = puzzleId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? puzzleId
-        guard let rows = await select("results?select=user_id,time_ms,moves&game=eq.\(game)&puzzle_id=eq.\(id)", token: token)
+        guard
+            let rows = await select(
+                "results?select=user_id,time_ms,moves,hints,mistakes,retries&game=eq.\(game)&puzzle_id=eq.\(id)", token: token)
         else {
             return []
         }
@@ -189,8 +196,7 @@ public final class Friends {
                 guard let user = row["user_id"] as? String, let ms = (row["time_ms"] as? NSNumber)?.int64Value else {
                     return nil
                 }
-                let moves = (row["moves"] as? NSNumber)?.intValue
-                return FriendTime(userId: user, name: names[user], score: Score(ms: ms, moves: moves), isMe: user == me)
+                return FriendTime(userId: user, name: names[user], score: score(row, ms: ms), isMe: user == me)
             }
             .sorted { Challenges.compare(game: game, mine: $0.score, theirs: $1.score) < 0 }
     }
@@ -203,7 +209,8 @@ public final class Friends {
     public func board(game: String, date: String) async -> [(puzzleId: String, time: FriendTime)] {
         guard let token = await auth.accessToken(), let me = await userId(token: token),
             let rows = await select(
-                "results?select=user_id,puzzle_id,time_ms,moves&game=eq.\(game)&puzzle_id=like.daily*\(date)*", token: token)
+                "results?select=user_id,puzzle_id,time_ms,moves,hints,mistakes,retries&game=eq.\(game)&puzzle_id=like.daily*\(date)*",
+                token: token)
         else {
             return []
         }
@@ -219,8 +226,7 @@ public final class Friends {
             else {
                 return nil
             }
-            let moves = (row["moves"] as? NSNumber)?.intValue
-            return (puzzleId, FriendTime(userId: user, name: names[user], score: Score(ms: ms, moves: moves), isMe: user == me))
+            return (puzzleId, FriendTime(userId: user, name: names[user], score: score(row, ms: ms), isMe: user == me))
         }
     }
 
@@ -240,7 +246,25 @@ public final class Friends {
         return true
     }
 
-    private func rpc(_ name: String, _ body: [String: String]) async -> Bool {
+    private func resultsJson(_ dailies: [FinishedDaily]) -> [[String: Any]] {
+        dailies.map { daily in
+            [
+                "game": daily.game, "puzzle_id": daily.puzzleId, "time_ms": max(1, daily.score.ms),
+                "moves": daily.score.moves.map { $0 as Any } ?? NSNull(),
+                "hints": daily.score.hints.map { $0 as Any } ?? NSNull(),
+                "mistakes": daily.score.mistakes.map { $0 as Any } ?? NSNull(),
+                "retries": daily.score.retries.map { $0 as Any } ?? NSNull(),
+            ]
+        }
+    }
+
+    private func score(_ row: [String: Any], ms: Int64) -> Score {
+        Score(
+            ms: ms, moves: (row["moves"] as? NSNumber)?.intValue, hints: (row["hints"] as? NSNumber)?.intValue,
+            mistakes: (row["mistakes"] as? NSNumber)?.intValue, retries: (row["retries"] as? NSNumber)?.intValue)
+    }
+
+    private func rpc(_ name: String, _ body: [String: Any]) async -> Bool {
         guard let token = await auth.accessToken(), let data = try? JSONSerialization.data(withJSONObject: body),
             let response = try? await http.send(
                 method: "POST", url: "\(SupabaseConfig.url)/rest/v1/rpc/\(name)", headers: json(token),
