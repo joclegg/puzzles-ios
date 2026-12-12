@@ -100,7 +100,7 @@ public enum Challenges {
             .sorted { a, b in
                 let groups = (playGroup(a.play), playGroup(b.play))
                 if groups.0 != groups.1 {
-                    return groups.0 < groups.1
+                    return groups.0.compare(groups.1, options: .numeric) == .orderedAscending
                 }
                 let ranks = (playRank(a.play), playRank(b.play))
                 if ranks.0 != ranks.1 {

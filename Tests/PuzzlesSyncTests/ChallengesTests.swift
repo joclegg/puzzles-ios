@@ -85,6 +85,18 @@ struct ChallengesTests {
         #expect(Challenges.compare(game: "sudoku", mine: Score(ms: 300000, moves: 3), theirs: Score(ms: 60000, moves: 4)) > 0)
     }
 
+    @Test("given Two Tone board sizes when the board is built then the tabs go by size") func boardTabsOrderSizesByNumber() {
+        // Arrange
+        let time = FriendTime(userId: "me", name: "me", score: Score(ms: 1000, moves: nil), isMe: true)
+        let rows: [(puzzleId: String, time: FriendTime)] = ["10", "6", "14", "8"].map { ("daily_2026-12-12_\($0)", time) }
+
+        // Act
+        let tabs = Challenges.boardTabs(game: "twoTone", rows: rows)
+
+        // Assert
+        #expect(tabs.map(\.play) == ["6", "8", "10", "14"])
+    }
+
     @Test("given a day of friends' sudoku times when the board is built then each difficulty is a tab ranked by time")
     func boardTabsGroupByDifficulty() {
         // Arrange
