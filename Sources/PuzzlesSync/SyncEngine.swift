@@ -49,12 +49,15 @@ public final class SyncEngine {
     private let store: any SyncStoring
     private let http: any Http
     private let retryDelay: Duration
+    private let friends: Friends?
     private var running = false
     private var again = false
 
     public init(
-        sources: [any SyncSource], auth: SupabaseAuth, store: any SyncStoring, http: any Http, retryDelay: Duration = .seconds(30)
+        sources: [any SyncSource], auth: SupabaseAuth, store: any SyncStoring, http: any Http, retryDelay: Duration = .seconds(30),
+        friends: Friends? = nil
     ) {
+        self.friends = friends
         self.sources = sources
         self.auth = auth
         self.store = store
@@ -126,6 +129,7 @@ public final class SyncEngine {
         if let upTo = Self.pulledUpTo(cursor: cursor, rows: saved + settings) {
             store.pulled = upTo
         }
+        await friends?.pushResults(sources: sources)
         return true
     }
 

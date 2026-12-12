@@ -28,7 +28,7 @@ struct AccountSettings: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text(
-                    "Your synced scores, history and settings will be permanently deleted from the server. Data on this device stays."
+                    "Your synced scores, history and settings will be permanently deleted from the server, and you are removed from your friends' lists and times. Data on this device stays."
                 )
             }
             .alert("Couldn't delete account", isPresented: $failed) {

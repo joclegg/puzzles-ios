@@ -35,6 +35,8 @@ struct WinDialog<Buttons: View>: View {
 
     @State private var dismissed = false
     @State private var dailies: [DailyLeft] = []
+    @State private var friendRows: [WinFriendRow] = []
+    @State private var linkedShare: String?
     @State private var popScale: CGFloat = 0.6
     @State private var allGolds = false
     @AppStorage("all_golds_celebrated_day") private var celebratedDay = ""
@@ -75,10 +77,11 @@ struct WinDialog<Buttons: View>: View {
                     }
                     .padding(.horizontal, 20)
                 }
+                friendsSection
                 playNext
                 HStack(spacing: 16) {
                     if let shareText {
-                        ShareLink("Share", item: shareText)
+                        ShareLink("Share", item: linkedShare ?? shareText)
                             .accessibilityIdentifier("win_share")
                     }
                     Spacer()
@@ -103,10 +106,16 @@ struct WinDialog<Buttons: View>: View {
         }
         .task(id: dailyGroup) {
             dailies = TodaysDailies.left(group: dailyGroup)
+            if let shareText {
+                linkedShare = FriendTimes.share(shareText, group: dailyGroup)
+            }
             let today = CalendarDay.today.isoString
             if !lost && celebratedDay != today && AllGolds.held {
                 celebratedDay = today
                 allGolds = true
+            }
+            if !lost {
+                friendRows = await FriendTimes.rows(group: dailyGroup)
             }
         }
     }
@@ -204,6 +213,36 @@ struct WinDialog<Buttons: View>: View {
             text.accessibilityIdentifier(tag)
         } else {
             text
+        }
+    }
+
+    @ViewBuilder
+    private var friendsSection: some View {
+        if !friendRows.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("FRIENDS").font(.caption2).foregroundStyle(.secondary)
+                ForEach(friendRows) { row in
+                    HStack(spacing: 8) {
+                        Text("\(row.rank)").foregroundStyle(.secondary).monospacedDigit()
+                        Text(row.name).fontWeight(row.isMe ? .semibold : .regular).lineLimit(1)
+                        Spacer()
+                        Text(row.score).monospacedDigit()
+                        Text(row.behind ?? "")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                            .frame(minWidth: 48, alignment: .trailing)
+                    }
+                    .font(.subheadline)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(row.isMe ? accent.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 8))
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("friends_times")
         }
     }
 
