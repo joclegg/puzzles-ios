@@ -29,7 +29,11 @@ struct RootView: View {
                     }
                 }
             }
-            .onOpenURL { SyncCenter.shared.handle(url: $0) }
+            .onOpenURL { url in
+                if !AppLinks.handle(url) {
+                    SyncCenter.shared.handle(url: url)
+                }
+            }
             .onChange(of: scenePhase) { _, phase in
                 if phase != .inactive {
                     SyncCenter.shared.syncNow()

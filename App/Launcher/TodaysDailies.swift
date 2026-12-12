@@ -50,6 +50,7 @@ struct CalendarRules {
 enum DailyRoute: Hashable {
     case game(SettingsTab)
     case calendar(SettingsTab)
+    case friends
 }
 
 @MainActor
@@ -64,6 +65,10 @@ final class DailyRouter {
 
     func openCalendar(_ tab: SettingsTab) {
         path.append(.calendar(tab))
+    }
+
+    func openFriends() {
+        path = [.friends]
     }
 
     func back() {

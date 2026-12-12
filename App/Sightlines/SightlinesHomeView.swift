@@ -165,6 +165,7 @@ struct SightlinesHomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("daily_\(size)")
+        .dailyShare(game: "sightlines", puzzleId: PuzzleRef.dailyId(date: .today, size: size))
     }
 
     private var doneBadge: some View {

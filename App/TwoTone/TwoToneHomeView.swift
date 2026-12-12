@@ -187,6 +187,7 @@ struct TwoToneHomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("daily_\(size)")
+        .dailyShare(game: "twoTone", puzzleId: PuzzleRef.dailyId(date: today, size: size))
     }
 
     private func sizeTile(_ size: Int, rank: Int, saved: TwoToneGameRecord?) -> some View {

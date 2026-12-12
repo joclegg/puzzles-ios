@@ -5,6 +5,13 @@ public struct FriendTime: Equatable, Sendable {
     public let name: String?
     public let score: Score
     public let isMe: Bool
+
+    public init(userId: String, name: String?, score: Score, isMe: Bool) {
+        self.userId = userId
+        self.name = name
+        self.score = score
+        self.isMe = isMe
+    }
 }
 
 public struct FriendProfile: Equatable, Sendable {
@@ -186,6 +193,35 @@ public final class Friends {
                 return FriendTime(userId: user, name: names[user], score: Score(ms: ms, moves: moves), isMe: user == me)
             }
             .sorted { Challenges.compare(game: game, mine: $0.score, theirs: $1.score) < 0 }
+    }
+
+    public func waiting(times: [FriendTime]) async -> [String] {
+        let played = Set(times.map(\.userId))
+        return await friends().filter { !played.contains($0.userId) }.map(\.name)
+    }
+
+    public func board(game: String, date: String) async -> [(puzzleId: String, time: FriendTime)] {
+        guard let token = await auth.accessToken(), let me = await userId(token: token),
+            let rows = await select(
+                "results?select=user_id,puzzle_id,time_ms,moves&game=eq.\(game)&puzzle_id=like.daily*\(date)*", token: token)
+        else {
+            return []
+        }
+        var names: [String: String] = [:]
+        for row in await select("profiles?select=user_id,display_name", token: token) ?? [] {
+            if let id = row["user_id"] as? String, let name = row["display_name"] as? String {
+                names[id] = name
+            }
+        }
+        return rows.compactMap { row -> (puzzleId: String, time: FriendTime)? in
+            guard let user = row["user_id"] as? String, let puzzleId = row["puzzle_id"] as? String,
+                let ms = (row["time_ms"] as? NSNumber)?.int64Value
+            else {
+                return nil
+            }
+            let moves = (row["moves"] as? NSNumber)?.intValue
+            return (puzzleId, FriendTime(userId: user, name: names[user], score: Score(ms: ms, moves: moves), isMe: user == me))
+        }
     }
 
     private func addPendingFriend(token: String) async -> Bool {

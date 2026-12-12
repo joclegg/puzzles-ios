@@ -35,7 +35,9 @@ struct WinDialog<Buttons: View>: View {
 
     @State private var dismissed = false
     @State private var dailies: [DailyLeft] = []
-    @State private var friendRows: [WinFriendRow] = []
+    @State private var friends = WinFriends()
+    @State private var board: BoardStart?
+    @State private var challenge: String?
     @State private var linkedShare: String?
     @State private var popScale: CGFloat = 0.6
     @State private var allGolds = false
@@ -104,6 +106,11 @@ struct WinDialog<Buttons: View>: View {
                 allGoldsCard
             }
         }
+        .sheet(item: $board) { start in
+            NavigationStack {
+                FriendsView(start: start)
+            }
+        }
         .task(id: dailyGroup) {
             dailies = TodaysDailies.left(group: dailyGroup)
             if let shareText {
@@ -115,7 +122,8 @@ struct WinDialog<Buttons: View>: View {
                 allGolds = true
             }
             if !lost {
-                friendRows = await FriendTimes.rows(group: dailyGroup)
+                challenge = AppLinks.challengeText(group: dailyGroup)
+                friends = await FriendTimes.friends(group: dailyGroup)
             }
         }
     }
@@ -218,10 +226,22 @@ struct WinDialog<Buttons: View>: View {
 
     @ViewBuilder
     private var friendsSection: some View {
-        if !friendRows.isEmpty {
+        if let challenge {
+            Text(challenge)
+                .font(.subheadline)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .accessibilityIdentifier("challenge_result")
+        }
+        if friends.rows.count > 1 || !friends.waiting.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 Text("FRIENDS").font(.caption2).foregroundStyle(.secondary)
-                ForEach(friendRows) { row in
+                ForEach(friends.rows) { row in
                     HStack(spacing: 8) {
                         Text("\(row.rank)").foregroundStyle(.secondary).monospacedDigit()
                         Text(row.name).fontWeight(row.isMe ? .semibold : .regular).lineLimit(1)
@@ -237,6 +257,20 @@ struct WinDialog<Buttons: View>: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(row.isMe ? accent.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 8))
+                }
+                if !friends.waiting.isEmpty {
+                    Text("Not played yet: \(friends.waiting.joined(separator: ", "))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 8)
+                        .accessibilityIdentifier("friends_waiting")
+                }
+                if let start = friends.board {
+                    Button("See all ›") { board = start }
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(accent)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .accessibilityIdentifier("friends_see_all")
                 }
             }
             .padding(.horizontal, 20)

@@ -103,6 +103,7 @@ struct FiveLettersHomeView: View {
             ) {
                 launch { try await openDaily(date) }
             }
+            .dailyShare(game: "fiveLetters", puzzleId: WordRef.dailyId(date))
             tile(
                 "Daily puzzle 2",
                 id: "daily2",
