@@ -4,13 +4,29 @@ import Testing
 @testable import PuzzlesSync
 
 struct ChallengesTests {
+    @Test("given a friend with only a time when ranked then missing retries, hints and mistakes count as none")
+    func missingCountsAreNone() {
+        // Arrange
+        let timeOnly = Score(ms: 87000, moves: nil)
+        let withHint = Score(ms: 71000, moves: nil, hints: 1, mistakes: 0, retries: 0)
+        let slower = Score(ms: 90000, moves: nil, hints: 0, mistakes: 0, retries: 0)
+
+        // Act
+        let againstHint = Challenges.compare(game: "sudoku", mine: timeOnly, theirs: withHint)
+        let againstSlower = Challenges.compare(game: "sudoku", mine: timeOnly, theirs: slower)
+
+        // Assert
+        #expect(againstHint < 0)
+        #expect(againstSlower < 0)
+    }
+
     @Test("given a result when its link is made then it matches the web link") func linkMatchesTheWebLink() {
         // Act
         let link = Challenges.link(
             game: "codeBreaker", play: "easy", date: "2026-12-12", score: Score(ms: 167000, moves: 5), friendCode: "JO7K2Q")
 
         // Assert
-        #expect(link == "https://joclegg.github.io/puzzles-web/#/code-breaker/play/easy?d=2026-12-12&t=167000&m=5&f=JO7K2Q")
+        #expect(link == "https://puzzles.joclegg.dev/open/code-breaker/play/easy?d=2026-12-12&t=167000&m=5&f=JO7K2Q")
     }
 
     @Test(
@@ -193,6 +209,6 @@ struct ChallengesTests {
 
         // Assert
         #expect(
-            text == "Can you beat me at this puzzle?\nhttps://joclegg.github.io/puzzles-web/#/kakuro/play/8?d=2026-12-12&f=JO7K2Q")
+            text == "Can you beat me at this puzzle?\nhttps://puzzles.joclegg.dev/open/kakuro/play/8?d=2026-12-12&f=JO7K2Q")
     }
 }

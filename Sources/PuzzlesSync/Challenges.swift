@@ -57,7 +57,7 @@ public struct BoardTab: Equatable, Sendable {
 }
 
 public enum Challenges {
-    public static let siteUrl = "https://joclegg.github.io/puzzles-web/"
+    public static let linkUrl = "https://puzzles.joclegg.dev/open/"
     public static let todayPlay = "today"
     public static let daily2Play = "daily_2"
     private static let shareLink = "joclegg.github.io/puzzles-web"
@@ -108,10 +108,10 @@ public enum Challenges {
 
     public static func scoreGap(game: String, mine: Score, theirs: Score) -> (by: Int, text: String)? {
         let keys: [(Int?, Int?, (Int) -> String)] = [
-            (mine.retries, theirs.retries, { countText($0, "retry", "retries") }),
+            (mine.retries ?? 0, theirs.retries ?? 0, { countText($0, "retry", "retries") }),
             (movesFirst(game) ? mine.moves : nil, theirs.moves, { movesText(game: game, count: $0) }),
-            (mine.hints, theirs.hints, { countText($0, "hint") }),
-            (mine.mistakes, theirs.mistakes, { countText($0, "mistake") }),
+            (mine.hints ?? 0, theirs.hints ?? 0, { countText($0, "hint") }),
+            (mine.mistakes ?? 0, theirs.mistakes ?? 0, { countText($0, "mistake") }),
         ]
         for (first, second, text) in keys {
             if let first, let second, first != second {
@@ -263,11 +263,11 @@ public enum Challenges {
         if let friendCode {
             params.append("f=\(friendCode)")
         }
-        return "\(siteUrl)#/\(route(game))/play/\(play)?\(params.joined(separator: "&"))"
+        return "\(linkUrl)\(route(game))/play/\(play)?\(params.joined(separator: "&"))"
     }
 
     public static func inviteLink(friendCode: String) -> String {
-        "\(siteUrl)#/friends/\(friendCode)"
+        "\(linkUrl)friends/\(friendCode)"
     }
 
     public static func compare(game: String, mine: Score, theirs: Score) -> Int64 {
