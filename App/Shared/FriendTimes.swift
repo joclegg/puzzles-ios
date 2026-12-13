@@ -20,7 +20,7 @@ struct WinFriends {
     var board: BoardStart?
 }
 
-struct BoardStart: Identifiable, Equatable {
+struct BoardStart: Identifiable, Hashable {
     let game: String
     let date: String
     let play: String

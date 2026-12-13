@@ -144,6 +144,8 @@ struct LauncherView: View {
             DailyCalendarView(tab: tab)
         case .friends:
             FriendsView()
+        case .board(let start):
+            FriendsView(start: start)
         }
     }
 
