@@ -41,8 +41,10 @@ struct FiveLettersHomeView: View {
         }
         .fiveLettersHeader(AlternativeNames.name(for: .fiveLetters, enabled: alternativeNames))
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarLeading) {
                 DailyCalendarButton(tab: .fiveLetters)
+            }
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 NavigationLink {
                     FiveLettersStatsView()
                 } label: {
