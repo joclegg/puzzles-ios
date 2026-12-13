@@ -67,7 +67,7 @@ public final class Friends {
             let body = resultsJson(rows)
             var headers = json(token)
             headers["Prefer"] = "resolution=ignore-duplicates"
-            guard let data = try? JSONSerialization.data(withJSONObject: body),
+            guard let data = jsonData(body),
                 let response = try? await http.send(
                     method: "POST", url: "\(SupabaseConfig.url)/rest/v1/results?on_conflict=user_id,game,puzzle_id",
                     headers: headers, body: String(decoding: data, as: UTF8.self)),
@@ -119,7 +119,7 @@ public final class Friends {
     public func saveName(_ name: String) async -> Bool {
         guard let token = await auth.accessToken(), let me = await userId(token: token),
             let existing = await select("profiles?select=user_id&user_id=eq.\(me)", token: token),
-            let data = try? JSONSerialization.data(withJSONObject: ["display_name": name.trimmingCharacters(in: .whitespaces)])
+            let data = jsonData(["display_name": name.trimmingCharacters(in: .whitespaces)])
         else {
             return false
         }
@@ -234,7 +234,7 @@ public final class Friends {
         guard let code = store.pendingFriendCode else {
             return true
         }
-        guard let data = try? JSONSerialization.data(withJSONObject: ["code": code]),
+        guard let data = jsonData(["code": code]),
             let response = try? await http.send(
                 method: "POST", url: "\(SupabaseConfig.url)/rest/v1/rpc/add_friend", headers: json(token),
                 body: String(decoding: data, as: UTF8.self)),
@@ -264,8 +264,15 @@ public final class Friends {
             mistakes: (row["mistakes"] as? NSNumber)?.intValue, retries: (row["retries"] as? NSNumber)?.intValue)
     }
 
+    private func jsonData(_ object: Any) -> Data? {
+        guard JSONSerialization.isValidJSONObject(object) else {
+            return nil
+        }
+        return try? JSONSerialization.data(withJSONObject: object)
+    }
+
     private func rpc(_ name: String, _ body: [String: Any]) async -> Bool {
-        guard let token = await auth.accessToken(), let data = try? JSONSerialization.data(withJSONObject: body),
+        guard let token = await auth.accessToken(), let data = jsonData(body),
             let response = try? await http.send(
                 method: "POST", url: "\(SupabaseConfig.url)/rest/v1/rpc/\(name)", headers: json(token),
                 body: String(decoding: data, as: UTF8.self))

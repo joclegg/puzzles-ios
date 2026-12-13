@@ -31,7 +31,7 @@ struct ChallengesTests {
 
     @Test("given an id that is not a daily when it is read then there is no play") func notADailyHasNoPlay() {
         #expect(Challenges.dailyPlay("random_1") == nil)
-        #expect(Challenges.dailyPlay("daily2_2026-12-12") == nil)
+        #expect(Challenges.dailyPlay("daily2_2026-12-12") == DailyPlay(date: "2026-12-12", play: "daily_2"))
     }
 
     @Test("given a Code Breaker win when dailies are found then it scores by guesses") func codeBreakerScoresByGuesses() {
@@ -64,6 +64,26 @@ struct ChallengesTests {
                     game: "fiveLetters", puzzleId: "daily_2026-12-12", date: "2026-12-12", play: "today",
                     score: Score(ms: 60000, moves: 3, retries: 0), finishedAt: 61000)
             ])
+    }
+
+    @Test("given a Five Letters Daily puzzle 2 win when dailies are found then it is the Daily 2 play for that day")
+    func fiveLettersDaily2IsItsOwnPlay() {
+        // Arrange
+        let save: [String: Any] = [
+            "wordId": "daily2_2026-12-12", "status": "won", "guesses": ["a", "b"], "startedAt": 1000, "finishedAt": 31000,
+        ]
+
+        // Act
+        let dailies = Challenges.finishedDailies(game: "fiveLetters", saves: [save])
+
+        // Assert
+        #expect(
+            dailies == [
+                FinishedDaily(
+                    game: "fiveLetters", puzzleId: "daily2_2026-12-12", date: "2026-12-12", play: "daily_2",
+                    score: Score(ms: 30000, moves: 2, retries: 0), finishedAt: 31000)
+            ])
+        #expect(Challenges.playLabel("daily_2") == "Daily 2")
     }
 
     @Test("given the last game was not a daily when the last daily is found then there is none")
@@ -151,7 +171,7 @@ struct ChallengesTests {
             ("daily_classic_hard:2026-12-12", time("me", 9000)),
             ("daily_classic_easy:2026-12-12", time("me", 5000)),
             ("daily_classic_easy:2026-12-12", time("ann", 4000)),
-            ("daily2_2026-12-12", time("bob", 1000)),
+            ("practice_12", time("bob", 1000)),
         ]
 
         // Act

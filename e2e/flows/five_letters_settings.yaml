@@ -1,5 +1,7 @@
 appId: com.joclegg.puzzles
 name: Five Letters - hard mode and high contrast stay on, and hard mode marks new games
+tags:
+  - fast
 ---
 - launchApp:
     clearState: true

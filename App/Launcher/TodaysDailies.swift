@@ -51,6 +51,7 @@ enum DailyRoute: Hashable {
     case game(SettingsTab)
     case calendar(SettingsTab)
     case friends
+    case board(BoardStart)
 }
 
 @MainActor
@@ -65,6 +66,10 @@ final class DailyRouter {
 
     func openCalendar(_ tab: SettingsTab) {
         path.append(.calendar(tab))
+    }
+
+    func openBoard(_ start: BoardStart) {
+        path.append(.board(start))
     }
 
     func openFriends() {
