@@ -32,21 +32,14 @@ func medalColour(_ medal: Medal) -> Color {
 
 struct DailyCalendarButton: View {
     let tab: SettingsTab
+    var friends = true
 
     var body: some View {
         let medal = tab.dailyDayMap[.today]?.medal ?? Medal.none
         HStack(spacing: 0) {
-            Button {
-                DailyRouter.shared.openBoard(
-                    BoardStart(game: Games.definition(for: tab).syncKey, date: CalendarDay.today.isoString, play: ""))
-            } label: {
-                Image(systemName: "person.2")
-                    .frame(width: 40, height: 44)
-                    .contentShape(Rectangle())
+            if friends {
+                FriendsTimesButton(tab: tab)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Friends' times")
-            .accessibilityIdentifier("friends_times")
             ZStack {
                 Button {
                     DailyRouter.shared.openCalendar(tab)
@@ -67,6 +60,24 @@ struct DailyCalendarButton: View {
                     .accessibilityIdentifier("calendar_medal_\(medal.rawValue)")
             }
         }
+    }
+}
+
+struct FriendsTimesButton: View {
+    let tab: SettingsTab
+
+    var body: some View {
+        Button {
+            DailyRouter.shared.openBoard(
+                BoardStart(game: Games.definition(for: tab).syncKey, date: CalendarDay.today.isoString, play: ""))
+        } label: {
+            Image(systemName: "person.2")
+                .frame(width: 40, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Friends' times")
+        .accessibilityIdentifier("friends_times")
     }
 }
 

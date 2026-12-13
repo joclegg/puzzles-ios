@@ -68,11 +68,6 @@ jobs:
           name: puzzles-app
       - run: ditto -x -k Puzzles.app.zip .
       - run: e2e/run.sh ${{ github.event_name == 'pull_request' && '--fast' || '' }} --part ${{ matrix.part }}/10
-      - if: failure()
-        run: |
-          ls -R ~/.maestro/tests | head -80
-          grep -rl 'hard mode and high contrast' ~/.maestro/tests | head
-          find ~/.maestro/tests -name '*.json' -print -exec python3 -c 'import json,sys,re; t=open(sys.argv[1]).read(); print(sorted(set(re.findall(r"\"(?:resource-id|identifier|accessibilityText|text)\"\s*:\s*\"([^\"]+)\"", t)))[:300])' {} \;
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

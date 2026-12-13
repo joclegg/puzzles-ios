@@ -41,10 +41,8 @@ struct FiveLettersHomeView: View {
         }
         .fiveLettersHeader(AlternativeNames.name(for: .fiveLetters, enabled: alternativeNames))
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                DailyCalendarButton(tab: .fiveLetters)
-            }
             ToolbarItemGroup(placement: .topBarTrailing) {
+                DailyCalendarButton(tab: .fiveLetters, friends: false)
                 NavigationLink {
                     FiveLettersStatsView()
                 } label: {
@@ -115,6 +113,16 @@ struct FiveLettersHomeView: View {
                 done: daily2 == .won
             ) {
                 launch { await openDaily2(date) }
+            }
+            tile(
+                "Friends' times",
+                id: "friends_times",
+                icon: "person.2",
+                detail: nil,
+                active: false,
+                done: false
+            ) {
+                DailyRouter.shared.openBoard(BoardStart(game: Games.definition(for: .fiveLetters).syncKey, date: date.isoString, play: ""))
             }
             if daily2Unavailable {
                 Text("Couldn't load Daily puzzle 2. Check your connection and try again.")
