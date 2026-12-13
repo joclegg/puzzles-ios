@@ -1,5 +1,7 @@
 appId: com.joclegg.puzzles
 name: Two Tone - the friends button on its home opens Friends
+tags:
+  - fast
 ---
 - launchApp:
     clearState: true
