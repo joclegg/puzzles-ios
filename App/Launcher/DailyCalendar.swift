@@ -36,39 +36,41 @@ struct DailyCalendarButton: View {
 
     var body: some View {
         let medal = tab.dailyDayMap[.today]?.medal ?? Medal.none
-        Button {
-            board = BoardStart(game: Games.definition(for: tab).syncKey, date: CalendarDay.today.isoString, play: "")
-        } label: {
-            Image(systemName: "person.2")
-                .frame(width: 40, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Friends' times")
-        .accessibilityIdentifier("friends_times")
-        .sheet(item: $board) { start in
-            NavigationStack {
-                FriendsView(start: start)
-            }
-        }
-        ZStack {
+        HStack(spacing: 0) {
             Button {
-                DailyRouter.shared.openCalendar(tab)
+                board = BoardStart(game: Games.definition(for: tab).syncKey, date: CalendarDay.today.isoString, play: "")
             } label: {
-                PuzzleIcon.image("calendar")
-                    .foregroundStyle(medalColour(medal))
+                Image(systemName: "person.2")
                     .frame(width: 40, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Daily calendar")
-            .accessibilityIdentifier("daily_calendar")
-            Color.clear
-                .frame(width: 1, height: 1)
-                .allowsHitTesting(false)
-                .accessibilityElement()
-                .accessibilityLabel(medal == .none ? "No medal" : "\(medal.rawValue) medal")
-                .accessibilityIdentifier("calendar_medal_\(medal.rawValue)")
+            .accessibilityLabel("Friends' times")
+            .accessibilityIdentifier("friends_times")
+            .sheet(item: $board) { start in
+                NavigationStack {
+                    FriendsView(start: start)
+                }
+            }
+            ZStack {
+                Button {
+                    DailyRouter.shared.openCalendar(tab)
+                } label: {
+                    PuzzleIcon.image("calendar")
+                        .foregroundStyle(medalColour(medal))
+                        .frame(width: 40, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Daily calendar")
+                .accessibilityIdentifier("daily_calendar")
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .allowsHitTesting(false)
+                    .accessibilityElement()
+                    .accessibilityLabel(medal == .none ? "No medal" : "\(medal.rawValue) medal")
+                    .accessibilityIdentifier("calendar_medal_\(medal.rawValue)")
+            }
         }
     }
 }
