@@ -108,10 +108,10 @@ public enum Challenges {
 
     public static func scoreGap(game: String, mine: Score, theirs: Score) -> (by: Int, text: String)? {
         let keys: [(Int?, Int?, (Int) -> String)] = [
-            (mine.retries, theirs.retries, { countText($0, "retry", "retries") }),
+            (mine.retries ?? 0, theirs.retries ?? 0, { countText($0, "retry", "retries") }),
             (movesFirst(game) ? mine.moves : nil, theirs.moves, { movesText(game: game, count: $0) }),
-            (mine.hints, theirs.hints, { countText($0, "hint") }),
-            (mine.mistakes, theirs.mistakes, { countText($0, "mistake") }),
+            (mine.hints ?? 0, theirs.hints ?? 0, { countText($0, "hint") }),
+            (mine.mistakes ?? 0, theirs.mistakes ?? 0, { countText($0, "mistake") }),
         ]
         for (first, second, text) in keys {
             if let first, let second, first != second {

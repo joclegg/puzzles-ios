@@ -4,6 +4,22 @@ import Testing
 @testable import PuzzlesSync
 
 struct ChallengesTests {
+    @Test("given a friend with only a time when ranked then missing retries, hints and mistakes count as none")
+    func missingCountsAreNone() {
+        // Arrange
+        let timeOnly = Score(ms: 87000, moves: nil)
+        let withHint = Score(ms: 71000, moves: nil, hints: 1, mistakes: 0, retries: 0)
+        let slower = Score(ms: 90000, moves: nil, hints: 0, mistakes: 0, retries: 0)
+
+        // Act
+        let againstHint = Challenges.compare(game: "sudoku", mine: timeOnly, theirs: withHint)
+        let againstSlower = Challenges.compare(game: "sudoku", mine: timeOnly, theirs: slower)
+
+        // Assert
+        #expect(againstHint < 0)
+        #expect(againstSlower < 0)
+    }
+
     @Test("given a result when its link is made then it matches the web link") func linkMatchesTheWebLink() {
         // Act
         let link = Challenges.link(
