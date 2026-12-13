@@ -57,7 +57,7 @@ public struct BoardTab: Equatable, Sendable {
 }
 
 public enum Challenges {
-    public static let siteUrl = "https://joclegg.github.io/puzzles-web/"
+    public static let linkUrl = "https://puzzles.joclegg.dev/open/"
     public static let todayPlay = "today"
     public static let daily2Play = "daily_2"
     private static let shareLink = "joclegg.github.io/puzzles-web"
@@ -263,11 +263,11 @@ public enum Challenges {
         if let friendCode {
             params.append("f=\(friendCode)")
         }
-        return "\(siteUrl)#/\(route(game))/play/\(play)?\(params.joined(separator: "&"))"
+        return "\(linkUrl)\(route(game))/play/\(play)?\(params.joined(separator: "&"))"
     }
 
     public static func inviteLink(friendCode: String) -> String {
-        "\(siteUrl)#/friends/\(friendCode)"
+        "\(linkUrl)friends/\(friendCode)"
     }
 
     public static func compare(game: String, mine: Score, theirs: Score) -> Int64 {

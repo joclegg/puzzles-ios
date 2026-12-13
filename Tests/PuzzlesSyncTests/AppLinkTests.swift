@@ -20,6 +20,24 @@ struct AppLinkTests {
                     friendCode: "JO7K2Q"))
     }
 
+    @Test("given a puzzles.joclegg.dev link to a daily when it is read then it names the puzzle and the friend")
+    func readsAWebLink() throws {
+        // Arrange
+        let url = try #require(URL(string: "https://puzzles.joclegg.dev/open/kakuro/play/8?d=2026-12-12&f=jo7k2q"))
+
+        // Act
+        let link = AppLink.parse(url)
+
+        // Assert
+        #expect(
+            link == .puzzle(LinkChallenge(route: "kakuro", play: "8", date: "2026-12-12", score: nil), friendCode: "JO7K2Q"))
+    }
+
+    @Test("given a puzzles.joclegg.dev link outside /open when it is read then it is not an app link")
+    func ignoresOtherWebLinks() throws {
+        #expect(AppLink.parse(try #require(URL(string: "https://puzzles.joclegg.dev/kakuro/play/8?d=2026-12-12"))) == nil)
+    }
+
     @Test("given an app link to an invite when it is read then it gives the friend code")
     func readsAnInviteLink() throws {
         // Arrange

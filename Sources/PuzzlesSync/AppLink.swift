@@ -20,11 +20,17 @@ public enum AppLink: Equatable, Sendable {
 
     public static let scheme = "com.joclegg.puzzles"
     public static let host = "open"
+    public static let webHost = "puzzles.joclegg.dev"
+    public static let webPath = "open"
 
     public static func parse(_ url: URL) -> AppLink? {
-        guard url.scheme == scheme, url.host == host,
-            let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        else {
+        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            return nil
+        }
+        var segments = components.path.split(separator: "/").map(String.init)
+        if url.scheme == "https", url.host == webHost, segments.first == webPath {
+            segments.removeFirst()
+        } else if url.scheme != scheme || url.host != host {
             return nil
         }
         var query: [String: String] = [:]
@@ -33,7 +39,7 @@ public enum AppLink: Equatable, Sendable {
                 query[item.name] = value
             }
         }
-        return parse(segments: components.path.split(separator: "/").map(String.init), query: query)
+        return parse(segments: segments, query: query)
     }
 
     public static func parse(segments: [String], query: [String: String]) -> AppLink? {

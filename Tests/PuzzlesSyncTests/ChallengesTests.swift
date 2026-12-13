@@ -10,7 +10,7 @@ struct ChallengesTests {
             game: "codeBreaker", play: "easy", date: "2026-12-12", score: Score(ms: 167000, moves: 5), friendCode: "JO7K2Q")
 
         // Assert
-        #expect(link == "https://joclegg.github.io/puzzles-web/#/code-breaker/play/easy?d=2026-12-12&t=167000&m=5&f=JO7K2Q")
+        #expect(link == "https://puzzles.joclegg.dev/open/code-breaker/play/easy?d=2026-12-12&t=167000&m=5&f=JO7K2Q")
     }
 
     @Test(
@@ -193,6 +193,6 @@ struct ChallengesTests {
 
         // Assert
         #expect(
-            text == "Can you beat me at this puzzle?\nhttps://joclegg.github.io/puzzles-web/#/kakuro/play/8?d=2026-12-12&f=JO7K2Q")
+            text == "Can you beat me at this puzzle?\nhttps://puzzles.joclegg.dev/open/kakuro/play/8?d=2026-12-12&f=JO7K2Q")
     }
 }
