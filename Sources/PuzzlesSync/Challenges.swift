@@ -59,6 +59,7 @@ public struct BoardTab: Equatable, Sendable {
 public enum Challenges {
     public static let siteUrl = "https://joclegg.github.io/puzzles-web/"
     public static let todayPlay = "today"
+    public static let daily2Play = "daily_2"
     private static let shareLink = "joclegg.github.io/puzzles-web"
     private static let attemptGames: Set<String> = ["codeBreaker", "fiveLetters"]
     private static let movesFirstGames: Set<String> = attemptGames.union(["slideOut", "solitaire"])
@@ -161,6 +162,10 @@ public enum Challenges {
     }
 
     public static func dailyPlay(_ puzzleId: String) -> DailyPlay? {
+        if puzzleId.hasPrefix("daily2_") {
+            let date = String(puzzleId.dropFirst("daily2_".count))
+            return isDate(date) ? DailyPlay(date: date, play: daily2Play) : nil
+        }
         guard puzzleId.hasPrefix("daily_") else {
             return nil
         }
