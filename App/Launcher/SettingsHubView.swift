@@ -172,7 +172,7 @@ struct SettingsHubView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     SudokuGeneralSettings()
-                    Toggle("Alternative names", isOn: $alternativeNames)
+                    Toggle("Correct names", isOn: $alternativeNames)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
                         .accessibilityIdentifier("setting_alternative_names")
