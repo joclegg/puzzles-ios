@@ -71,7 +71,7 @@ final class MinesGameModel {
     }
 
     func onCell(_ cell: Int, chordOpen: Bool) {
-        if flagMode {
+        if flagMode || game.flagged[cell] {
             move { $0.flag(cell) }
         } else if !game.opened[cell] || chordOpen {
             move { $0.open(cell) }
