@@ -209,8 +209,8 @@ struct MinesGameView: View {
             Button(minesText("Try again")) { retry(model) }
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("lost_try_again")
-            Button("New board") { newPuzzle(model) }.buttonStyle(.borderedProminent).accessibilityIdentifier("lost_new_board")
-            Button("Home", action: onHome).accessibilityIdentifier("lost_home")
+            Button(minesText("New board")) { newPuzzle(model) }.buttonStyle(.borderedProminent).accessibilityIdentifier("lost_new_board")
+            Button(minesText("Home"), action: onHome).accessibilityIdentifier("lost_home")
         }
         .padding(12)
         .overlay { RoundedRectangle(cornerRadius: 12).stroke(.secondary.opacity(0.4)) }
