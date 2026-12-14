@@ -206,7 +206,7 @@ struct MinesGameView: View {
             if minesHidden(model) {
                 Button(minesText("Show mines")) { minesShown = true }.accessibilityIdentifier("lost_show_mines")
             }
-            Button("Try again") { retry(model) }
+            Button(minesText("Try again")) { retry(model) }
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("lost_try_again")
             Button("New board") { newPuzzle(model) }.buttonStyle(.borderedProminent).accessibilityIdentifier("lost_new_board")

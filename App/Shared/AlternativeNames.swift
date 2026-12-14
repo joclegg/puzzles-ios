@@ -42,6 +42,7 @@ enum AlternativeNames {
 
     private static let oopsquaresRules: [(NSRegularExpression, String)] = [
         ("boom", "oops"),
+        ("try again", "un-oops me"),
         ("every cell that is not a mine", "every noopsquare"),
         ("it is safe to open", "it is a noopsquare"),
         ("this flag is not on a mine", "this is not an oopsquare"),
