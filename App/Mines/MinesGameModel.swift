@@ -83,9 +83,11 @@ final class MinesGameModel {
             }
             return
         }
-        if flagFromNumber, !flagMode, !game.flagged[cell], !game.flagTargets(cell).isEmpty {
+        if game.flagged[cell] {
+            move { $0.flag(cell) }
+        } else if flagFromNumber, !game.flagTargets(cell).isEmpty {
             flagFrom = cell
-        } else if flagMode || game.flagged[cell] {
+        } else if flagMode, !game.opened[cell] {
             move { $0.flag(cell) }
         } else if !game.opened[cell] || chordOpen {
             move { $0.open(cell) }

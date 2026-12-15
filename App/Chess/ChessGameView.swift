@@ -63,7 +63,6 @@ private struct ChessGameContent: View {
         VStack(spacing: 16) {
             VStack(spacing: 0) {
                 header
-                HelpersButton { showSettings = true }
             }
             statusLine
             if let board = model.board(showCoordinates: showCoordinates) {

@@ -86,7 +86,6 @@ struct MinesGameView: View {
     private func content(_ model: MinesGameModel) -> some View {
         VStack(spacing: 0) {
             topBar(model)
-            HelpersButton { settingsOpen = true }
             if let message = model.game.hint?.message {
                 Text(minesText(message))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -106,6 +105,7 @@ struct MinesGameView: View {
             .padding(.horizontal, 12)
             .padding(.top, 12)
             Spacer(minLength: 0)
+            flagModeButton(model)
         }
         .overlayPreferenceValue(TourAnchors.self) { anchors in
             GeometryReader { proxy in
@@ -199,6 +199,26 @@ struct MinesGameView: View {
 
     private func minesText(_ text: String) -> String {
         AlternativeNames.minesText(text, enabled: alternativeNames)
+    }
+
+    @ViewBuilder
+    private func flagModeButton(_ model: MinesGameModel) -> some View {
+        let button = Button {
+            model.flagMode.toggle()
+        } label: {
+            HStack(spacing: 8) {
+                PuzzleIcon.image(model.flagMode ? "flag.fill" : "flag")
+                Text(minesText("Flag mode"))
+            }
+        }
+        .accessibilityIdentifier("flag_mode_bottom")
+        .accessibilityAddTraits(model.flagMode ? .isSelected : [])
+        .padding(.vertical, 8)
+        if model.flagMode {
+            button.buttonStyle(.borderedProminent)
+        } else {
+            button.buttonStyle(.bordered)
+        }
     }
 
     @ViewBuilder

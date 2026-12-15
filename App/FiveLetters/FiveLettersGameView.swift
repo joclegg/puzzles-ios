@@ -41,7 +41,6 @@ struct FiveLettersGameView: View {
 
     private func content(_ game: GameState) -> some View {
         VStack(spacing: 0) {
-            HelpersButton { settingsOpen = true }
             FiveLettersBoard(
                 game: game,
                 selectedSlot: model.selectedSlot,

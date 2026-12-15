@@ -63,7 +63,6 @@ private struct SlideOutGameContent: View {
         VStack(spacing: 24) {
             VStack(spacing: 0) {
                 header
-                HelpersButton { showSettings = true }
             }
             if let game = model.game {
                 SlideOutBoardView(board: game.board, hint: game.hint) { block, position in
