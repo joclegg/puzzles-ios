@@ -120,8 +120,9 @@ struct MinesHomeView: View {
     }
 
     private var hero: some View {
-        GameHero(accent: MinesColors.accent, tagline: AlternativeNames.minesText(
-                "Clear the board without touching a mine, no guessing needed", enabled: alternativeNames) {
+        let tagline = AlternativeNames.minesText(
+            "Clear the board without touching a mine, no guessing needed", enabled: alternativeNames)
+        return GameHero(accent: MinesColors.accent, tagline: tagline) {
             MinesGameIcon().gameHeroBadge(background: Color(uiColor: .systemBackground))
         }
     }

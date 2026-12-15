@@ -12,17 +12,11 @@ struct MinesSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 12) {
-                    toggle(
-                        "Open around a number",
-                        AlternativeNames.minesText(
-                            "Tap a number whose mines are all flagged to open the cells around it.", enabled: alternativeNames),
-                        "setting_chord_open", $chordOpen)
+                    toggle("Open around a number", minesText(chordOpenDetail), "setting_chord_open", $chordOpen)
                     toggle("Show the timer", nil, "setting_show_timer", $showTimer)
                     toggle("Hints", "Show the hint button.", "setting_show_hints", $showHints)
                     toggle("How to play", "Show the ? button with the rules and a walkthrough.", "setting_show_tutorial", $showTutorial)
-                    toggle(
-                        AlternativeNames.minesText("Show the mines", enabled: alternativeNames),
-                        AlternativeNames.minesText("Offer Show the mines in the game menu.", enabled: alternativeNames), "setting_allow_reveal", $allowReveal)
+                    toggle(minesText("Show the mines"), minesText(allowRevealDetail), "setting_allow_reveal", $allowReveal)
                 }
                 .padding(16)
                 .overlay { RoundedRectangle(cornerRadius: 12).stroke(.secondary.opacity(0.4)) }
@@ -31,6 +25,13 @@ struct MinesSettingsView: View {
         }
         .tint(MinesColors.accent)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private let chordOpenDetail = "Tap a number whose mines are all flagged to open the cells around it."
+    private let allowRevealDetail = "Offer Show the mines in the game menu."
+
+    private func minesText(_ text: String) -> String {
+        AlternativeNames.minesText(text, enabled: alternativeNames)
     }
 
     private func toggle(_ title: String, _ detail: String?, _ tag: String, _ value: Binding<Bool>) -> some View {
