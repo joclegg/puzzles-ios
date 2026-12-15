@@ -24,7 +24,7 @@ enum AlternativeNames {
             .twoTone: shapes[0], .sightlines: shapes[1],
             .sudoku: numbers[0], .kakuro: numbers[1],
             .fiveLetters: words[0], .wordWheel: words[1], .crossword: words[2],
-            .mines: random.nextBool() ? "Shortsightedlines" : "Oopsquares",
+            .mines: random.nextBool() ? "Oopsquares" : "Noopsquares",
             .codeBreaker: "Colour Words", .slideOut: "Rectangles", .solitaire: "Card Stacks", .chess: "Horse Squares",
         ]
     }
@@ -38,6 +38,50 @@ enum AlternativeNames {
             return name + String(title.dropFirst(SettingsTab.fiveLetters.rawValue.count))
         }
         return "\(name) · \(title)"
+    }
+
+    private static let oopsquaresRules = [
+        ("boom", "oops"),
+        ("try again", "un-oops me"),
+        ("new board", "fresh oopsquares"),
+        ("home", "noop"),
+        ("every cell that is not a mine", "every noopsquare"),
+        ("it is safe to open", "it is a noopsquare"),
+        ("this flag is not on a mine", "this is not an oopsquare"),
+        ("flags are not on mines", "are not oopsquares"),
+        ("flag the cells you know are mines", "flag the oopsquares you know"),
+        ("place flags", "place oopsquares"),
+        ("flag mode", "oopsquare mode"),
+        ("a mine", "an oopsquare"),
+        ("mines", "oopsquares"),
+        ("mine", "oopsquare"),
+    ]
+
+    static func oopsquaresText(_ text: String) -> String {
+        oopsquaresRules.reduce(text) { current, rule in
+            replacingWords(rule.0, with: rule.1, in: current)
+        }
+    }
+
+    private static func replacingWords(_ words: String, with replacement: String, in text: String) -> String {
+        var result = text
+        var searchStart = result.startIndex
+        while let range = result.range(
+            of: "\\b\(words)\\b",
+            options: [.regularExpression, .caseInsensitive],
+            range: searchStart..<result.endIndex
+        ) {
+            let capitalised = result[range].first?.isUppercase == true
+            let word = capitalised ? replacement.prefix(1).uppercased() + replacement.dropFirst() : replacement
+            let offset = result.distance(from: result.startIndex, to: range.lowerBound) + word.count
+            result.replaceSubrange(range, with: word)
+            searchStart = result.index(result.startIndex, offsetBy: offset)
+        }
+        return result
+    }
+
+    static func minesText(_ text: String, enabled: Bool) -> String {
+        enabled ? oopsquaresText(text) : text
     }
 
     static func name(for tab: SettingsTab, enabled: Bool) -> String {
