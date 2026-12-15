@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MinesSettingsView: View {
     @AppStorage(MinesSettingKey.chordOpen) private var chordOpen = true
+    @AppStorage(MinesSettingKey.flagFromNumber) private var flagFromNumber = true
     @AppStorage(MinesSettingKey.showTimer) private var showTimer = true
     @AppStorage(MinesSettingKey.showHints) private var showHints = false
     @AppStorage(MinesSettingKey.showTutorial) private var showTutorial = true
@@ -13,6 +14,7 @@ struct MinesSettingsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 12) {
                     toggle("Open around a number", minesText(chordOpenDetail), "setting_chord_open", $chordOpen)
+                    toggle("Tap a number to flag", minesText(flagFromNumberDetail), "setting_flag_from_number", $flagFromNumber)
                     toggle("Show the timer", nil, "setting_show_timer", $showTimer)
                     toggle("Hints", "Show the hint button.", "setting_show_hints", $showHints)
                     toggle("How to play", "Show the ? button with the rules and a walkthrough.", "setting_show_tutorial", $showTutorial)
@@ -28,6 +30,7 @@ struct MinesSettingsView: View {
     }
 
     private let chordOpenDetail = "Tap a number whose mines are all flagged to open the cells around it."
+    private let flagFromNumberDetail = "Tap a number whose mines are not all flagged, then a cell next to it, to place a flag."
     private let allowRevealDetail = "Offer Show the mines in the game menu."
 
     private func minesText(_ text: String) -> String {

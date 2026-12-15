@@ -47,6 +47,7 @@ struct MinesGameView: View {
 
     @AppStorage(MinesSettingKey.showTimer) private var showTimer = true
     @AppStorage(MinesSettingKey.chordOpen) private var chordOpen = true
+    @AppStorage(MinesSettingKey.flagFromNumber) private var flagFromNumber = true
     @AppStorage(MinesSettingKey.showHints) private var showHints = false
     @AppStorage(MinesSettingKey.showTutorial) private var showTutorial = true
     @AppStorage(MinesSettingKey.allowReveal) private var allowReveal = false
@@ -99,7 +100,7 @@ struct MinesGameView: View {
             MinesBoardView(
                 game: model.game, showMines: model.isOver && !minesHidden(model), zoomed: model.zoomed, canZoom: model.level != .easy,
                 focusCell: model.focusCell, flagTargets: model.flagTargets, onZoom: { model.zoomed = $0 },
-                onOpen: { model.onCell($0, chordOpen: chordOpen) }, onFlag: model.onFlag
+                onOpen: { model.onCell($0, chordOpen: chordOpen, flagFromNumber: flagFromNumber) }, onFlag: model.onFlag
             )
             .anchorPreference(key: TourAnchors.self, value: .bounds) { ["board": $0] }
             .padding(.horizontal, 12)

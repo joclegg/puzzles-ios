@@ -175,6 +175,7 @@ enum GameSyncSources {
                 [
                     ("showTimer", "show_timer", true), ("chordOpen", "chord_open", true), ("showHints", "show_hints", false),
                     ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
+                    ("flagFromNumber", "flag_from_number", true),
                 ])
         ),
         SettingsBridge(
