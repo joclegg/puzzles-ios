@@ -47,6 +47,8 @@ struct MinesGameView: View {
 
     @AppStorage(MinesSettingKey.showTimer) private var showTimer = true
     @AppStorage(MinesSettingKey.chordOpen) private var chordOpen = true
+    @AppStorage(MinesSettingKey.showFlagButton) private var showFlagButton = true
+    @AppStorage(MinesSettingKey.holdToFlag) private var holdToFlag = true
     @AppStorage(MinesSettingKey.flagFromNumber) private var flagFromNumber = true
     @AppStorage(MinesSettingKey.showHints) private var showHints = false
     @AppStorage(MinesSettingKey.showTutorial) private var showTutorial = true
@@ -99,18 +101,22 @@ struct MinesGameView: View {
             MinesBoardView(
                 game: model.game, showMines: model.isOver && !minesHidden(model), zoomed: model.zoomed, canZoom: model.level != .easy,
                 focusCell: model.focusCell, flagTargets: model.flagTargets, onZoom: { model.zoomed = $0 },
-                onOpen: { model.onCell($0, chordOpen: chordOpen, flagFromNumber: flagFromNumber) }, onFlag: model.onFlag
+                onOpen: { model.onCell($0, chordOpen: chordOpen, flagFromNumber: flagFromNumber, flagButton: showFlagButton) },
+                onFlag: { if holdToFlag { model.onFlag($0) } }
             )
             .anchorPreference(key: TourAnchors.self, value: .bounds) { ["board": $0] }
             .padding(.horizontal, 12)
             .padding(.top, 12)
             Spacer(minLength: 0)
-            flagModeButton(model)
+            if showFlagButton {
+                flagModeButton(model)
+            }
         }
         .overlayPreferenceValue(TourAnchors.self) { anchors in
             GeometryReader { proxy in
                 if let tourStep {
-                    let steps = tutorial.map { TourStep(target: $0.target, text: minesText($0.text)) }
+                    let steps = tutorial.filter { showFlagButton || $0.target != "flag_mode" }
+                        .map { TourStep(target: $0.target, text: minesText($0.text)) }
                     MinesWalkthrough(
                         step: steps[tourStep],
                         index: tourStep,
@@ -147,9 +153,11 @@ struct MinesGameView: View {
             .padding(.leading, 16)
             HStack(spacing: 0) {
                 tool("arrow.uturn.backward", "Undo the last move", "undo", enabled: model.canUndo) { model.onUndo() }
-                tool(model.flagMode ? "flag.fill" : "flag", minesText("Flag mode"), "flag_mode") { model.flagMode.toggle() }
-                    .accessibilityAddTraits(model.flagMode ? .isSelected : [])
-                    .anchorPreference(key: TourAnchors.self, value: .bounds) { ["flag_mode": $0] }
+                if showFlagButton {
+                    tool(model.flagMode ? "flag.fill" : "flag", minesText("Flag mode"), "flag_mode") { model.flagMode.toggle() }
+                        .accessibilityAddTraits(model.flagMode ? .isSelected : [])
+                        .anchorPreference(key: TourAnchors.self, value: .bounds) { ["flag_mode": $0] }
+                }
                 if model.level != .easy {
                     tool(
                         model.zoomed ? "minus.magnifyingglass" : "plus.magnifyingglass", model.zoomed ? "Zoom out" : "Zoom in", "zoom"

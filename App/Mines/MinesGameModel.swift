@@ -75,7 +75,7 @@ final class MinesGameModel {
         flagFrom.map { Set(game.flagTargets($0)) } ?? []
     }
 
-    func onCell(_ cell: Int, chordOpen: Bool, flagFromNumber: Bool) {
+    func onCell(_ cell: Int, chordOpen: Bool, flagFromNumber: Bool, flagButton: Bool) {
         if let from = flagFrom {
             flagFrom = nil
             if game.flagTargets(from).contains(cell) {
@@ -87,7 +87,7 @@ final class MinesGameModel {
             move { $0.flag(cell) }
         } else if flagFromNumber, !game.flagTargets(cell).isEmpty {
             flagFrom = cell
-        } else if flagMode, !game.opened[cell] {
+        } else if flagMode, flagButton, !game.opened[cell] {
             move { $0.flag(cell) }
         } else if !game.opened[cell] || chordOpen {
             move { $0.open(cell) }

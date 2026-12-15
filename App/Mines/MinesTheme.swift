@@ -25,6 +25,8 @@ enum MinesColors {
 enum MinesSettingKey {
     static let showTimer = "mines_show_timer"
     static let chordOpen = "mines_chord_open"
+    static let showFlagButton = "mines_show_flag_button"
+    static let holdToFlag = "mines_hold_to_flag"
     static let flagFromNumber = "mines_flag_from_number"
     static let showHints = "mines_show_hints"
     static let showTutorial = "mines_show_tutorial"
