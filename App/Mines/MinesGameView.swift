@@ -24,7 +24,8 @@ private let rules = [
 private let tutorial = [
     TourStep(
         target: "board",
-        text: "Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press to flag a mine."
+        text: "Tap a cell to open it. Each number counts the mines in the eight cells around it. "
+            + "Long press to flag a mine, or tap a number and then a square next to it."
     ),
     TourStep(target: "flag_mode", text: "Or turn on flag mode, and taps place flags instead."),
     TourStep(target: "menu", text: "Restart, a new board and settings live in this menu."),
@@ -97,7 +98,7 @@ struct MinesGameView: View {
             }
             MinesBoardView(
                 game: model.game, showMines: model.isOver && !minesHidden(model), zoomed: model.zoomed, canZoom: model.level != .easy,
-                focusCell: model.focusCell, onZoom: { model.zoomed = $0 },
+                focusCell: model.focusCell, flagTargets: model.flagTargets, onZoom: { model.zoomed = $0 },
                 onOpen: { model.onCell($0, chordOpen: chordOpen) }, onFlag: model.onFlag
             )
             .anchorPreference(key: TourAnchors.self, value: .bounds) { ["board": $0] }

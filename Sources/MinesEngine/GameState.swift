@@ -161,6 +161,17 @@ public struct GameState: Sendable, Equatable {
         return next
     }
 
+    public func flagTargets(_ cell: Int) -> [Int] {
+        guard !isOver, opened[cell] else {
+            return []
+        }
+        let around = board.neighbours(cell)
+        guard around.filter({ flagged[$0] }).count < board.mineCount(cell) else {
+            return []
+        }
+        return around.filter { !opened[$0] && !flagged[$0] }
+    }
+
     private func chordTargets(_ cell: Int) -> [Int] {
         let around = board.neighbours(cell)
         guard around.filter({ flagged[$0] }).count == board.mineCount(cell) else {
