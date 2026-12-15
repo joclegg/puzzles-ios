@@ -199,19 +199,27 @@ struct MinesGameView: View {
         AlternativeNames.minesText(text, enabled: alternativeNames)
     }
 
-    private func lost(_ model: MinesGameModel) -> some View {
-        HStack(spacing: 12) {
-            Text(minesText("Boom! That was a mine.")).font(.subheadline.weight(.semibold))
-            Spacer()
-            if minesHidden(model) {
-                Button(minesText("Show mines")) { minesShown = true }.accessibilityIdentifier("lost_show_mines")
-            }
-            Button(minesText("Try again")) { retry(model) }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("lost_try_again")
-            Button(minesText("New board")) { newPuzzle(model) }.buttonStyle(.borderedProminent).accessibilityIdentifier("lost_new_board")
-            Button(minesText("Home"), action: onHome).accessibilityIdentifier("lost_home")
+    @ViewBuilder
+    private func lostButtons(_ model: MinesGameModel) -> some View {
+        if minesHidden(model) {
+            Button(minesText("Show mines")) { minesShown = true }.accessibilityIdentifier("lost_show_mines")
         }
+        Button(minesText("Try again")) { retry(model) }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("lost_try_again")
+        Button(minesText("New board")) { newPuzzle(model) }.buttonStyle(.borderedProminent).accessibilityIdentifier("lost_new_board")
+        Button(minesText("Home"), action: onHome).accessibilityIdentifier("lost_home")
+    }
+
+    private func lost(_ model: MinesGameModel) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(minesText("Boom! That was a mine.")).font(.subheadline.weight(.semibold))
+            ViewThatFits {
+                HStack(spacing: 12) { lostButtons(model) }
+                VStack(alignment: .leading, spacing: 8) { lostButtons(model) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .overlay { RoundedRectangle(cornerRadius: 12).stroke(.secondary.opacity(0.4)) }
         .padding(.horizontal, 16)
