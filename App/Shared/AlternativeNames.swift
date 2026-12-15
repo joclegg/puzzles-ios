@@ -40,7 +40,7 @@ enum AlternativeNames {
         return "\(name) · \(title)"
     }
 
-    private static let oopsquaresRules: [(NSRegularExpression, String)] = [
+    private static let oopsquaresRules = [
         ("boom", "oops"),
         ("try again", "un-oops me"),
         ("new board", "fresh oopsquares"),
@@ -55,24 +55,29 @@ enum AlternativeNames {
         ("a mine", "an oopsquare"),
         ("mines", "oopsquares"),
         ("mine", "oopsquare"),
-    ].map { pattern, replacement in
-        // swiftlint:disable:next force_try
-        (try! NSRegularExpression(pattern: "\\b\(pattern)\\b", options: .caseInsensitive), replacement)
-    }
+    ]
 
-    /// Mines copy in alternative names mode: mines and flags are oopsquares, safe cells are noopsquares.
     static func oopsquaresText(_ text: String) -> String {
         oopsquaresRules.reduce(text) { current, rule in
-            let (regex, replacement) = rule
-            var result = current
-            let matches = regex.matches(in: current, range: NSRange(current.startIndex..., in: current))
-            for match in matches.reversed() {
-                guard let range = Range(match.range, in: result) else { continue }
-                let capital = result[range].first?.isUppercase == true
-                result.replaceSubrange(range, with: capital ? replacement.prefix(1).uppercased() + replacement.dropFirst() : replacement)
-            }
-            return result
+            replacingWords(rule.0, with: rule.1, in: current)
         }
+    }
+
+    private static func replacingWords(_ words: String, with replacement: String, in text: String) -> String {
+        var result = text
+        var searchStart = result.startIndex
+        while let range = result.range(
+            of: "\\b\(words)\\b",
+            options: [.regularExpression, .caseInsensitive],
+            range: searchStart..<result.endIndex
+        ) {
+            let capitalised = result[range].first?.isUppercase == true
+            let word = capitalised ? replacement.prefix(1).uppercased() + replacement.dropFirst() : replacement
+            let offset = result.distance(from: result.startIndex, to: range.lowerBound) + word.count
+            result.replaceSubrange(range, with: word)
+            searchStart = result.index(result.startIndex, offsetBy: offset)
+        }
+        return result
     }
 
     static func minesText(_ text: String, enabled: Bool) -> String {
