@@ -110,4 +110,32 @@ struct MinesTests {
         #expect(text == "f3,f11,o6")
         #expect(GameState.replay(board: board, moves: MoveCodec.decode(text)) == state)
     }
+
+    @Test("given a number missing flags when asked for flag targets then its hidden neighbours are offered")
+    func flagTargetsOffered() {
+        // Act
+        let targets = GameState(board: board).flagTargets(2)
+
+        // Assert
+        #expect(targets == [3, 7])
+    }
+
+    @Test("given a number with all its flags when asked for flag targets then nothing is offered")
+    func flagTargetsComplete() {
+        // Act
+        let targets = GameState(board: board).flag(3).flagTargets(2)
+
+        // Assert
+        #expect(targets.isEmpty)
+    }
+
+    @Test("given an empty or hidden cell when asked for flag targets then nothing is offered")
+    func flagTargetsNone() {
+        // Act
+        let state = GameState(board: board)
+
+        // Assert
+        #expect(state.flagTargets(0).isEmpty)
+        #expect(state.flagTargets(3).isEmpty)
+    }
 }

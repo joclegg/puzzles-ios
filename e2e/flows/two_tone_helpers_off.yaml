@@ -1,5 +1,5 @@
 appId: com.joclegg.puzzles
-name: Two Tone - a new player starts with helpers off and Customise helpers opens the settings
+name: Two Tone - a new player starts with helpers off
 ---
 - launchApp:
     clearState: true
@@ -11,9 +11,3 @@ name: Two Tone - a new player starts with helpers off and Customise helpers open
     id: "hint"
 - assertNotVisible:
     id: "progress"
-- tapOn:
-    id: "customise_helpers"
-- assertVisible:
-    id: "helpers_note"
-- assertVisible:
-    id: "settings_tab_two_tone"

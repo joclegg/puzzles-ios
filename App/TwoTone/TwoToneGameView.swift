@@ -99,7 +99,6 @@ struct TwoToneGameView: View {
     private func content(_ model: TwoToneGameModel) -> some View {
         VStack(spacing: 0) {
             topBar(model)
-            HelpersButton { settingsOpen = true }
             TwoToneBoardView(
                 grid: model.game.grid,
                 marks: model.game.boardMarks(markBrokenRules: markBrokenRules),

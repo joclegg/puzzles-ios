@@ -60,6 +60,7 @@ final class MinesGameModel {
     }
 
     var flagMode = false
+    var flagFrom: Int?
     var zoomed = false
 
     var focusCell: Int {
@@ -70,8 +71,23 @@ final class MinesGameModel {
         !game.moves.isEmpty && !isOver
     }
 
-    func onCell(_ cell: Int, chordOpen: Bool) {
-        if flagMode || game.flagged[cell] {
+    var flagTargets: Set<Int> {
+        flagFrom.map { Set(game.flagTargets($0)) } ?? []
+    }
+
+    func onCell(_ cell: Int, chordOpen: Bool, flagFromNumber: Bool, flagButton: Bool) {
+        if let from = flagFrom {
+            flagFrom = nil
+            if game.flagTargets(from).contains(cell) {
+                move { $0.flag(cell) }
+            }
+            return
+        }
+        if game.flagged[cell] {
+            move { $0.flag(cell) }
+        } else if flagFromNumber, !game.flagTargets(cell).isEmpty {
+            flagFrom = cell
+        } else if flagMode, flagButton, !game.opened[cell] {
             move { $0.flag(cell) }
         } else if !game.opened[cell] || chordOpen {
             move { $0.open(cell) }

@@ -55,7 +55,6 @@ struct SightlinesGameView: View {
         ZStack {
             VStack(spacing: 0) {
                 header
-                HelpersButton { settingsOpen = true }
                 if let game = model.game {
                     SightlinesBoardView(state: game, markBroken: markBrokenRules, showSeen: showSeenCount) {
                         model.onDot($0, pickColour: pickColour)

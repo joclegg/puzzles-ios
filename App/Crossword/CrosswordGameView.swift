@@ -77,7 +77,6 @@ struct CrosswordGameView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            HelpersButton { navigator.path.append(.settings) }
             if sizeClass == .regular {
                 HStack(alignment: .top, spacing: 16) {
                     VStack(spacing: 8) {

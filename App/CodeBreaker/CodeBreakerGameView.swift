@@ -85,7 +85,6 @@ struct CodeBreakerGameView: View {
     private func content(_ model: CodeBreakerGameModel) -> some View {
         VStack(spacing: 0) {
             topBar(model)
-            HelpersButton { settingsOpen = true }
             ScrollView {
                 VStack(spacing: 12) {
                     Text(model.isOver ? model.level.label : guessesLeftLabel(model.game.guessesLeft))

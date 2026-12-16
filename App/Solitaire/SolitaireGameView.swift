@@ -78,7 +78,6 @@ struct SolitaireGameView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            HelpersButton { settingsOpen = true }
             if let state = model.game {
                 SolitaireBoardView(model: model, state: state)
                     .tourTarget("table")

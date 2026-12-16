@@ -56,7 +56,6 @@ struct WordWheelGameView: View {
     private func content(_ game: GameState) -> some View {
         VStack(spacing: 0) {
             header
-            HelpersButton { showSettings = true }
             WordWheelGrid(
                 crossword: game.puzzle.crossword,
                 found: model.foundCells,

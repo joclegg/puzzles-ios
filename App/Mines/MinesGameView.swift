@@ -24,7 +24,8 @@ private let rules = [
 private let tutorial = [
     TourStep(
         target: "board",
-        text: "Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press to flag a mine."
+        text: "Tap a cell to open it. Each number counts the mines in the eight cells around it. "
+            + "Long press to flag a mine, or tap a number and then a square next to it."
     ),
     TourStep(target: "flag_mode", text: "Or turn on flag mode, and taps place flags instead."),
     TourStep(target: "menu", text: "Restart, a new board and settings live in this menu."),
@@ -46,6 +47,9 @@ struct MinesGameView: View {
 
     @AppStorage(MinesSettingKey.showTimer) private var showTimer = true
     @AppStorage(MinesSettingKey.chordOpen) private var chordOpen = true
+    @AppStorage(MinesSettingKey.showFlagButton) private var showFlagButton = true
+    @AppStorage(MinesSettingKey.holdToFlag) private var holdToFlag = true
+    @AppStorage(MinesSettingKey.flagFromNumber) private var flagFromNumber = true
     @AppStorage(MinesSettingKey.showHints) private var showHints = false
     @AppStorage(MinesSettingKey.showTutorial) private var showTutorial = true
     @AppStorage(MinesSettingKey.allowReveal) private var allowReveal = false
@@ -84,7 +88,6 @@ struct MinesGameView: View {
     private func content(_ model: MinesGameModel) -> some View {
         VStack(spacing: 0) {
             topBar(model)
-            HelpersButton { settingsOpen = true }
             if let message = model.game.hint?.message {
                 Text(minesText(message))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -97,18 +100,23 @@ struct MinesGameView: View {
             }
             MinesBoardView(
                 game: model.game, showMines: model.isOver && !minesHidden(model), zoomed: model.zoomed, canZoom: model.level != .easy,
-                focusCell: model.focusCell, onZoom: { model.zoomed = $0 },
-                onOpen: { model.onCell($0, chordOpen: chordOpen) }, onFlag: model.onFlag
+                focusCell: model.focusCell, flagTargets: model.flagTargets, onZoom: { model.zoomed = $0 },
+                onOpen: { model.onCell($0, chordOpen: chordOpen, flagFromNumber: flagFromNumber, flagButton: showFlagButton) },
+                onFlag: { if holdToFlag { model.onFlag($0) } }
             )
             .anchorPreference(key: TourAnchors.self, value: .bounds) { ["board": $0] }
             .padding(.horizontal, 12)
             .padding(.top, 12)
             Spacer(minLength: 0)
+            if showFlagButton {
+                flagModeButton(model)
+            }
         }
         .overlayPreferenceValue(TourAnchors.self) { anchors in
             GeometryReader { proxy in
                 if let tourStep {
-                    let steps = tutorial.map { TourStep(target: $0.target, text: minesText($0.text)) }
+                    let steps = tutorial.filter { showFlagButton || $0.target != "flag_mode" }
+                        .map { TourStep(target: $0.target, text: minesText($0.text)) }
                     MinesWalkthrough(
                         step: steps[tourStep],
                         index: tourStep,
@@ -145,9 +153,11 @@ struct MinesGameView: View {
             .padding(.leading, 16)
             HStack(spacing: 0) {
                 tool("arrow.uturn.backward", "Undo the last move", "undo", enabled: model.canUndo) { model.onUndo() }
-                tool(model.flagMode ? "flag.fill" : "flag", minesText("Flag mode"), "flag_mode") { model.flagMode.toggle() }
-                    .accessibilityAddTraits(model.flagMode ? .isSelected : [])
-                    .anchorPreference(key: TourAnchors.self, value: .bounds) { ["flag_mode": $0] }
+                if showFlagButton {
+                    tool(model.flagMode ? "flag.fill" : "flag", minesText("Flag mode"), "flag_mode") { model.flagMode.toggle() }
+                        .accessibilityAddTraits(model.flagMode ? .isSelected : [])
+                        .anchorPreference(key: TourAnchors.self, value: .bounds) { ["flag_mode": $0] }
+                }
                 if model.level != .easy {
                     tool(
                         model.zoomed ? "minus.magnifyingglass" : "plus.magnifyingglass", model.zoomed ? "Zoom out" : "Zoom in", "zoom"
@@ -199,19 +209,47 @@ struct MinesGameView: View {
         AlternativeNames.minesText(text, enabled: alternativeNames)
     }
 
-    private func lost(_ model: MinesGameModel) -> some View {
-        HStack(spacing: 12) {
-            Text(minesText("Boom! That was a mine.")).font(.subheadline.weight(.semibold))
-            Spacer()
-            if minesHidden(model) {
-                Button(minesText("Show mines")) { minesShown = true }.accessibilityIdentifier("lost_show_mines")
+    @ViewBuilder
+    private func flagModeButton(_ model: MinesGameModel) -> some View {
+        let button = Button {
+            model.flagMode.toggle()
+        } label: {
+            HStack(spacing: 8) {
+                PuzzleIcon.image(model.flagMode ? "flag.fill" : "flag")
+                Text(minesText("Flag mode"))
             }
-            Button(minesText("Try again")) { retry(model) }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("lost_try_again")
-            Button(minesText("New board")) { newPuzzle(model) }.buttonStyle(.borderedProminent).accessibilityIdentifier("lost_new_board")
-            Button(minesText("Home"), action: onHome).accessibilityIdentifier("lost_home")
         }
+        .accessibilityIdentifier("flag_mode_bottom")
+        .accessibilityAddTraits(model.flagMode ? .isSelected : [])
+        .padding(.vertical, 8)
+        if model.flagMode {
+            button.buttonStyle(.borderedProminent)
+        } else {
+            button.buttonStyle(.bordered)
+        }
+    }
+
+    @ViewBuilder
+    private func lostButtons(_ model: MinesGameModel) -> some View {
+        if minesHidden(model) {
+            Button(minesText("Show mines")) { minesShown = true }.accessibilityIdentifier("lost_show_mines")
+        }
+        Button(minesText("Try again")) { retry(model) }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("lost_try_again")
+        Button(minesText("New board")) { newPuzzle(model) }.buttonStyle(.borderedProminent).accessibilityIdentifier("lost_new_board")
+        Button(minesText("Home"), action: onHome).accessibilityIdentifier("lost_home")
+    }
+
+    private func lost(_ model: MinesGameModel) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(minesText("Boom! That was a mine.")).font(.subheadline.weight(.semibold))
+            ViewThatFits {
+                HStack(spacing: 12) { lostButtons(model) }
+                VStack(alignment: .leading, spacing: 8) { lostButtons(model) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .overlay { RoundedRectangle(cornerRadius: 12).stroke(.secondary.opacity(0.4)) }
         .padding(.horizontal, 16)
