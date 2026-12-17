@@ -139,7 +139,7 @@ public struct GameState: Sendable, Equatable {
     }
 
     public func restart() -> GameState {
-        GameState(puzzle: puzzle, extraGuesses: extraGuesses)
+        GameState(puzzle: puzzle)
     }
 
     private mutating func fillRevealed() {

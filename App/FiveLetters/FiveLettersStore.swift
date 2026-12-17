@@ -140,12 +140,14 @@ final class FiveLettersStore {
     }
 
     func lossesBefore(_ game: SavedGame) -> Int {
-        history.filter { $0.ref.id == game.ref.id && $0.uuid != game.uuid && $0.status == .lost }.count
+        history.filter {
+            $0.ref.id == game.ref.id && $0.uuid != game.uuid && $0.status == .lost && ($0.finishedAt ?? 0) >= game.startedAt
+        }.count
     }
 
     func retry(_ from: SavedGame) -> SavedGame {
         let game = SavedGame(
-            uuid: UUID().uuidString.lowercased(), ref: from.ref, guesses: from.guesses, hardMode: from.hardMode, startedAt: Self.now())
+            uuid: UUID().uuidString.lowercased(), ref: from.ref, guesses: from.guesses, hardMode: from.hardMode, startedAt: from.startedAt)
         context.insert(FiveLettersGameRecord(game: game, updatedAt: Self.now()))
         commit()
         return game
@@ -189,7 +191,7 @@ final class FiveLettersStore {
 
     func refresh() {
         let descriptor = FetchDescriptor<FiveLettersGameRecord>(
-            sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
+            sortBy: [SortDescriptor(\.startedAt, order: .reverse), SortDescriptor(\.updatedAt, order: .reverse)]
         )
         history = (context.fetchOrEmpty(descriptor)).map(\.game)
     }
