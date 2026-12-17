@@ -11,7 +11,7 @@ struct MinesBoardView: View {
     let zoomed: Bool
     let canZoom: Bool
     let focusCell: Int
-    let flagTargets: Set<Int>
+    var notes = Notes()
     let onZoom: (Bool) -> Void
     let onOpen: (Int) -> Void
     let onFlag: (Int) -> Void
@@ -71,7 +71,7 @@ struct MinesBoardView: View {
         let flagged = game.flagged[cell]
         let mine = game.board.mines[cell]
         let number = game.board.mineCount(cell)
-        let hinted = (game.hint?.cells.contains(cell) ?? false) || flagTargets.contains(cell)
+        let hinted = game.hint?.cells.contains(cell) ?? false
         return ZStack {
             RoundedRectangle(cornerRadius: 3).fill(background(cell, opened: opened, flagged: flagged, mine: mine))
             if hinted {
@@ -84,6 +84,7 @@ struct MinesBoardView: View {
             } else if !opened && (showMines || cell == game.exploded) && mine {
                 Circle().fill(MinesColors.mine).frame(width: size * 0.45, height: size * 0.45)
             }
+            noteMarks(cell, column: column)
         }
         .frame(width: size, height: size)
         .contentShape(.rect)
@@ -97,6 +98,50 @@ struct MinesBoardView: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "Flag") { onFlag(cell) }
         .accessibilityIdentifier("cell_r\(row + 1)c\(column + 1)")
+    }
+
+    @ViewBuilder
+    private func noteMarks(_ cell: Int, column: Int) -> some View {
+        if notes.marks.contains(where: { $0.cell == cell }) || notes.cages.contains(where: { $0.cell == cell }) {
+            ZStack {
+                if let first = MinesColors.notes.indices.first(where: { notes.marks.contains(Note(colour: $0, cell: cell)) }) {
+                    RoundedRectangle(cornerRadius: 3).fill(MinesColors.notes[first].opacity(0.35))
+                }
+                ForEach(MinesColors.notes.indices, id: \.self) { colour in
+                    let inset = CGFloat(colour) * 3 + 1.5
+                    if notes.marks.contains(Note(colour: colour, cell: cell)) {
+                        Rectangle().stroke(MinesColors.notes[colour], lineWidth: 3).padding(inset)
+                    } else if notes.cages.contains(Note(colour: colour, cell: cell)) {
+                        CageEdges(edges: cageEdges(cell, column: column, colour: colour))
+                            .stroke(MinesColors.notes[colour], style: StrokeStyle(lineWidth: 3, dash: [4.5, 3]))
+                            .padding(inset)
+                    }
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func cageEdges(_ cell: Int, column: Int, colour: Int) -> Edge.Set {
+        let columns = game.board.columns
+        func caged(_ other: Int) -> Bool {
+            notes.cages.contains(Note(colour: colour, cell: other))
+        }
+        var edges: Edge.Set = []
+        if !caged(cell - columns) {
+            edges.insert(.top)
+        }
+        if !caged(cell + columns) {
+            edges.insert(.bottom)
+        }
+        if column == 0 || !caged(cell - 1) {
+            edges.insert(.leading)
+        }
+        if column == columns - 1 || !caged(cell + 1) {
+            edges.insert(.trailing)
+        }
+        return edges
     }
 
     private func background(_ cell: Int, opened: Bool, flagged: Bool, mine: Bool) -> Color {
@@ -120,6 +165,31 @@ struct MinesBoardView: View {
             return "flagged"
         }
         return (showMines || cell == game.exploded) && mine ? "mine" : "hidden"
+    }
+}
+
+struct CageEdges: Shape {
+    let edges: Edge.Set
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        if edges.contains(.top) {
+            path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        }
+        if edges.contains(.bottom) {
+            path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        }
+        if edges.contains(.leading) {
+            path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        }
+        if edges.contains(.trailing) {
+            path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        }
+        return path
     }
 }
 
