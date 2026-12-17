@@ -51,6 +51,7 @@ struct MinesGameView: View {
     @AppStorage(MinesSettingKey.holdToFlag) private var holdToFlag = true
     @AppStorage(MinesSettingKey.flagFromNumber) private var flagFromNumber = true
     @AppStorage(MinesSettingKey.tapToFlag) private var tapToFlag = false
+    @AppStorage(MinesSettingKey.flagHighlight) private var flagHighlight = true
     @AppStorage(MinesSettingKey.notes) private var notesOn = false
     @AppStorage(MinesSettingKey.showHints) private var showHints = false
     @AppStorage(MinesSettingKey.showTutorial) private var showTutorial = true
@@ -102,7 +103,8 @@ struct MinesGameView: View {
             }
             MinesBoardView(
                 game: model.game, showMines: model.isOver && !minesHidden(model), zoomed: model.zoomed, canZoom: model.level != .easy,
-                focusCell: model.focusCell, notes: notesOn ? model.notes : Notes(), onZoom: { model.zoomed = $0 },
+                focusCell: model.focusCell, flagTargets: flagHighlight ? model.flagTargets : [],
+                notes: notesOn ? model.notes : Notes(), onZoom: { model.zoomed = $0 },
                 onOpen: {
                     model.onCell(
                         $0, chordOpen: chordOpen, flagFromNumber: flagFromNumber, flagButton: showFlagButton, tapToFlag: tapToFlag,

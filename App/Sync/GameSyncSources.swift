@@ -177,6 +177,7 @@ enum GameSyncSources {
                     ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
                     ("flagFromNumber", "flag_from_number", true), ("showFlagButton", "show_flag_button", true),
                     ("holdToFlag", "hold_to_flag", true), ("tapToFlag", "tap_to_flag", false), ("notes", "notes", false),
+                    ("flagHighlight", "flag_highlight", true),
                 ])
         ),
         SettingsBridge(

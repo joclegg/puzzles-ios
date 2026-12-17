@@ -72,6 +72,10 @@ final class MinesGameModel {
     }
 
     var notes = Notes()
+
+    var flagTargets: Set<Int> {
+        flagFrom.map { Set(game.flagTargets($0)) } ?? []
+    }
     var noting = false
     var noteColour = 0
 
