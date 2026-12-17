@@ -50,6 +50,8 @@ struct MinesGameView: View {
     @AppStorage(MinesSettingKey.showFlagButton) private var showFlagButton = true
     @AppStorage(MinesSettingKey.holdToFlag) private var holdToFlag = true
     @AppStorage(MinesSettingKey.flagFromNumber) private var flagFromNumber = true
+    @AppStorage(MinesSettingKey.tapToFlag) private var tapToFlag = false
+    @AppStorage(MinesSettingKey.notes) private var notesOn = false
     @AppStorage(MinesSettingKey.showHints) private var showHints = false
     @AppStorage(MinesSettingKey.showTutorial) private var showTutorial = true
     @AppStorage(MinesSettingKey.allowReveal) private var allowReveal = false
@@ -100,14 +102,21 @@ struct MinesGameView: View {
             }
             MinesBoardView(
                 game: model.game, showMines: model.isOver && !minesHidden(model), zoomed: model.zoomed, canZoom: model.level != .easy,
-                focusCell: model.focusCell, flagTargets: model.flagTargets, onZoom: { model.zoomed = $0 },
-                onOpen: { model.onCell($0, chordOpen: chordOpen, flagFromNumber: flagFromNumber, flagButton: showFlagButton) },
-                onFlag: { if holdToFlag { model.onFlag($0) } }
+                focusCell: model.focusCell, notes: notesOn ? model.notes : Notes(), onZoom: { model.zoomed = $0 },
+                onOpen: {
+                    model.onCell(
+                        $0, chordOpen: chordOpen, flagFromNumber: flagFromNumber, flagButton: showFlagButton, tapToFlag: tapToFlag,
+                        notesOn: notesOn)
+                },
+                onFlag: { model.onHold($0, tapToFlag: tapToFlag, holdToFlag: holdToFlag) }
             )
             .anchorPreference(key: TourAnchors.self, value: .bounds) { ["board": $0] }
             .padding(.horizontal, 12)
             .padding(.top, 12)
             Spacer(minLength: 0)
+            if notesOn && !model.isOver {
+                notesBar(model)
+            }
             if showFlagButton {
                 flagModeButton(model)
             }
@@ -216,7 +225,7 @@ struct MinesGameView: View {
         } label: {
             HStack(spacing: 8) {
                 PuzzleIcon.image(model.flagMode ? "flag.fill" : "flag")
-                Text(minesText("Flag mode"))
+                Text(tapToFlag ? "Open mode" : minesText("Flag mode"))
             }
         }
         .accessibilityIdentifier("flag_mode_bottom")
@@ -227,6 +236,36 @@ struct MinesGameView: View {
         } else {
             button.buttonStyle(.bordered)
         }
+    }
+
+    private func notesBar(_ model: MinesGameModel) -> some View {
+        HStack(spacing: 8) {
+            Button {
+                model.noting.toggle()
+            } label: {
+                Text("Notes")
+            }
+            .buttonStyle(.bordered)
+            .tint(model.noting ? MinesColors.accent : .secondary)
+            .accessibilityIdentifier("notes_toggle")
+            .accessibilityAddTraits(model.noting ? .isSelected : [])
+            ForEach(MinesColors.notes.indices, id: \.self) { index in
+                let selected = model.noting && model.noteColour == index
+                Button {
+                    model.onNoteColour(index)
+                } label: {
+                    Circle()
+                        .fill(MinesColors.notes[index].opacity(selected ? 1 : 0.6))
+                        .frame(width: 32, height: 32)
+                        .overlay { Circle().stroke(selected ? Color.primary : .clear, lineWidth: 3) }
+                }
+                .accessibilityLabel("\(MinesColors.noteNames[index]) notes")
+                .accessibilityIdentifier("note_colour_\(index)")
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(.top, 8)
+        .accessibilityIdentifier("notes_bar")
     }
 
     @ViewBuilder

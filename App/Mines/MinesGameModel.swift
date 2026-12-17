@@ -71,11 +71,20 @@ final class MinesGameModel {
         !game.moves.isEmpty && !isOver
     }
 
-    var flagTargets: Set<Int> {
-        flagFrom.map { Set(game.flagTargets($0)) } ?? []
+    var notes = Notes()
+    var noting = false
+    var noteColour = 0
+
+    func onNoteColour(_ colour: Int) {
+        noteColour = colour
+        noting = true
     }
 
-    func onCell(_ cell: Int, chordOpen: Bool, flagFromNumber: Bool, flagButton: Bool) {
+    func onCell(_ cell: Int, chordOpen: Bool, flagFromNumber: Bool, flagButton: Bool, tapToFlag: Bool, notesOn: Bool) {
+        if notesOn && noting {
+            notes = notes.toggled(game, colour: noteColour, cell: cell)
+            return
+        }
         if let from = flagFrom {
             flagFrom = nil
             if game.flagTargets(from).contains(cell) {
@@ -87,15 +96,21 @@ final class MinesGameModel {
             move { $0.flag(cell) }
         } else if flagFromNumber, !game.flagTargets(cell).isEmpty {
             flagFrom = cell
-        } else if flagMode, flagButton, !game.opened[cell] {
+        } else if tapToFlag != (flagMode && flagButton), !game.opened[cell] {
             move { $0.flag(cell) }
         } else if !game.opened[cell] || chordOpen {
             move { $0.open(cell) }
         }
     }
 
-    func onFlag(_ cell: Int) {
-        move { $0.flag(cell) }
+    func onHold(_ cell: Int, tapToFlag: Bool, holdToFlag: Bool) {
+        if tapToFlag && !game.flagged[cell] {
+            if !game.opened[cell] {
+                move { $0.open(cell) }
+            }
+        } else if holdToFlag {
+            move { $0.flag(cell) }
+        }
     }
 
     func onUndo() {

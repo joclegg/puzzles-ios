@@ -16,6 +16,11 @@ enum MinesColors {
         dynamic(0x8D2C0E, 0xFFAB91), dynamic(0x00838F, 0x80DEEA), dynamic(0x1B1F25, 0xE9ECF1), dynamic(0x616161, 0xBDBDBD),
     ]
     static let accent = dynamic(0x5B7083, 0x9FB4C8)
+    static let notes = [
+        dynamic(0xE53935, 0xFF6B6B), dynamic(0x1E88E5, 0x64B5F6), dynamic(0x43A047, 0x81C784), dynamic(0xFFB300, 0xFFD54F),
+        dynamic(0x8E24AA, 0xCE93D8),
+    ]
+    static let noteNames = ["Red", "Blue", "Green", "Amber", "Purple"]
 
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(light: light, dark: dark)
@@ -28,6 +33,8 @@ enum MinesSettingKey {
     static let showFlagButton = "mines_show_flag_button"
     static let holdToFlag = "mines_hold_to_flag"
     static let flagFromNumber = "mines_flag_from_number"
+    static let tapToFlag = "mines_tap_to_flag"
+    static let notes = "mines_notes"
     static let showHints = "mines_show_hints"
     static let showTutorial = "mines_show_tutorial"
     static let allowReveal = "mines_allow_reveal"
