@@ -33,7 +33,7 @@ enum SolitaireGame: GameDefinition {
             let won = attempts.filter { $0.status == .won }
             let since = won.map(\.startedAt).min()
             let losses = attempts.filter { game in
-                game.status == .lost && since.map { (game.finishedAt ?? 0) >= $0 } ?? false
+                game.status == .lost && (game.finishedAt ?? 0) >= (since ?? .max)
             }.count
             return [solitaireDailyLine(wonMs: won.map(\.elapsedMs).min(), retries: losses)]
         }
