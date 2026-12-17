@@ -132,6 +132,7 @@ final class MinesGameModel {
         timer = GameTimer()
         hints = 0
         elapsedMs = 0
+        store.restart(record)
         persist()
         if ticker != nil {
             onVisible()

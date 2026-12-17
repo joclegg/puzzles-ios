@@ -41,8 +41,10 @@ enum CodeBreakerGame: GameDefinition {
                 }
                 let text = GameState.replay(puzzle: ref.puzzle, progress: ProgressCodec.decode(saved.changes))
                     .shareText(title: level.label, duration: formatDuration(saved.elapsedMs))
-                let losses = attempts.filter { $0.gameStatus == .lost }.count
-                return withRetries(text, retries: dailyRetries(losses: losses, won: saved.gameStatus == .solved))
+                let retries = attempts.filter {
+                    $0.gameStatus == .lost && $0.id != saved.id && ($0.finishedAt ?? 0) >= saved.startedAt
+                }.count
+                return withRetries(text, retries: retries)
             }
         }
     )

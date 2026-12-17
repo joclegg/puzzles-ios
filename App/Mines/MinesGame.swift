@@ -39,10 +39,18 @@ enum MinesGame: GameDefinition {
                 timeMs: time,
                 bestMs: store.stats.first { $0.level == level }?.bestMs,
                 failedLine: failedLine,
-                retries: attempts.filter { $0.gameStatus == .lost }.count
+                retries: retries(attempts)
             )
         }
     )
+
+    private static func retries(_ attempts: [MinesGameRecord]) -> Int {
+        let losses = attempts.filter { $0.gameStatus == .lost }
+        guard let shown = attempts.first(where: { $0.gameStatus == .solved }) ?? losses.first else {
+            return 0
+        }
+        return losses.filter { ($0.finishedAt ?? 0) >= shown.startedAt }.count
+    }
 
     @MainActor
     private static func lostShareLine(_ attempts: [MinesGameRecord], label: String) -> String? {
