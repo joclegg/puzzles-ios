@@ -104,6 +104,19 @@ struct CodeBreakerTests {
         #expect(after.isSolved)
     }
 
+    @Test("given an extra guess when restarted then only the usual guesses are left")
+    func restartDropsExtraGuesses() {
+        // Arrange
+        let retried = guess(GameState(puzzle: puzzle, extraGuesses: 1), [5, 5, 5, 5])
+
+        // Act
+        let restarted = retried.restart()
+
+        // Assert
+        #expect(restarted.extraGuesses == 0)
+        #expect(restarted.guesses.isEmpty)
+    }
+
     @Test("given a hint when shown then the first wrong peg is revealed and kept")
     func hint() {
         // Act

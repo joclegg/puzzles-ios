@@ -225,7 +225,9 @@ public enum Challenges {
                 score: Score(
                     ms: ms, moves: moves, hints: number(save["hints"]).map { Int($0) },
                     mistakes: number(save["mistakes"]).map { Int($0) },
-                    retries: losses.filter { $0.id == puzzleId.lowercased() && $0.at < finishedAt }.count),
+                    retries: losses.filter { loss in
+                        loss.id == puzzleId.lowercased() && loss.at < finishedAt && loss.at >= (started ?? loss.at)
+                    }.count),
                 finishedAt: finishedAt)
         }
     }

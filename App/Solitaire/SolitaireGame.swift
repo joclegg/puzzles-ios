@@ -31,7 +31,10 @@ enum SolitaireGame: GameDefinition {
             let id = DealRef.dailyId(date)
             let attempts = SolitaireStore.shared.games.filter { $0.deal.id == id }
             let won = attempts.filter { $0.status == .won }
-            let losses = attempts.filter { $0.status == .lost }.count
+            let since = won.map(\.startedAt).min()
+            let losses = attempts.filter { game in
+                game.status == .lost && (game.finishedAt ?? 0) >= (since ?? .max)
+            }.count
             return [solitaireDailyLine(wonMs: won.map(\.elapsedMs).min(), retries: losses)]
         }
     )

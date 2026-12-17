@@ -73,8 +73,6 @@ import Testing
         // Assert
         #expect(withRetries("Easy 3/8 · 1:00\n🟩🟩", retries: 1) == "Easy 3/8 · 1:00 · 1 retry\n🟩🟩")
         #expect(withRetries("Easy 3/8", retries: 0) == "Easy 3/8")
-        #expect(dailyRetries(losses: 2, won: false) == 1)
-        #expect(dailyRetries(losses: 2, won: true) == 2)
     }
 
     @Test("given records when they are shared then the text has the lines and summary")

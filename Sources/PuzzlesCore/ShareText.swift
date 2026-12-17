@@ -97,10 +97,6 @@ public func withRetries(_ text: String, retries: Int) -> String {
     return lines.joined(separator: "\n")
 }
 
-public func dailyRetries(losses: Int, won: Bool) -> Int {
-    won ? losses : max(0, losses - 1)
-}
-
 public func fiveLettersDailiesBody(puzzles: String, daily2: String?) -> [String] {
     guard let daily2 else {
         return [puzzles]

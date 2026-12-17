@@ -68,10 +68,12 @@ enum FiveLettersGame: GameDefinition {
         guard game.status == .won || game.status == .lost else {
             return nil
         }
-        let losses = FiveLettersStore.shared.history.filter { $0.ref.id == game.ref.id && $0.status == .lost }.count
+        let retries = FiveLettersStore.shared.history.filter {
+            $0.ref.id == game.ref.id && $0.uuid != game.uuid && $0.status == .lost && ($0.finishedAt ?? 0) >= game.startedAt
+        }.count
         return withRetries(
             game.gameState.shareText(title: AlternativeNames.fiveLettersTitle(game.ref.title)),
-            retries: dailyRetries(losses: losses, won: game.status == .won)
+            retries: retries
         )
     }
 

@@ -153,7 +153,10 @@ final class CodeBreakerStore {
     }
 
     func lossesBefore(_ record: CodeBreakerGameRecord) -> Int {
-        history.filter { $0.puzzleId == record.puzzleId && $0.id != record.id && $0.gameStatus == .lost }.count
+        history.filter {
+            $0.puzzleId == record.puzzleId && $0.id != record.id && $0.gameStatus == .lost
+                && ($0.finishedAt ?? 0) >= record.startedAt
+        }.count
     }
 
     func retry(_ record: CodeBreakerGameRecord, changes: String, elapsedMs: Int64) -> Int64? {
@@ -165,9 +168,14 @@ final class CodeBreakerStore {
             game.changes = changes
             game.hints = record.hints
             game.elapsedMs = elapsedMs
+            game.startedAt = record.startedAt
             commit()
         }
         return id
+    }
+
+    func restart(_ record: CodeBreakerGameRecord) {
+        record.startedAt = Self.nowMs()
     }
 
     func save(_ record: CodeBreakerGameRecord, changes: String, hints: Int, elapsedMs: Int64) {
