@@ -77,7 +77,8 @@ struct MinesSettingsView: View {
         case .off: "Tapping a number does not place flags."
         case .flag: flagFromNumberDetail
         case .highlight:
-            "Tap a number whose mines are not all flagged, and the cells next to it light up. Tap one to place a flag."
+            "Tap a number whose mines are not all flagged, and the cells next to it light up. "
+                + "Tap one to place a flag."
         }
     }
 
