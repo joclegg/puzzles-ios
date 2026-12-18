@@ -43,7 +43,7 @@ struct SightlinesBoardView: View {
     private var squareBoard: some View {
         let size = state.grid.size
         let broken = markBroken ? state.brokenCells : []
-        VStack(spacing: gap) {
+        return VStack(spacing: gap) {
             ForEach(0..<size, id: \.self) { row in
                 HStack(spacing: gap) {
                     ForEach(0..<size, id: \.self) { col in
