@@ -34,6 +34,7 @@ enum MinesSettingKey {
     static let holdToFlag = "mines_hold_to_flag"
     static let flagFromNumber = "mines_flag_from_number"
     static let tapToFlag = "mines_tap_to_flag"
+    static let flagHighlight = "mines_flag_highlight"
     static let notes = "mines_notes"
     static let showHints = "mines_show_hints"
     static let showTutorial = "mines_show_tutorial"

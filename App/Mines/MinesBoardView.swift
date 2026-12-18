@@ -11,6 +11,7 @@ struct MinesBoardView: View {
     let zoomed: Bool
     let canZoom: Bool
     let focusCell: Int
+    var flagTargets: Set<Int> = []
     var notes = Notes()
     let onZoom: (Bool) -> Void
     let onOpen: (Int) -> Void
@@ -71,7 +72,7 @@ struct MinesBoardView: View {
         let flagged = game.flagged[cell]
         let mine = game.board.mines[cell]
         let number = game.board.mineCount(cell)
-        let hinted = game.hint?.cells.contains(cell) ?? false
+        let hinted = (game.hint?.cells.contains(cell) ?? false) || flagTargets.contains(cell)
         return ZStack {
             RoundedRectangle(cornerRadius: 3).fill(background(cell, opened: opened, flagged: flagged, mine: mine))
             if hinted {
