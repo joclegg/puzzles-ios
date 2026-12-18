@@ -15,7 +15,7 @@ enum KakuroGame: GameDefinition {
 
     @MainActor
     static let dailies = DailyProvider<Int>(
-        tab: .kakuro, group: { _ in "KAKURO" }, options: sizes, label: sizeLabel, tag: { "daily_play_kakuro_\($0)" },
+        tab: .kakuro, group: { _ in "KAKURO" }, options: sizes, label: kakuroLabel, tag: { "daily_play_kakuro_\($0)" },
         results: {
             KakuroStore.shared.games.filter { $0.status == .solved }.compactMap {
                 dailyResult(id: $0.ref.id, finishedAt: $0.finishedAt)
@@ -33,7 +33,7 @@ enum KakuroGame: GameDefinition {
             let store = KakuroStore.shared
             let id = PuzzleRef.dailyId(date: date, size: size)
             return DailyShareEntry(
-                label: sizeLabel(size),
+                label: kakuroLabel(size),
                 timeMs: store.games.filter { $0.ref.id == id && $0.status == .solved }.map(\.elapsedMs).min(),
                 bestMs: store.stats().first { $0.size == size }?.bestMs
             )
@@ -47,8 +47,8 @@ enum KakuroGame: GameDefinition {
         if let existing = store.inProgress.first(where: { $0.ref.id == id }) {
             return String(existing.id)
         }
-        let puzzles = await attempt("Kakuro bank") { try await KakuroBank.puzzles(size: size) } ?? []
-        guard !puzzles.isEmpty else {
+        let puzzles = size == hexSize ? [] : await attempt("Kakuro bank") { try await KakuroBank.puzzles(size: size) } ?? []
+        guard size == hexSize || !puzzles.isEmpty else {
             return nil
         }
         return String(store.start(ref: PuzzleRef.daily(puzzles: puzzles, date: date, size: size)).id)

@@ -116,7 +116,7 @@ struct KakuroHomeView: View {
             navigator.openDaily(size: size)
         } label: {
             VStack(spacing: 4) {
-                Text(sizeLabel(size)).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(kakuroLabel(size)).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 if done {
                     PuzzleIcon.image("checkmark")
                         .font(.system(size: 10, weight: .bold))
@@ -149,7 +149,7 @@ struct KakuroHomeView: View {
         } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(sizeLabel(size)).font(.headline)
+                    Text(kakuroLabel(size)).font(.headline)
                     HStack(spacing: 4) {
                         ForEach(sizes.indices, id: \.self) { index in
                             Capsule()

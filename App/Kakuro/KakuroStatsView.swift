@@ -19,7 +19,7 @@ struct KakuroStatsView: View {
                     header: ["Size", "Solved", "Best", "Average"],
                     rows: KakuroStore.shared.stats().map {
                         StatsRow.size(
-                            $0.size, label: sizeLabel($0.size), solved: $0.solved, played: $0.played, bestMs: $0.bestMs,
+                            $0.size, label: kakuroLabel($0.size), solved: $0.solved, played: $0.played, bestMs: $0.bestMs,
                             averageMs: $0.averageMs)
                     }
                 )
@@ -36,7 +36,7 @@ struct KakuroStatsView: View {
 
     private var recordsText: String {
         SettingsTab.kakuro.sizeRecordsText(
-            KakuroStore.shared.stats().map { (label: sizeLabel($0.size), solved: $0.solved, bestMs: $0.bestMs) })
+            KakuroStore.shared.stats().map { (label: kakuroLabel($0.size), solved: $0.solved, bestMs: $0.bestMs) })
     }
 }
 
