@@ -55,6 +55,69 @@ struct SudokuBoardView: View {
     @Environment(\.sudokuPalette) private var palette
 
     var body: some View {
+        if board.grid.isHex {
+            hexBoard
+        } else {
+            squareBoard
+        }
+    }
+
+    private var hexBoard: some View {
+        let grid = board.grid
+        let columns = CGFloat(grid.slots.first?.count ?? 1)
+        let rows = CGFloat(grid.slots.count)
+        return GeometryReader { proxy in
+            let width = proxy.size.width / (columns + 0.5)
+            let height = width / 0.866
+            VStack(alignment: .leading, spacing: -height * 0.25) {
+                ForEach(grid.slots.indices, id: \.self) { row in
+                    HStack(spacing: 0) {
+                        ForEach(grid.slots[row].indices, id: \.self) { slot in
+                            let cell = grid.slots[row][slot]
+                            if cell < 0 {
+                                Color.clear.frame(width: width, height: height)
+                            } else {
+                                hexCell(cell, grid: grid, width: width, height: height)
+                            }
+                        }
+                    }
+                    .padding(.leading, row % 2 == 1 ? width / 2 : 0)
+                }
+            }
+        }
+        .aspectRatio((columns + 0.5) * 0.866 / (rows * 0.75 + 0.25), contentMode: .fit)
+    }
+
+    private func hexCell(_ index: Int, grid: SudokuGrid, width: CGFloat, height: CGFloat) -> some View {
+        let data = board.cells[index]
+        return Button {
+            onCell(index)
+        } label: {
+            ZStack {
+                grid.boxOf(index) % 2 == 0 ? palette.background : palette.givenCell
+                background(data)
+                if data.value != 0 {
+                    Text("\(data.value)")
+                        .font(.system(size: width * 0.5, weight: !data.given && board.boldPlacedDigits ? .medium : .regular))
+                        .minimumScaleFactor(0.5)
+                        .foregroundStyle(digitColor(data))
+                } else if data.notes != 0 {
+                    notes(data.notes, grid: grid, step: width, inCage: false)
+                        .padding(width * 0.12)
+                }
+            }
+            .frame(width: width, height: height)
+            .clipShape(SudokuHexagon())
+            .padding(width * 0.03)
+            .frame(width: width, height: height)
+            .contentShape(SudokuHexagon())
+        }
+        .buttonStyle(SudokuCellPress())
+        .accessibilityLabel(data.value != 0 ? "\(data.value)" : "")
+        .accessibilityIdentifier(sudokuCellTag(index, grid))
+    }
+
+    private var squareBoard: some View {
         GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
             let grid = board.grid
@@ -376,5 +439,19 @@ struct SudokuPadView: View {
         .accessibilityLabel(tool.description)
         .accessibilityAddTraits(tool.on ? .isSelected : [])
         .accessibilityIdentifier(tool.tag)
+    }
+}
+
+struct SudokuHexagon: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height / 4))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - rect.height / 4))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - rect.height / 4))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.height / 4))
+        path.closeSubpath()
+        return path
     }
 }
