@@ -141,7 +141,7 @@ private struct TwoToneTileFace: View {
     var hex = false
 
     private var shape: AnyShape {
-        hex ? AnyShape(HexagonShape()) : AnyShape(RoundedRectangle(cornerRadius: 6))
+        hex ? AnyShape(TwoToneHexagon()) : AnyShape(RoundedRectangle(cornerRadius: 6))
     }
 
     var body: some View {
@@ -160,7 +160,7 @@ private struct TwoToneTileFace: View {
     }
 }
 
-private struct HexagonShape: Shape {
+private struct TwoToneHexagon: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: rect.midX, y: rect.minY))
