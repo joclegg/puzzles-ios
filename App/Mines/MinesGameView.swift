@@ -102,7 +102,7 @@ struct MinesGameView: View {
                 lost(model)
             }
             MinesBoardView(
-                game: model.game, showMines: model.isOver && !minesHidden(model), zoomed: model.zoomed, canZoom: model.level != .easy,
+                game: model.game, showMines: model.isOver && !minesHidden(model), zoomed: model.zoomed, canZoom: model.level != .easy && model.level != .hex,
                 focusCell: model.focusCell, flagTargets: flagHighlight ? model.flagTargets : [],
                 notes: notesOn ? model.notes : Notes(), onZoom: { model.zoomed = $0 },
                 onOpen: {
@@ -169,7 +169,7 @@ struct MinesGameView: View {
                         .accessibilityAddTraits(model.flagMode ? .isSelected : [])
                         .anchorPreference(key: TourAnchors.self, value: .bounds) { ["flag_mode": $0] }
                 }
-                if model.level != .easy {
+                if model.level != .easy && model.level != .hex {
                     tool(
                         model.zoomed ? "minus.magnifyingglass" : "plus.magnifyingglass", model.zoomed ? "Zoom out" : "Zoom in", "zoom"
                     ) {
