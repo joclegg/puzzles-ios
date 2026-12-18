@@ -109,7 +109,7 @@ struct TwoToneGameView: View {
             .padding(.horizontal, 12)
             .padding(.top, 24)
             if pickColour {
-                TwoToneColourPicker(colour: Bindable(model).colour).padding(.top, 16)
+                TwoToneColourPicker(colour: Bindable(model).colour, hex: model.game.grid.hex).padding(.top, 16)
             }
             if let message = model.game.hint?.message {
                 Text(message)
@@ -254,7 +254,7 @@ struct TwoToneGameView: View {
                 newBest: model.newBest,
                 stats: solvedStats(model),
                 tag: "solved_dialog",
-                newLabel: TwoToneStore.shared.game(id: gameId).map { sizeLabel($0.size) },
+                newLabel: TwoToneStore.shared.game(id: gameId).map { twoToneLabel($0.size) },
                 newTag: "solved_new_puzzle",
                 shareText: SettingsTab.twoTone.winShareText(puzzleId: TwoToneStore.shared.game(id: gameId)?.puzzleId),
                 onNew: { newPuzzle(model) }

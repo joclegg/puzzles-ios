@@ -4,6 +4,17 @@ import Testing
 @testable import TwoToneEngine
 
 struct GeneratorTests {
+    @Test("given the hex size and a seed when a puzzle is generated then it matches the web board and breaks no rule")
+    func hexMatchesWeb() {
+        // Act
+        let puzzle = Generator.generate(size: hexSize, seed: 1)
+
+        // Assert
+        #expect(puzzle.givens.encode() == "..YRRB..YY..B....BBY..R....RB.R.BY....R.B.....R....R.........Y.Y..B......B.Y.B....Y.")
+        #expect(puzzle.solution.brokenCells().isEmpty)
+        #expect(Puzzle.decode(puzzle.encode()) == puzzle)
+    }
+
     @Test(
         "given a size when a puzzle is generated then its solution follows every rule and logic alone solves it",
         arguments: [4, 6, 8, 10, 12]

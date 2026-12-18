@@ -39,10 +39,10 @@ public struct PuzzleRef: Sendable, Equatable {
 
     public static func title(id: String, size: Int) -> String {
         guard isDaily(id: id) else {
-            return sizeLabel(size)
+            return twoToneLabel(size)
         }
         let date = DailyId.isoDate(of: id)
-        return "Daily · \(dayMonthLabel(iso: String(date))) · \(sizeLabel(size))"
+        return "Daily · \(dayMonthLabel(iso: String(date))) · \(twoToneLabel(size))"
     }
 
     public static func random(seed: Int64, size: Int) -> PuzzleRef {
@@ -135,6 +135,8 @@ extension Hint {
                 return "A gap between two tiles of the same colour in this \(line) must be the other colour."
             case .balance:
                 return "This \(line) already has half its tiles in one colour, so the rest are the other colour."
+            case .hex:
+                return "Only one colour fits here without breaking a rule along one of its lines."
             case .unique:
                 return "Filling this \(line) one way would copy another \(line), so it goes the other way."
             }

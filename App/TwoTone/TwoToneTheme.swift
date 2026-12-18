@@ -7,6 +7,8 @@ enum TwoToneColors {
     static let redEdge = dynamic(0xB54A30, 0xA6432C)
     static let blue = dynamic(0x34A7C8, 0x2E9EBE)
     static let blueEdge = dynamic(0x2785A0, 0x227A93)
+    static let yellow = dynamic(0xE8B931, 0xD9AB2A)
+    static let yellowEdge = dynamic(0xB88F1C, 0xA8821B)
     static let broken = dynamic(0x14181F, 0xF1F3F6)
     static let hintLine = dynamic(0xE5F0FE, 0x1A2B40)
     static let hintTarget = dynamic(0x1565D8, 0x7DB5FF)

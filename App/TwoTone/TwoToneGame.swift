@@ -15,7 +15,7 @@ enum TwoToneGame: GameDefinition {
 
     @MainActor
     static let dailies = DailyProvider<Int>(
-        tab: .twoTone, group: { _ in "TWO_TONE" }, options: sizes, label: sizeLabel, tag: { "daily_play_two_tone_\($0)" },
+        tab: .twoTone, group: { _ in "TWO_TONE" }, options: sizes, label: twoToneLabel, tag: { "daily_play_two_tone_\($0)" },
         results: {
             TwoToneStore.shared.history.filter { $0.gameStatus == .solved }.compactMap {
                 dailyResult(id: $0.puzzleId, finishedAt: $0.finishedAt)
@@ -32,7 +32,7 @@ enum TwoToneGame: GameDefinition {
             let store = TwoToneStore.shared
             let id = PuzzleRef.dailyId(date: date, size: size)
             return DailyShareEntry(
-                label: sizeLabel(size),
+                label: twoToneLabel(size),
                 timeMs: store.history.filter { $0.puzzleId == id && $0.gameStatus == .solved }.map(\.elapsedMs).min(),
                 bestMs: store.stats.first { $0.size == size }?.bestMs
             )

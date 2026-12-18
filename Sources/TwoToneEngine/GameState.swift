@@ -71,7 +71,7 @@ public struct GameState: Sendable, Equatable {
     }
 
     public func tap(_ cell: Int) -> GameState {
-        changing(cell) { $0.next }
+        changing(cell) { grid.hex ? $0.hexNext : $0.next }
     }
 
     public func paint(_ cell: Int, colour: Tile) -> GameState {
@@ -108,6 +108,14 @@ public struct GameState: Sendable, Equatable {
         let mistakes = grid.tiles.indices.filter { grid.tiles[$0] != .empty && grid.tiles[$0] != puzzle.solution.tiles[$0] }
         if !mistakes.isEmpty {
             next.hint = .mistake(cells: mistakes)
+        } else if grid.hex {
+            next.hint = Hex.next(grid).map { found in
+                .next(
+                    deduction: Deduction(
+                        cells: [found.cell], tile: found.tile, reason: .hex, line: Line(isRow: true, index: 0)),
+                    cells: [found.cell]
+                )
+            }
         } else if let deduction = Solver.next(grid) {
             next.hint = .next(deduction: deduction, cells: grid.cellsOf(deduction.line))
         } else {
