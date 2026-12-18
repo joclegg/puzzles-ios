@@ -15,7 +15,7 @@ enum SightlinesGame: GameDefinition {
 
     @MainActor
     static let dailies = DailyProvider<Int>(
-        tab: .sightlines, group: { _ in "SIGHTLINES" }, options: sizes, label: sizeLabel, tag: { "daily_play_sightlines_\($0)" },
+        tab: .sightlines, group: { _ in "SIGHTLINES" }, options: sizes, label: sightlinesLabel, tag: { "daily_play_sightlines_\($0)" },
         results: {
             SightlinesStore.shared.games.filter { $0.status == .solved }.compactMap {
                 dailyResult(id: $0.ref.id, finishedAt: $0.finishedAt)
@@ -30,7 +30,7 @@ enum SightlinesGame: GameDefinition {
             let games = SightlinesStore.shared.games
             let id = PuzzleRef.dailyId(date: date, size: size)
             return DailyShareEntry(
-                label: sizeLabel(size),
+                label: sightlinesLabel(size),
                 timeMs: games.filter { $0.ref.id == id && $0.status == .solved }.map(\.elapsedMs).min(),
                 bestMs: games.stats(size: size).bestMs
             )

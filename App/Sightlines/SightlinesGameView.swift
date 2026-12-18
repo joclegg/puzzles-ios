@@ -208,7 +208,7 @@ struct SightlinesGameView: View {
             newBest: model.newBest,
             stats: solvedStats,
             tag: "solved_dialog",
-            newLabel: model.size.map { sizeLabel($0) },
+            newLabel: model.size.map { sightlinesLabel($0) },
             newTag: "solved_new_puzzle",
             shareText: SettingsTab.sightlines.winShareText(puzzleId: model.puzzleId),
             onNew: newPuzzle
