@@ -36,6 +36,10 @@ public enum Level: Int, CaseIterable, Sendable {
         String(describing: self)
     }
 
+    public var zooms: Bool {
+        self == .medium || self == .hard
+    }
+
     public var label: String {
         id.prefix(1).uppercased() + id.dropFirst()
     }
