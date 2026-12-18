@@ -180,8 +180,18 @@ final class SudokuStore {
     }
 
     private func lines(_ mode: GameMode, _ difficulty: Difficulty) async throws -> [String] {
+        if difficulty == .hex {
+            return [String](repeating: "", count: HexGenerator.bankSize)
+        }
         let name = BankPick.fileName(mode: mode, difficulty: difficulty)
         return try await BankStore.shared.lines("sudoku/\(name).txt", retain: true)
+    }
+
+    private static func puzzle(_ bank: [String], _ index: Int, _ difficulty: Difficulty) -> Puzzle? {
+        if difficulty == .hex {
+            return HexGenerator.generate(seed: Int64(index))
+        }
+        return try? PuzzleCodec.decode(bank[index])
     }
 
     private func linesOrEmpty(_ mode: GameMode, _ difficulty: Difficulty) async -> [String] {
@@ -198,7 +208,7 @@ final class SudokuStore {
             return nil
         }
         let index = BankPick.dailyIndex(mode: mode, difficulty: difficulty, date: date, size: bank.count)
-        guard let puzzle = try? PuzzleCodec.decode(bank[index]) else {
+        guard let puzzle = Self.puzzle(bank, index, difficulty) else {
             return nil
         }
         let ref = PuzzleRef(id: id, mode: mode, difficulty: difficulty, puzzle: puzzle)
@@ -227,7 +237,7 @@ final class SudokuStore {
     private func nextPuzzle(mode: GameMode, difficulty: Difficulty) async -> PuzzleRef? {
         let bank = await linesOrEmpty(mode, difficulty)
         let unplayed = unplayedIndices(mode, difficulty, count: bank.count)
-        if let index = unplayed.randomElement(), let puzzle = try? PuzzleCodec.decode(bank[index]) {
+        if let index = unplayed.randomElement(), let puzzle = Self.puzzle(bank, index, difficulty) {
             let id = "\(BankPick.fileName(mode: mode, difficulty: difficulty)):\(index)"
             return PuzzleRef(id: id, mode: mode, difficulty: difficulty, puzzle: puzzle)
         }

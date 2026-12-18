@@ -6,6 +6,7 @@ public enum Difficulty: Int, Sendable, CaseIterable, Comparable {
     case hard
     case expert
     case evil
+    case hex
 
     public init?(name: String) {
         guard let match = Difficulty.allCases.first(where: { $0.name == name }) else {
@@ -30,11 +31,20 @@ public enum Difficulty: Int, Sendable, CaseIterable, Comparable {
             "EXPERT"
         case .evil:
             "EVIL"
+        case .hex:
+            "HEX"
         }
     }
 
     public var grid: Grid {
-        self == .fast ? .fast : .standard
+        switch self {
+        case .fast:
+            .fast
+        case .hex:
+            .hex
+        default:
+            .standard
+        }
     }
 
     public static func < (lhs: Difficulty, rhs: Difficulty) -> Bool {
@@ -42,8 +52,8 @@ public enum Difficulty: Int, Sendable, CaseIterable, Comparable {
     }
 }
 
-public let classicLevels: [Difficulty] = [.fast, .easy, .medium, .hard, .expert]
-public let killerLevels: [Difficulty] = Difficulty.allCases
+public let classicLevels: [Difficulty] = [.fast, .easy, .medium, .hard, .expert, .hex]
+public let killerLevels: [Difficulty] = Difficulty.allCases.filter { $0 != .hex }
 
 public enum Technique: Int, Sendable, CaseIterable, Comparable {
     case nakedSingle
