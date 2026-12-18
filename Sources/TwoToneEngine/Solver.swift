@@ -3,6 +3,7 @@ public enum Reason: Sendable, Equatable, CaseIterable {
     case gap
     case balance
     case unique
+    case hex
 }
 
 public struct Deduction: Sendable, Equatable {

@@ -10,6 +10,37 @@ struct TwoToneBoardView: View {
     let onTile: (Int) -> Void
 
     var body: some View {
+        if grid.hex {
+            hexBoard
+        } else {
+            squareBoard
+        }
+    }
+
+    private var hexBoard: some View {
+        let columns = grid.size
+        let rows = grid.tiles.count / columns
+        let across = CGFloat(columns) + 0.5
+        let down = CGFloat(rows) * 1.1547 - CGFloat(rows - 1) * 0.2887
+        return GeometryReader { proxy in
+            let cell = proxy.size.width / across
+            VStack(alignment: .leading, spacing: -cell * 0.2887) {
+                ForEach(0..<rows, id: \.self) { row in
+                    HStack(spacing: 0) {
+                        ForEach(0..<columns, id: \.self) { column in
+                            tile(row * columns + column, row: row + 1, column: column + 1, hex: true)
+                                .padding(.horizontal, Self.gap / 4)
+                                .frame(width: cell, height: cell * 1.1547)
+                        }
+                    }
+                    .padding(.leading, row % 2 == 1 ? cell / 2 : 0)
+                }
+            }
+        }
+        .aspectRatio(across / down, contentMode: .fit)
+    }
+
+    private var squareBoard: some View {
         VStack(spacing: Self.gap) {
             ForEach(0..<grid.size, id: \.self) { row in
                 HStack(spacing: Self.gap) {
@@ -22,14 +53,14 @@ struct TwoToneBoardView: View {
         .aspectRatio(1, contentMode: .fit)
     }
 
-    private func tile(_ cell: Int, row: Int, column: Int) -> some View {
+    private func tile(_ cell: Int, row: Int, column: Int, hex: Bool = false) -> some View {
         let tile = grid.tiles[cell]
         let given = marks.givens.contains(cell)
         return ZStack {
             Button {
                 onTile(cell)
             } label: {
-                TwoToneTileFace(face: face(tile, cell), edge: edge(tile, cell), outline: outline(cell))
+                TwoToneTileFace(face: face(tile, cell), edge: edge(tile, cell), outline: outline(cell), hex: hex)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("tile_r\(row)c\(column)")
@@ -48,7 +79,7 @@ struct TwoToneBoardView: View {
     }
 
     private func describe(_ tile: Tile, cell: Int, given: Bool) -> String {
-        var parts = [tile == .red ? "Red" : tile == .blue ? "Blue" : "Empty"]
+        var parts = [tile == .red ? "Red" : tile == .blue ? "Blue" : tile == .yellow ? "Yellow" : "Empty"]
         if given {
             parts.append("starting tile")
         }
@@ -67,6 +98,8 @@ struct TwoToneBoardView: View {
             TwoToneColors.red
         case .blue:
             TwoToneColors.blue
+        case .yellow:
+            TwoToneColors.yellow
         case .empty:
             marks.hintLine.contains(cell) ? TwoToneColors.hintLine : TwoToneColors.emptyTile
         }
@@ -78,6 +111,8 @@ struct TwoToneBoardView: View {
             TwoToneColors.redEdge
         case .blue:
             TwoToneColors.blueEdge
+        case .yellow:
+            TwoToneColors.yellowEdge
         case .empty:
             face(tile, cell)
         }
@@ -98,34 +133,58 @@ struct TwoToneBoardView: View {
 }
 
 private struct TwoToneTileFace: View {
-    private static let shape = RoundedRectangle(cornerRadius: 6)
     private static let faceFraction: CGFloat = 0.9
 
     let face: Color
     let edge: Color
     let outline: Color?
+    var hex = false
+
+    private var shape: AnyShape {
+        hex ? AnyShape(HexagonShape()) : AnyShape(RoundedRectangle(cornerRadius: 6))
+    }
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .top) {
-                Self.shape.fill(edge)
-                Self.shape.fill(face).frame(height: proxy.size.height * Self.faceFraction)
+                shape.fill(hex ? face : edge)
+                if !hex {
+                    shape.fill(face).frame(height: proxy.size.height * Self.faceFraction)
+                }
                 if let outline {
-                    Self.shape.strokeBorder(outline, lineWidth: 3)
+                    shape.stroke(outline, lineWidth: 3)
                 }
             }
         }
-        .contentShape(Self.shape)
+        .contentShape(shape)
+    }
+}
+
+private struct HexagonShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.25))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.75))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.75))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.25))
+        path.closeSubpath()
+        return path
     }
 }
 
 struct TwoToneColourPicker: View {
     @Binding var colour: Tile
+    var hex = false
 
     var body: some View {
         HStack(spacing: 20) {
             option(.red, TwoToneColors.red, "Red", "colour_red")
             option(.blue, TwoToneColors.blue, "Blue", "colour_blue")
+            if hex {
+                option(.yellow, TwoToneColors.yellow, "Yellow", "colour_yellow")
+            }
         }
     }
 

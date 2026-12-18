@@ -174,7 +174,7 @@ struct TwoToneHomeView: View {
             launch { await store.openDaily(date: today, size: size) }
         } label: {
             VStack(spacing: 4) {
-                Text(sizeLabel(size)).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(twoToneLabel(size)).font(.subheadline.weight(.semibold)).lineLimit(1)
                 if done {
                     PuzzleIcon.image("checkmark.circle.fill").foregroundStyle(TwoToneColors.accent)
                 } else {
@@ -199,7 +199,7 @@ struct TwoToneHomeView: View {
             }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                Text(sizeLabel(size)).font(.headline)
+                Text(twoToneLabel(size)).font(.headline)
                 HStack(spacing: 3) {
                     ForEach(sizes.indices, id: \.self) { step in
                         Capsule()
