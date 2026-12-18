@@ -10,6 +10,37 @@ struct SightlinesBoardView: View {
     private let gap: CGFloat = 5
 
     var body: some View {
+        if state.grid.hex {
+            hexBoard
+        } else {
+            squareBoard
+        }
+    }
+
+    private var hexBoard: some View {
+        let columns = state.grid.size
+        let rows = state.grid.dots.count / columns
+        let broken = markBroken ? state.brokenCells : []
+        return GeometryReader { proxy in
+            let cell = proxy.size.width / (CGFloat(columns) + 0.5)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(0..<rows, id: \.self) { row in
+                    HStack(spacing: 0) {
+                        ForEach(0..<columns, id: \.self) { col in
+                            let index = row * columns + col
+                            dot(index, broken: broken.contains(index), round: true)
+                                .padding(gap / 2)
+                                .frame(width: cell, height: cell)
+                        }
+                    }
+                    .padding(.leading, row % 2 == 1 ? cell / 2 : 0)
+                }
+            }
+        }
+        .aspectRatio((CGFloat(columns) + 0.5) / CGFloat(rows), contentMode: .fit)
+    }
+
+    private var squareBoard: some View {
         let size = state.grid.size
         let broken = markBroken ? state.brokenCells : []
         VStack(spacing: gap) {
@@ -25,7 +56,7 @@ struct SightlinesBoardView: View {
         .aspectRatio(1, contentMode: .fit)
     }
 
-    private func dot(_ cell: Int, broken: Bool) -> some View {
+    private func dot(_ cell: Int, broken: Bool, round: Bool = false) -> some View {
         SightlinesDotView(
             dot: state.grid.dots[cell],
             number: state.puzzle.numbers[cell],
@@ -34,6 +65,7 @@ struct SightlinesBoardView: View {
             shaded: state.hintSight.contains(cell),
             hinted: state.hintTargets.contains(cell),
             broken: broken,
+            round: round,
             tag: dotTag(cell: cell, size: state.grid.size),
             onTap: { onDot(cell) }
         )
@@ -48,10 +80,13 @@ private struct SightlinesDotView: View {
     let shaded: Bool
     let hinted: Bool
     let broken: Bool
+    let round: Bool
     let tag: String
     let onTap: () -> Void
 
-    private let shape = RoundedRectangle(cornerRadius: 8)
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: round ? 1_000 : 8)
+    }
 
     private var colours: (face: Color, edge: Color) {
         switch dot {

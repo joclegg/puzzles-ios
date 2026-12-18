@@ -14,7 +14,8 @@ public enum Generator {
 
     public static func generate(size: Int, seed: Int64) -> Puzzle {
         var random = XorWowRandom(seed: seed)
-        let solution = makeSolution(size: size, random: &random)
+        let hex = size == hexSize
+        let solution = makeSolution(columns: hex ? hexColumns : size, rows: hex ? hexRows : size, hex: hex, random: &random)
         var numbers: [Int: Int] = [:]
         var walls = Set<Int>()
         for cell in solution.dots.indices {
@@ -38,12 +39,12 @@ public enum Generator {
         return Puzzle(solution: solution, numbers: numbers, walls: walls)
     }
 
-    private static func makeSolution(size: Int, random: inout XorWowRandom) -> Grid {
+    private static func makeSolution(columns: Int, rows: Int, hex: Bool, random: inout XorWowRandom) -> Grid {
         var dots: [Dot] = []
-        for _ in 0..<(size * size) {
+        for _ in 0..<(columns * rows) {
             dots.append(random.nextDouble() < redChance ? .red : .blue)
         }
-        var grid = Grid(size: size, dots: dots)
+        var grid = Grid(size: columns, dots: dots, hex: hex)
         while true {
             let current = grid
             let blues = current.dots.indices.filter { current.dots[$0] == .blue }
@@ -51,10 +52,10 @@ public enum Generator {
                 grid = current.with(cell: lonely, dot: .red)
                 continue
             }
-            guard let crowded = blues.first(where: { current.seen($0) > size }) else {
+            guard let crowded = blues.first(where: { current.seen($0) > columns }) else {
                 return current
             }
-            let inView = Direction.allCases.flatMap { direction in
+            let inView = current.directions.flatMap { direction in
                 current.ray(crowded, direction: direction).prefix(current.seen(crowded, direction: direction))
             }
             grid = current.with(cell: inView[random.nextInt(below: inView.count)], dot: .red)

@@ -152,7 +152,7 @@ struct SightlinesHomeView: View {
             }
         } label: {
             VStack(spacing: 4) {
-                Text(sizeLabel(size)).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(sightlinesLabel(size)).font(.subheadline.weight(.semibold)).lineLimit(1)
                 if done {
                     doneBadge
                 } else {
@@ -189,7 +189,7 @@ struct SightlinesHomeView: View {
         } label: {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(sizeLabel(size)).font(.headline)
+                    Text(sightlinesLabel(size)).font(.headline)
                     HStack(spacing: 4) {
                         ForEach(sizes, id: \.self) { step in
                             Capsule()

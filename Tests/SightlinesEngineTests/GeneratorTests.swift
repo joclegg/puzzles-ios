@@ -6,7 +6,7 @@ import Testing
 struct GeneratorTests {
     @Test(
         "given a size when a puzzle is generated then numbers are right and at most the grid size, and logic solves it",
-        arguments: [4, 5, 6, 7, 8, 9]
+        arguments: [4, 5, 6, 7, 8, 9, hexSize]
     )
     func generated(size: Int) {
         // Act
@@ -55,6 +55,20 @@ struct GeneratorTests {
 
         // Assert
         #expect(puzzle.encode() == encoded)
+    }
+
+    @Test("given the hex size and its seed when a puzzle is generated then it matches the web board")
+    func hexMatchesWeb() {
+        // Act
+        let puzzle = Generator.generate(size: hexSize, seed: Int64(hexSize))
+
+        // Assert
+        #expect(
+            puzzle.encode()
+                == "7h;X.X.....XX.5.21.X..3X......12..53......2..X.57....7..X.31....4.5654..4....4...2.....;"
+                + "RRRRRBRRRRRBBBBRRRRBRBRRRRBBBRBBBRRBRBRBBRRRBBRRRRBBBRRBBRBRRBBBBBBRBBBRRRBBBRBBBRBB"
+        )
+        #expect(Puzzle.decode(puzzle.encode()) == puzzle)
     }
 
     @Test("given a negative seed when a puzzle is generated then it matches Android")

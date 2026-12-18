@@ -13,7 +13,7 @@ struct SightlinesStatsView: View {
                     rows: sizes.map { size in
                         let stats = store.games.stats(size: size)
                         return StatsRow.size(
-                            size, label: sizeLabel(size), solved: stats.solved, played: stats.played, bestMs: stats.bestMs,
+                            size, label: sightlinesLabel(size), solved: stats.solved, played: stats.played, bestMs: stats.bestMs,
                             averageMs: stats.averageMs)
                     }
                 )
@@ -35,7 +35,7 @@ struct SightlinesStatsView: View {
                     text: SettingsTab.sightlines.sizeRecordsText(
                         sizes.map { size in
                             let stats = store.games.stats(size: size)
-                            return (label: sizeLabel(size), solved: stats.solved, bestMs: stats.bestMs)
+                            return (label: sightlinesLabel(size), solved: stats.solved, bestMs: stats.bestMs)
                         }),
                     tag: "share_records", label: "Share records")
             }

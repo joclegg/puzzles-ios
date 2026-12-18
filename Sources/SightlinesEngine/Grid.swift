@@ -19,32 +19,50 @@ public enum Dot: Character, Sendable, CaseIterable {
     }
 }
 
-public let sizes = Array(4...9)
+public let hexSize = 10
+public let hexColumns = 7
+public let hexRows = 12
+let hexShape = "h"
+
+public let sizes = Array(4...9) + [hexSize]
+
+public func sightlinesLabel(_ size: Int) -> String {
+    size == hexSize ? "Hex" : "\(size) x \(size)"
+}
 
 public enum Direction: Sendable, CaseIterable {
     case up
     case down
     case left
     case right
+    case hexEast
+    case hexWest
+    case hexSouthEast
+    case hexNorthWest
+    case hexNorthEast
+    case hexSouthWest
+
+    public static let square: [Direction] = [.up, .down, .left, .right]
+    public static let hex: [Direction] = [.hexEast, .hexWest, .hexSouthEast, .hexNorthWest, .hexNorthEast, .hexSouthWest]
 
     public var rowStep: Int {
         switch self {
-        case .up:
+        case .up, .hexNorthWest, .hexNorthEast:
             -1
-        case .down:
+        case .down, .hexSouthEast, .hexSouthWest:
             1
-        case .left, .right:
+        case .left, .right, .hexEast, .hexWest:
             0
         }
     }
 
     public var colStep: Int {
         switch self {
-        case .left:
+        case .left, .hexWest, .hexSouthWest:
             -1
-        case .right:
+        case .right, .hexEast, .hexNorthEast:
             1
-        case .up, .down:
+        case .up, .down, .hexSouthEast, .hexNorthWest:
             0
         }
     }
@@ -53,18 +71,24 @@ public enum Direction: Sendable, CaseIterable {
 public struct Grid: Sendable, Hashable {
     public let size: Int
     public let dots: [Dot]
+    public let hex: Bool
 
-    public init(size: Int, dots: [Dot]) {
-        precondition(dots.count == size * size, "A grid needs size x size dots")
+    public init(size: Int, dots: [Dot], hex: Bool = false) {
+        precondition(hex ? dots.count % size == 0 : dots.count == size * size, "A grid needs size x size dots")
         self.size = size
         self.dots = dots
+        self.hex = hex
+    }
+
+    public var directions: [Direction] {
+        hex ? Direction.hex : Direction.square
     }
 
     public static func empty(size: Int) -> Grid {
         Grid(size: size, dots: [Dot](repeating: .empty, count: size * size))
     }
 
-    public static func parse(size: Int, text: String) -> Grid? {
+    public static func parse(size: Int, text: String, hex: Bool = false) -> Grid? {
         var dots: [Dot] = []
         for character in text where !character.isWhitespace {
             guard let dot = Dot(rawValue: character) else {
@@ -72,10 +96,10 @@ public struct Grid: Sendable, Hashable {
             }
             dots.append(dot)
         }
-        guard dots.count == size * size else {
+        guard hex ? dots.count % size == 0 : dots.count == size * size else {
             return nil
         }
-        return Grid(size: size, dots: dots)
+        return Grid(size: size, dots: dots, hex: hex)
     }
 
     public var isFull: Bool {
@@ -85,10 +109,13 @@ public struct Grid: Sendable, Hashable {
     public func with(cell: Int, dot: Dot) -> Grid {
         var updated = dots
         updated[cell] = dot
-        return Grid(size: size, dots: updated)
+        return Grid(size: size, dots: updated, hex: hex)
     }
 
     public func ray(_ cell: Int, direction: Direction) -> [Int] {
+        if hex {
+            return hexRay(cell, direction: direction)
+        }
         var cells: [Int] = []
         var row = cell / size + direction.rowStep
         var col = cell % size + direction.colStep
@@ -100,12 +127,28 @@ public struct Grid: Sendable, Hashable {
         return cells
     }
 
+    private func hexRay(_ cell: Int, direction: Direction) -> [Int] {
+        let rows = dots.count / size
+        var cells: [Int] = []
+        var row = cell / size
+        var axial = cell % size - row / 2
+        while true {
+            row += direction.rowStep
+            axial += direction.colStep
+            let col = axial + (row < 0 ? -1 : row / 2)
+            guard (0..<rows).contains(row), (0..<size).contains(col) else {
+                return cells
+            }
+            cells.append(row * size + col)
+        }
+    }
+
     public func seen(_ cell: Int, direction: Direction) -> Int {
         ray(cell, direction: direction).prefix { dots[$0] == .blue }.count
     }
 
     public func seen(_ cell: Int) -> Int {
-        Direction.allCases.reduce(0) { $0 + seen(cell, direction: $1) }
+        directions.reduce(0) { $0 + seen(cell, direction: $1) }
     }
 
     public func reach(_ cell: Int, direction: Direction) -> Int {
@@ -143,7 +186,8 @@ public struct Puzzle: Sendable, Equatable {
                     return .blue
                 }
                 return walls.contains(cell) ? .red : .empty
-            }
+            },
+            hex: solution.hex
         )
     }
 
@@ -154,7 +198,7 @@ public struct Puzzle: Sendable, Equatable {
     public func brokenCells(_ grid: Grid) -> Set<Int> {
         Set(
             grid.dots.indices.filter { cell in
-                let reach = Direction.allCases.reduce(0) { $0 + grid.reach(cell, direction: $1) }
+                let reach = grid.directions.reduce(0) { $0 + grid.reach(cell, direction: $1) }
                 if let number = numbers[cell] {
                     return grid.seen(cell) > number || reach < number
                 }
@@ -170,14 +214,16 @@ public struct Puzzle: Sendable, Equatable {
             }
             return walls.contains(cell) ? String(Puzzle.wall) : "."
         }
-        return "\(size);\(clues.joined());\(solution.encode())"
+        let shape = solution.hex ? hexShape : ""
+        return "\(size)\(shape);\(clues.joined());\(solution.encode())"
     }
 
     public static func decode(_ text: String) -> Puzzle? {
         let parts = text.split(separator: ";", omittingEmptySubsequences: false)
+        let hex = parts.first?.hasSuffix(hexShape) ?? false
         guard parts.count >= 3,
-            let size = Int(parts[0]),
-            let solution = Grid.parse(size: size, text: String(parts[2]))
+            let size = Int(hex ? parts[0].dropLast() : parts[0]),
+            let solution = Grid.parse(size: size, text: String(parts[2]), hex: hex)
         else {
             return nil
         }
