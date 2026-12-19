@@ -36,10 +36,18 @@ struct SudokuGameView: View {
     @State private var tourStep: Int?
     @State private var tourBounds: [String: CGRect] = [:]
 
-    private static let rules = [
-        "Fill the grid so every row, column and box has each number once.",
-        "In killer sudoku the numbers in each dashed cage also add up to its total, with no number repeated in a cage.",
-    ]
+    private static func rules(hex: Bool) -> [String] {
+        let grid =
+            hex
+            ? [
+                "Fill the grid so every flower of seven cells has each number from 1 to 7 once.",
+                "No number repeats along a straight line of cells, in any of the three directions.",
+            ]
+            : ["Fill the grid so every row, column and box has each number once."]
+        return grid + [
+            "In killer sudoku the numbers in each dashed cage also add up to its total, with no number repeated in a cage."
+        ]
+    }
     private static func tutorial(digitFirst: Bool) -> [(String, String)] {
         [
             (
@@ -109,7 +117,7 @@ struct SudokuGameView: View {
                 confirmDialog(model, confirming)
             }
             if rulesOpen {
-                rulesDialog
+                rulesDialog(hex: saved.ref.mode.isHex)
             }
             if let tourStep {
                 walkthrough(tourStep, steps: Self.tutorial(digitFirst: state.inputMode == .digitFirst))
@@ -276,9 +284,9 @@ struct SudokuGameView: View {
         }
     }
 
-    private var rulesDialog: some View {
+    private func rulesDialog(hex: Bool) -> some View {
         SudokuDialog(id: "rules_dialog", title: "How to play", onDismiss: { rulesOpen = false }) {
-            ForEach(Self.rules, id: \.self) { Text($0) }
+            ForEach(Self.rules(hex: hex), id: \.self) { Text($0) }
             HStack {
                 Spacer()
                 SudokuTextButton(title: "Walk me through it", id: "walkthrough_start") {
