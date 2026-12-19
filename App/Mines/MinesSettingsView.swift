@@ -32,8 +32,8 @@ struct MinesSettingsView: View {
                     Text("Tap a number").font(.headline)
                     Picker("Tap a number", selection: tapNumber) {
                         Text("Off").tag(TapNumber.off)
-                        Text("Flag, no highlight").tag(TapNumber.flag)
-                        Text("Flag, highlighted").tag(TapNumber.highlight)
+                        Text("Flag").tag(TapNumber.flag)
+                        Text("Highlight").tag(TapNumber.highlight)
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("setting_tap_number")
