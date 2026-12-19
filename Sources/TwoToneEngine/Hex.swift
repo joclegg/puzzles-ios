@@ -3,6 +3,9 @@ import PuzzlesCore
 public let hexSize = 7
 public let hexRows = 12
 let hexShape = "h"
+public let hexDimensions: [Int: (columns: Int, rows: Int)] = [
+    hexEasySize: (5, 8), hexSize: (hexSize, hexRows), hexHardSize: (9, 14),
+]
 
 public enum Hex {
     private static let fillBudget = 1_000
@@ -68,9 +71,10 @@ public enum Hex {
         return nil
     }
 
-    public static func generate(seed: Int64) -> Puzzle {
+    public static func generate(seed: Int64, size: Int = hexSize) -> Puzzle {
         var random = XorWowRandom(seed: seed)
-        let empty = Grid(size: hexSize, tiles: [Tile](repeating: .empty, count: hexSize * hexRows), hex: true)
+        let (columns, rows) = hexDimensions[size] ?? (hexSize, hexRows)
+        let empty = Grid(size: columns, tiles: [Tile](repeating: .empty, count: columns * rows), hex: true)
         let linesOf = linesByCell(empty)
         var filled: [Tile]?
         while filled == nil {
@@ -88,8 +92,8 @@ public enum Hex {
             }
         }
         return Puzzle(
-            givens: Grid(size: hexSize, tiles: givens, hex: true),
-            solution: Grid(size: hexSize, tiles: solution, hex: true)
+            givens: Grid(size: columns, tiles: givens, hex: true),
+            solution: Grid(size: columns, tiles: solution, hex: true)
         )
     }
 

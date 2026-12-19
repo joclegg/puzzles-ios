@@ -18,6 +18,11 @@ struct TwoToneHomeView: View {
     @State private var starting = false
     @State private var fixtureOpened = false
     @State private var resumeChoice: TwoToneGameRecord?
+    @AppStorage("twoTone.homeMode") private var mode = "Classic"
+
+    private var shownSizes: [Int] {
+        mode == "Hex" ? hexSizes : squareSizes
+    }
 
     var body: some View {
         let today = CalendarDay.today
@@ -32,10 +37,11 @@ struct TwoToneHomeView: View {
                 continueCard(latest)
             }
         } intro: {
+            HomeModePicker(modes: ["Classic", "Hex"], selection: $mode)
         } today: {
             section("Today", aside: dayMonthLabel(iso: today.isoString)) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 12) {
-                    ForEach(sizes, id: \.self) { size in
+                    ForEach(shownSizes, id: \.self) { size in
                         dailyTile(size, done: solved.contains(size), today: today)
                     }
                 }
@@ -43,7 +49,7 @@ struct TwoToneHomeView: View {
         } newPuzzle: {
             section("New puzzle", aside: nil) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 12) {
-                    ForEach(Array(sizes.enumerated()), id: \.element) { index, size in
+                    ForEach(Array(shownSizes.enumerated()), id: \.element) { index, size in
                         sizeTile(size, rank: index, saved: inProgress.first { !PuzzleRef.isDaily(id: $0.puzzleId) && $0.size == size })
                     }
                 }
@@ -174,7 +180,7 @@ struct TwoToneHomeView: View {
             launch { await store.openDaily(date: today, size: size) }
         } label: {
             VStack(spacing: 4) {
-                Text(twoToneLabel(size)).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(twoToneModeLabel(size)).font(.subheadline.weight(.semibold)).lineLimit(1)
                 if done {
                     PuzzleIcon.image("checkmark.circle.fill").foregroundStyle(TwoToneColors.accent)
                 } else {
@@ -199,9 +205,9 @@ struct TwoToneHomeView: View {
             }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                Text(twoToneLabel(size)).font(.headline)
+                Text(twoToneModeLabel(size)).font(.headline)
                 HStack(spacing: 3) {
-                    ForEach(sizes.indices, id: \.self) { step in
+                    ForEach(shownSizes.indices, id: \.self) { step in
                         Capsule()
                             .fill(TwoToneColors.accent.opacity(step <= rank ? 1 : 0.2))
                             .frame(height: 4)

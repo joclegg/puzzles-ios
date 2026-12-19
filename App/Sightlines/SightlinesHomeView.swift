@@ -19,6 +19,11 @@ struct SightlinesHomeView: View {
     private let store = SightlinesStore.shared
     @State private var screen: SightlinesScreen?
     @State private var resumeChoice: SavedGame?
+    @AppStorage("sightlines.homeMode") private var mode = "Classic"
+
+    private var shownSizes: [Int] {
+        mode == "Hex" ? hexSizes : squareSizes
+    }
     @State private var starting = false
     @State private var fixtureOpened = false
 
@@ -31,16 +36,17 @@ struct SightlinesHomeView: View {
                 continueCard(latest)
             }
         } intro: {
+            HomeModePicker(modes: ["Classic", "Hex"], selection: $mode)
         } today: {
             section("Today", aside: dayMonthLabel(iso: CalendarDay.today.isoString)) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                    ForEach(sizes, id: \.self, content: dailyTile)
+                    ForEach(shownSizes, id: \.self, content: dailyTile)
                 }
             }
         } newPuzzle: {
             section("New puzzle", aside: nil) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
-                    ForEach(sizes, id: \.self, content: sizeTile)
+                    ForEach(shownSizes, id: \.self, content: sizeTile)
                 }
             }
         } footer: {
@@ -152,7 +158,7 @@ struct SightlinesHomeView: View {
             }
         } label: {
             VStack(spacing: 4) {
-                Text(sightlinesLabel(size)).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(sightlinesModeLabel(size)).font(.subheadline.weight(.semibold)).lineLimit(1)
                 if done {
                     doneBadge
                 } else {
@@ -189,11 +195,11 @@ struct SightlinesHomeView: View {
         } label: {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(sightlinesLabel(size)).font(.headline)
+                    Text(sightlinesModeLabel(size)).font(.headline)
                     HStack(spacing: 4) {
-                        ForEach(sizes, id: \.self) { step in
+                        ForEach(shownSizes, id: \.self) { step in
                             Capsule()
-                                .fill(step <= size ? SightlinesColors.accent : Color.primary.opacity(0.14))
+                                .fill((shownSizes.firstIndex(of: step) ?? 0) <= (shownSizes.firstIndex(of: size) ?? 0) ? SightlinesColors.accent : Color.primary.opacity(0.14))
                                 .frame(width: 12, height: 6)
                         }
                     }

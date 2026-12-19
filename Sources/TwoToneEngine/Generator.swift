@@ -48,8 +48,8 @@ public enum Generator {
     }
 
     public static func generate(size: Int, seed: Int64, legacy: Bool = false) -> Puzzle {
-        if size == hexSize {
-            return Hex.generate(seed: seed)
+        if hexDimensions[size] != nil {
+            return Hex.generate(seed: seed, size: size)
         }
         var random = XorWowRandom(seed: seed)
         guard let solution = fill(Grid.empty(size: size), cell: 0, random: &random, legacy: legacy) else {

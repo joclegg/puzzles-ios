@@ -8,14 +8,12 @@ public struct PuzzleRef: Sendable, Equatable {
 
     public let id: String
     public let puzzle: Puzzle
+    public let size: Int
 
-    public init(id: String, puzzle: Puzzle) {
+    public init(id: String, puzzle: Puzzle, size: Int? = nil) {
         self.id = id
         self.puzzle = puzzle
-    }
-
-    public var size: Int {
-        puzzle.size
+        self.size = size ?? (puzzle.hex ? hexSize : puzzle.size)
     }
 
     public var isDaily: Bool {
@@ -35,8 +33,8 @@ public struct PuzzleRef: Sendable, Equatable {
     }
 
     public static func random(puzzles: [Puzzle], size: Int, seed: Int64) -> PuzzleRef {
-        if size == hexSize {
-            return PuzzleRef(id: "random_\(seed)", puzzle: Hex.generate(seed: seed))
+        if hexSizes.contains(size) {
+            return PuzzleRef(id: "random_\(seed)", puzzle: Hex.generate(seed: seed, size: size), size: size)
         }
         var random = XorWowRandom(seed: seed)
         let index = random.nextInt(below: puzzles.count)
@@ -48,8 +46,10 @@ public struct PuzzleRef: Sendable, Equatable {
     }
 
     public static func daily(puzzles: [Puzzle], date: CalendarDay, size: Int) -> PuzzleRef {
-        if size == hexSize {
-            return PuzzleRef(id: dailyId(date: date, size: size), puzzle: Hex.generate(seed: Hex.dailySeed(date: date)))
+        if hexSizes.contains(size) {
+            return PuzzleRef(
+                id: dailyId(date: date, size: size), puzzle: Hex.generate(seed: Hex.dailySeed(date: date, size: size), size: size),
+                size: size)
         }
         var random = XorWowRandom(seed: Int64(size))
         let order = Array(puzzles.indices).shuffled(using: &random)

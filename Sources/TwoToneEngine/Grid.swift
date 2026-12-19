@@ -46,10 +46,29 @@ public enum Tile: Character, Sendable, CaseIterable {
     }
 }
 
-public let sizes = [4, 6, 8, 10, 12, hexSize]
+public let squareSizes = [4, 6, 8, 10, 12]
+public let sizes = squareSizes + [hexSize, hexEasySize, hexHardSize]
+
+public let hexEasySize = 5
+public let hexHardSize = 9
+public let hexSizes = [hexEasySize, hexSize, hexHardSize]
 
 public func twoToneLabel(_ size: Int) -> String {
-    size == hexSize ? "Hex" : "\(size) x \(size)"
+    switch size {
+    case hexEasySize: "Hex easy"
+    case hexSize: "Hex medium"
+    case hexHardSize: "Hex hard"
+    default: "\(size) x \(size)"
+    }
+}
+
+public func twoToneModeLabel(_ size: Int) -> String {
+    switch size {
+    case hexEasySize: "Easy"
+    case hexSize: "Medium"
+    case hexHardSize: "Hard"
+    default: "\(size) x \(size)"
+    }
 }
 
 public struct Line: Sendable, Hashable {

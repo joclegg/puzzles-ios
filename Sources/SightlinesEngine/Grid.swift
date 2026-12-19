@@ -24,10 +24,32 @@ public let hexColumns = 7
 public let hexRows = 12
 let hexShape = "h"
 
-public let sizes = Array(4...9) + [hexSize]
+public let squareSizes = Array(4...9)
+public let sizes = squareSizes + [hexSize, hexEasySize, hexHardSize]
+public let hexDimensions: [Int: (columns: Int, rows: Int)] = [
+    hexEasySize: (5, 8), hexSize: (hexColumns, hexRows), hexHardSize: (9, 14),
+]
+
+public let hexEasySize = 11
+public let hexHardSize = 12
+public let hexSizes = [hexEasySize, hexSize, hexHardSize]
 
 public func sightlinesLabel(_ size: Int) -> String {
-    size == hexSize ? "Hex" : "\(size) x \(size)"
+    switch size {
+    case hexEasySize: "Hex easy"
+    case hexSize: "Hex medium"
+    case hexHardSize: "Hex hard"
+    default: "\(size) x \(size)"
+    }
+}
+
+public func sightlinesModeLabel(_ size: Int) -> String {
+    switch size {
+    case hexEasySize: "Easy"
+    case hexSize: "Medium"
+    case hexHardSize: "Hard"
+    default: "\(size) x \(size)"
+    }
 }
 
 public enum Direction: Sendable, CaseIterable {

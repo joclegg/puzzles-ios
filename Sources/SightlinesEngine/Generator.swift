@@ -14,8 +14,9 @@ public enum Generator {
 
     public static func generate(size: Int, seed: Int64) -> Puzzle {
         var random = XorWowRandom(seed: seed)
-        let hex = size == hexSize
-        let solution = makeSolution(columns: hex ? hexColumns : size, rows: hex ? hexRows : size, hex: hex, random: &random)
+        let dimensions = hexDimensions[size]
+        let solution = makeSolution(
+            columns: dimensions?.columns ?? size, rows: dimensions?.rows ?? size, hex: dimensions != nil, random: &random)
         var numbers: [Int: Int] = [:]
         var walls = Set<Int>()
         for cell in solution.dots.indices {

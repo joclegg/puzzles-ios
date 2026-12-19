@@ -11,9 +11,29 @@ public enum RunDirection: String, Sendable, Equatable {
     case downLeft = "down left"
 }
 
+public let hexEasySize = 5
+public let hexHardSize = 9
+public let hexSizes = [hexEasySize, hexSize, hexHardSize]
+
 public func kakuroLabel(_ size: Int) -> String {
-    size == hexSize ? "Hex" : "\(size) x \(size)"
+    switch size {
+    case hexEasySize: "Hex easy"
+    case hexSize: "Hex medium"
+    case hexHardSize: "Hex hard"
+    default: "\(size) x \(size)"
+    }
 }
+
+public func kakuroModeLabel(_ size: Int) -> String {
+    switch size {
+    case hexEasySize: "Easy"
+    case hexSize: "Medium"
+    case hexHardSize: "Hard"
+    default: "\(size) x \(size)"
+    }
+}
+
+let hexExtraGivens: [Int: Int] = [hexEasySize: 12, hexSize: 5, hexHardSize: 0]
 
 public enum Hex {
     private static let fillBudget = 2_000
@@ -24,8 +44,8 @@ public enum Hex {
     private static let directions: [RunDirection] = [.across, .downRight, .downLeft]
     private static let digits = Array(1...maxDigit)
 
-    public static func dailySeed(date: CalendarDay) -> Int64 {
-        Int64(date.daysSinceEpoch) * dailySeedSpread + Int64(hexSize)
+    public static func dailySeed(date: CalendarDay, size: Int = hexSize) -> Int64 {
+        Int64(date.daysSinceEpoch) * dailySeedSpread + Int64(size)
     }
 
     static func runs(size: Int, solution: [Int]) -> [Run] {
@@ -57,7 +77,7 @@ public enum Hex {
         return result
     }
 
-    public static func generate(seed: Int64) -> Puzzle {
+    public static func generate(seed: Int64, size: Int = hexHardSize) -> Puzzle {
         var random = XorWowRandom(seed: seed)
         let isWhite = layout.map { $0 == "1" }
         let runs = runs(size: hexColumns, solution: isWhite.map { $0 ? 1 : 0 })
@@ -83,6 +103,8 @@ public enum Hex {
                 givens = fewer
             }
         }
+        let hidden = whites.filter { !givens.contains($0) }
+        givens.formUnion(hidden.shuffled(using: &random).prefix(hexExtraGivens[size] ?? 0))
         return Puzzle(size: hexColumns, solution: filled, givens: givens, hex: true)
     }
 

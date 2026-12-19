@@ -85,7 +85,7 @@ final class KakuroGameEntity {
         }
         return SavedGame(
             id: id,
-            ref: PuzzleRef(id: puzzleId, puzzle: decoded),
+            ref: PuzzleRef(id: puzzleId, puzzle: decoded, size: decoded.hex && hexSizes.contains(size) ? size : nil),
             changes: moves,
             elapsedMs: elapsedMs,
             hints: hints,

@@ -47,8 +47,8 @@ enum KakuroGame: GameDefinition {
         if let existing = store.inProgress.first(where: { $0.ref.id == id }) {
             return String(existing.id)
         }
-        let puzzles = size == hexSize ? [] : await attempt("Kakuro bank") { try await KakuroBank.puzzles(size: size) } ?? []
-        guard size == hexSize || !puzzles.isEmpty else {
+        let puzzles = hexSizes.contains(size) ? [] : await attempt("Kakuro bank") { try await KakuroBank.puzzles(size: size) } ?? []
+        guard hexSizes.contains(size) || !puzzles.isEmpty else {
             return nil
         }
         return String(store.start(ref: PuzzleRef.daily(puzzles: puzzles, date: date, size: size)).id)
