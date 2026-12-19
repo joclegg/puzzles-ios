@@ -199,7 +199,9 @@ struct SightlinesHomeView: View {
                     HStack(spacing: 4) {
                         ForEach(shownSizes.indices, id: \.self) { step in
                             Capsule()
-                                .fill(step <= (shownSizes.firstIndex(of: size) ?? 0) ? SightlinesColors.accent : Color.primary.opacity(0.14))
+                                .fill(
+                                    step <= (shownSizes.firstIndex(of: size) ?? 0)
+                                        ? SightlinesColors.accent : Color.primary.opacity(0.14))
                                 .frame(width: 12, height: 6)
                         }
                     }
