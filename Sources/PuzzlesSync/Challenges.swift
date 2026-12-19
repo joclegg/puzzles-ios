@@ -65,6 +65,12 @@ public enum Challenges {
     private static let movesFirstGames: Set<String> = attemptGames.union(["slideOut", "solitaire"])
     private static let doneStatuses: Set<String> = ["solved", "completed", "won"]
     private static let playOrder = ["today", "beginner", "easy", "medium", "hard", "expert"]
+    private static let hexPlayLabel: [String: [String: String]] = [
+        "kakuro": ["5": "Hex easy", "7": "Hex medium", "9": "Hex hard"],
+        "mines": ["hexeasy": "Hex easy", "hex": "Hex medium", "hexhard": "Hex hard"],
+        "sightlines": ["11": "Hex easy", "10": "Hex medium", "12": "Hex hard"],
+        "twoTone": ["5": "Hex easy", "7": "Hex medium", "9": "Hex hard"],
+    ]
 
     public static func route(_ game: String) -> String {
         var result = ""
@@ -136,7 +142,7 @@ public enum Challenges {
             byPlay
             .map { play, times in
                 BoardTab(
-                    play: play, label: playLabel(play),
+                    play: play, label: playLabel(game: game, play: play),
                     times: times.sorted { compare(game: game, mine: $0.score, theirs: $1.score) < 0 })
             }
             .sorted { a, b in
@@ -152,7 +158,10 @@ public enum Challenges {
             }
     }
 
-    public static func playLabel(_ play: String) -> String {
+    public static func playLabel(game: String, play: String) -> String {
+        if let hex = hexPlayLabel[game]?[play] {
+            return hex
+        }
         let words = play.replacingOccurrences(of: "_", with: " ")
         return words.prefix(1).uppercased() + words.dropFirst()
     }
@@ -173,7 +182,7 @@ public enum Challenges {
         if let colon = rest.firstIndex(of: ":") {
             let play = String(rest[..<colon])
             let date = String(rest[rest.index(after: colon)...])
-            guard isDate(date), play.split(separator: "_").count == 2, play.allSatisfy({ $0.isLowercase || $0 == "_" }) else {
+            guard isDate(date), play.split(separator: "_").count >= 2, play.allSatisfy({ $0.isLowercase || $0 == "_" }) else {
                 return nil
             }
             return DailyPlay(date: date, play: play)

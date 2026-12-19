@@ -99,7 +99,34 @@ struct ChallengesTests {
                     game: "fiveLetters", puzzleId: "daily2_2026-12-12", date: "2026-12-12", play: "daily_2",
                     score: Score(ms: 30000, moves: 2, retries: 0), finishedAt: 31000)
             ])
-        #expect(Challenges.playLabel("daily_2") == "Daily 2")
+        #expect(Challenges.playLabel(game: "fiveLetters", play: "daily_2") == "Daily 2")
+    }
+
+    @Test(
+        "given a hex daily when its board tab is named then it says Hex",
+        arguments: [
+            ("twoTone", "9", "Hex hard"),
+            ("sightlines", "11", "Hex easy"),
+            ("kakuro", "7", "Hex medium"),
+            ("mines", "hexeasy", "Hex easy"),
+            ("sudoku", "killer_hex_easy", "Killer hex easy"),
+            ("twoTone", "8", "8"),
+        ])
+    func hexPlayLabels(game: String, play: String, label: String) {
+        // Act
+        let named = Challenges.playLabel(game: game, play: play)
+
+        // Assert
+        #expect(named == label)
+    }
+
+    @Test("given a Killer hex Sudoku daily when its play is read then it is found")
+    func killerHexDailyPlay() {
+        // Act
+        let play = Challenges.dailyPlay("daily_killer_hex_easy:2026-12-12")
+
+        // Assert
+        #expect(play == DailyPlay(date: "2026-12-12", play: "killer_hex_easy"))
     }
 
     @Test("given the last game was not a daily when the last daily is found then there is none")
