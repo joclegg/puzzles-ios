@@ -80,8 +80,8 @@ final class MinesGameModel {
     var noteColour = 0
 
     func onNoteColour(_ colour: Int) {
+        noting = !(noting && noteColour == colour)
         noteColour = colour
-        noting = true
     }
 
     func onCell(_ cell: Int, chordOpen: Bool, flagFromNumber: Bool, flagButton: Bool, tapToFlag: Bool, notesOn: Bool) {

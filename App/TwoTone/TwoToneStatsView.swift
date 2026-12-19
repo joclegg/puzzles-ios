@@ -13,14 +13,14 @@ struct TwoToneStatsView: View {
                     Spacer()
                     ShareTextButton(
                         text: SettingsTab.twoTone.sizeRecordsText(
-                            store.stats.map { (label: sizeLabel($0.size), solved: $0.solved, bestMs: $0.bestMs) }),
+                            store.stats.map { (label: twoToneLabel($0.size), solved: $0.solved, bestMs: $0.bestMs) }),
                         tag: "share_records", label: "Share records")
                 }
                 StatsTable(
                     header: ["Size", "Solved", "Best", "Average"],
                     rows: store.stats.map {
                         StatsRow.size(
-                            $0.size, label: sizeLabel($0.size), solved: $0.solved, played: $0.played, bestMs: $0.bestMs,
+                            $0.size, label: twoToneLabel($0.size), solved: $0.solved, played: $0.played, bestMs: $0.bestMs,
                             averageMs: $0.averageMs)
                     }
                 )

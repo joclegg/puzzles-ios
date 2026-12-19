@@ -164,7 +164,7 @@ struct SudokuSavedGame: Identifiable {
 
     var title: String {
         gameTitle(
-            killer: ref.mode == .killer, custom: ref.custom, difficulty: ref.difficulty,
+            killer: ref.mode.isKiller, custom: ref.custom, difficulty: ref.difficulty,
             answerKnown: ref.puzzle.solution != nil)
     }
 }

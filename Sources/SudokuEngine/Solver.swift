@@ -43,9 +43,7 @@ public struct Solver: Sendable {
     public private(set) var consistent = false
     private let grid: Grid
     private var values: [Int]
-    private var rowUsed: [Int]
-    private var colUsed: [Int]
-    private var boxUsed: [Int]
+    private var houseUsed: [Int]
     private var cageOf: [Int]
     private var cageUsed: [Int]
     private var cageRemaining: [Int]
@@ -56,9 +54,7 @@ public struct Solver: Sendable {
         let grid = Grid.forCellCount(givens.count)
         self.grid = grid
         values = [Int](repeating: 0, count: grid.cells)
-        rowUsed = [Int](repeating: 0, count: grid.size)
-        colUsed = [Int](repeating: 0, count: grid.size)
-        boxUsed = [Int](repeating: 0, count: grid.size)
+        houseUsed = [Int](repeating: 0, count: grid.houses.count)
         cageOf = [Int](repeating: noCage, count: grid.cells)
         cageUsed = [Int](repeating: 0, count: cages.count)
         cageRemaining = cages.map(\.sum)
@@ -190,7 +186,7 @@ public struct Solver: Sendable {
     }
 
     private func candidates(_ cell: Int) -> Int {
-        let used = rowUsed[grid.rowOf(cell)] | colUsed[grid.colOf(cell)] | boxUsed[grid.boxOf(cell)]
+        let used = grid.housesOf[cell].reduce(0) { $0 | houseUsed[$1] }
         var mask = grid.allDigits & ~used
         let cage = cageOf[cell]
         if cage != noCage {
@@ -207,9 +203,9 @@ public struct Solver: Sendable {
     private mutating func place(_ cell: Int, _ digit: Int) {
         let bit = digitBit(digit)
         values[cell] = digit
-        rowUsed[grid.rowOf(cell)] |= bit
-        colUsed[grid.colOf(cell)] |= bit
-        boxUsed[grid.boxOf(cell)] |= bit
+        for house in grid.housesOf[cell] {
+            houseUsed[house] |= bit
+        }
         let cage = cageOf[cell]
         if cage != noCage {
             cageUsed[cage] |= bit
@@ -221,9 +217,9 @@ public struct Solver: Sendable {
     private mutating func unplace(_ cell: Int, _ digit: Int) {
         let bit = ~digitBit(digit)
         values[cell] = 0
-        rowUsed[grid.rowOf(cell)] &= bit
-        colUsed[grid.colOf(cell)] &= bit
-        boxUsed[grid.boxOf(cell)] &= bit
+        for house in grid.housesOf[cell] {
+            houseUsed[house] &= bit
+        }
         let cage = cageOf[cell]
         if cage != noCage {
             cageUsed[cage] &= bit

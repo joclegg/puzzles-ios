@@ -2,6 +2,7 @@ public enum Tile: Character, Sendable, CaseIterable {
     case empty = "."
     case red = "R"
     case blue = "B"
+    case yellow = "Y"
 
     public var code: Character {
         rawValue
@@ -13,6 +14,8 @@ public enum Tile: Character, Sendable, CaseIterable {
             .blue
         case .blue:
             .red
+        case .yellow:
+            .yellow
         case .empty:
             .empty
         }
@@ -24,13 +27,49 @@ public enum Tile: Character, Sendable, CaseIterable {
             .red
         case .red:
             .blue
+        case .blue, .yellow:
+            .empty
+        }
+    }
+
+    public var hexNext: Tile {
+        switch self {
+        case .empty:
+            .red
+        case .red:
+            .blue
         case .blue:
+            .yellow
+        case .yellow:
             .empty
         }
     }
 }
 
-public let sizes = [4, 6, 8, 10, 12]
+public let squareSizes = [4, 6, 8, 10, 12]
+public let sizes = squareSizes + [hexSize, hexEasySize, hexHardSize]
+
+public let hexEasySize = 5
+public let hexHardSize = 9
+public let hexSizes = [hexEasySize, hexSize, hexHardSize]
+
+public func twoToneLabel(_ size: Int) -> String {
+    switch size {
+    case hexEasySize: "Hex easy"
+    case hexSize: "Hex medium"
+    case hexHardSize: "Hex hard"
+    default: "\(size) x \(size)"
+    }
+}
+
+public func twoToneModeLabel(_ size: Int) -> String {
+    switch size {
+    case hexEasySize: "Easy"
+    case hexSize: "Medium"
+    case hexHardSize: "Hard"
+    default: "\(size) x \(size)"
+    }
+}
 
 public struct Line: Sendable, Hashable {
     public let isRow: Bool
@@ -47,18 +86,20 @@ public struct Grid: Sendable, Hashable {
 
     public let size: Int
     public let tiles: [Tile]
+    public let hex: Bool
 
-    public init(size: Int, tiles: [Tile]) {
-        precondition(Grid.isValid(size: size, count: tiles.count), "A grid needs an even size and size x size tiles")
+    public init(size: Int, tiles: [Tile], hex: Bool = false) {
+        precondition(hex || Grid.isValid(size: size, count: tiles.count), "A grid needs an even size and size x size tiles")
         self.size = size
         self.tiles = tiles
+        self.hex = hex
     }
 
     public static func empty(size: Int) -> Grid {
         Grid(size: size, tiles: [Tile](repeating: .empty, count: size * size))
     }
 
-    public static func parse(size: Int, text: String) -> Grid? {
+    public static func parse(size: Int, text: String, hex: Bool = false) -> Grid? {
         var tiles: [Tile] = []
         for character in text where !character.isWhitespace {
             guard let tile = Tile(rawValue: character) else {
@@ -66,10 +107,10 @@ public struct Grid: Sendable, Hashable {
             }
             tiles.append(tile)
         }
-        guard isValid(size: size, count: tiles.count) else {
+        guard hex ? tiles.count % size == 0 : isValid(size: size, count: tiles.count) else {
             return nil
         }
-        return Grid(size: size, tiles: tiles)
+        return Grid(size: size, tiles: tiles, hex: hex)
     }
 
     private static func isValid(size: Int, count: Int) -> Bool {
@@ -97,10 +138,13 @@ public struct Grid: Sendable, Hashable {
     public func with(cell: Int, tile: Tile) -> Grid {
         var updated = tiles
         updated[cell] = tile
-        return Grid(size: size, tiles: updated)
+        return Grid(size: size, tiles: updated, hex: hex)
     }
 
     public func brokenCells() -> Set<Int> {
+        if hex {
+            return Hex.broken(self)
+        }
         var broken = Set<Int>()
         for line in lines {
             let cells = cellsOf(line)

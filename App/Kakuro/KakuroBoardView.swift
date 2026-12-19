@@ -14,11 +14,82 @@ struct KakuroBoardView: View {
     }
 
     var body: some View {
+        if game.puzzle.hex {
+            hexBoard
+        } else {
+            squareBoard
+        }
+    }
+
+    private var hexBoard: some View {
+        let columns = game.puzzle.size
+        let rows = game.puzzle.solution.count / columns
+        let wrong = game.shownWrongCells.union(game.rejected.map { [$0] } ?? [])
+        let runCells = highlightRuns ? game.highlightedRunCells : []
+        let sameDigit = game.sameDigitCells
+        let across = CGFloat(columns) + 0.5
+        let down = CGFloat(rows) * 1.1547 - CGFloat(rows - 1) * 0.2887
+        return GeometryReader { proxy in
+            let side = proxy.size.width / across
+            VStack(alignment: .leading, spacing: -side * 0.2887) {
+                ForEach(0..<rows, id: \.self) { row in
+                    HStack(spacing: 0) {
+                        ForEach(0..<columns, id: \.self) { col in
+                            let cell = row * columns + col
+                            Group {
+                                if game.puzzle.isWhite[cell] {
+                                    whiteCell(cell, row: row, col: col, side: side, wrong: wrong, runCells: runCells, sameDigit: sameDigit)
+                                } else {
+                                    hexBlockCell(cell, side: side)
+                                }
+                            }
+                            .clipShape(KakuroHexagon())
+                            .padding(1)
+                            .background(colors.line)
+                            .clipShape(KakuroHexagon())
+                            .frame(width: side, height: side * 1.1547)
+                        }
+                    }
+                    .padding(.leading, row % 2 == 1 ? side / 2 : 0)
+                }
+            }
+        }
+        .aspectRatio(across / down, contentMode: .fit)
+    }
+
+    private func hexBlockCell(_ cell: Int, side: CGFloat) -> some View {
+        ZStack {
+            colors.block
+            if let across = game.puzzle.acrossClues[cell] {
+                hexClue(across, side: side).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                    .padding(.trailing, side * 0.06)
+            }
+            if let down = game.puzzle.downClues[cell] {
+                hexClue(down, side: side).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(.trailing, side * 0.12)
+                    .padding(.bottom, side * 0.12)
+            }
+            if let slant = game.puzzle.slantClues[cell] {
+                hexClue(slant, side: side).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                    .padding(.leading, side * 0.12)
+                    .padding(.bottom, side * 0.12)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func hexClue(_ value: Int, side: CGFloat) -> some View {
+        Text("\(value)")
+            .font(.system(size: side * 0.22, weight: .semibold))
+            .foregroundStyle(colors.clue)
+    }
+
+    private var squareBoard: some View {
         let size = game.puzzle.size
         let wrong = game.shownWrongCells.union(game.rejected.map { [$0] } ?? [])
         let runCells = highlightRuns ? game.highlightedRunCells : []
         let sameDigit = game.sameDigitCells
-        GeometryReader { proxy in
+        return GeometryReader { proxy in
             let side = (proxy.size.width - 1) / CGFloat(size)
             VStack(spacing: 0) {
                 ForEach(0..<size, id: \.self) { row in
@@ -138,6 +209,20 @@ struct KakuroBoardView: View {
         Text("\(value)")
             .font(.system(size: side * 0.3, weight: .semibold))
             .foregroundStyle(colors.clue)
+    }
+}
+
+private struct KakuroHexagon: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.25))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.75))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.75))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.25))
+        path.closeSubpath()
+        return path
     }
 }
 

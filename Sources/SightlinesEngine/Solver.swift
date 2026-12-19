@@ -69,7 +69,7 @@ public enum Solver {
         guard exact, grid.seen(cell) == number else {
             return nil
         }
-        let ends = Direction.allCases.compactMap { closingEnd(grid, cell, $0) }
+        let ends = grid.directions.compactMap { closingEnd(grid, cell, $0) }
         if ends.isEmpty {
             return nil
         }
@@ -81,7 +81,7 @@ public enum Solver {
             return nil
         }
         let seen = grid.seen(cell)
-        for direction in Direction.allCases {
+        for direction in grid.directions {
             guard let end = closingEnd(grid, cell, direction) else {
                 continue
             }
@@ -94,8 +94,8 @@ public enum Solver {
     }
 
     private static func needs(_ grid: Grid, _ cell: Int, _ number: Int) -> Deduction? {
-        for direction in Direction.allCases {
-            let others = Direction.allCases
+        for direction in grid.directions {
+            let others = grid.directions
                 .filter { $0 != direction }
                 .reduce(0) { $0 + grid.reach(cell, direction: $1) }
             if number - others > grid.seen(cell, direction: direction),
@@ -109,7 +109,7 @@ public enum Solver {
 
     private static func alone(_ grid: Grid) -> Deduction? {
         let cell = grid.dots.indices.first { cell in
-            grid.dots[cell] == .empty && Direction.allCases.allSatisfy { grid.reach(cell, direction: $0) == 0 }
+            grid.dots[cell] == .empty && grid.directions.allSatisfy { grid.reach(cell, direction: $0) == 0 }
         }
         guard let cell else {
             return nil

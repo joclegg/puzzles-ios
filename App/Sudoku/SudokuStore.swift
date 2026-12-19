@@ -180,8 +180,21 @@ final class SudokuStore {
     }
 
     private func lines(_ mode: GameMode, _ difficulty: Difficulty) async throws -> [String] {
+        if mode.isHex {
+            return [String](repeating: mode.rawValue, count: HexGenerator.bankSize)
+        }
         let name = BankPick.fileName(mode: mode, difficulty: difficulty)
         return try await BankStore.shared.lines("sudoku/\(name).txt", retain: true)
+    }
+
+    private static func puzzle(_ bank: [String], _ index: Int, _ difficulty: Difficulty) -> Puzzle? {
+        if bank.first == GameMode.hex.rawValue {
+            return HexGenerator.generate(seed: Int64(index), difficulty: difficulty)
+        }
+        if bank.first == GameMode.killerHex.rawValue {
+            return HexGenerator.generateKiller(seed: Int64(index), difficulty: difficulty)
+        }
+        return try? PuzzleCodec.decode(bank[index])
     }
 
     private func linesOrEmpty(_ mode: GameMode, _ difficulty: Difficulty) async -> [String] {
@@ -198,7 +211,7 @@ final class SudokuStore {
             return nil
         }
         let index = BankPick.dailyIndex(mode: mode, difficulty: difficulty, date: date, size: bank.count)
-        guard let puzzle = try? PuzzleCodec.decode(bank[index]) else {
+        guard let puzzle = Self.puzzle(bank, index, difficulty) else {
             return nil
         }
         let ref = PuzzleRef(id: id, mode: mode, difficulty: difficulty, puzzle: puzzle)
@@ -227,7 +240,7 @@ final class SudokuStore {
     private func nextPuzzle(mode: GameMode, difficulty: Difficulty) async -> PuzzleRef? {
         let bank = await linesOrEmpty(mode, difficulty)
         let unplayed = unplayedIndices(mode, difficulty, count: bank.count)
-        if let index = unplayed.randomElement(), let puzzle = try? PuzzleCodec.decode(bank[index]) {
+        if let index = unplayed.randomElement(), let puzzle = Self.puzzle(bank, index, difficulty) {
             let id = "\(BankPick.fileName(mode: mode, difficulty: difficulty)):\(index)"
             return PuzzleRef(id: id, mode: mode, difficulty: difficulty, puzzle: puzzle)
         }
@@ -291,7 +304,7 @@ final class SudokuStore {
         }
         toppingUp = true
         Task {
-            for mode in GameMode.allCases {
+            for mode in GameMode.square {
                 for difficulty in mode.levels {
                     while await stock(mode, difficulty) < Self.stockTarget {
                         guard let fresh = await Self.generate(mode: mode, difficulty: difficulty) else {
@@ -310,7 +323,7 @@ final class SudokuStore {
             var random = XorWowRandom(seed: Int64.random(in: Int64.min...Int64.max))
             while !Task.isCancelled {
                 let made =
-                    mode == .killer
+                    mode.isKiller
                     ? Generator.killer(target: difficulty, random: &random)
                     : Generator.classic(target: difficulty, random: &random)
                 if let made {

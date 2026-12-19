@@ -109,7 +109,7 @@ public struct GameState: Sendable, Equatable {
         if !mistakes.isEmpty {
             next.hint = .mistake(cells: mistakes)
         } else if let deduction = Solver.next(grid, numbers: puzzle.numbers) {
-            let sight = Direction.allCases.flatMap { grid.ray(deduction.source, direction: $0) } + [deduction.source]
+            let sight = grid.directions.flatMap { grid.ray(deduction.source, direction: $0) } + [deduction.source]
             next.hint = .next(deduction: deduction, cells: sight)
         } else {
             next.hint = nil

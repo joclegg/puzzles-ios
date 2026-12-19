@@ -3,12 +3,18 @@ public struct Board: Sendable, Equatable {
     public let rows: Int
     public let start: Int
     public let mines: [Bool]
+    public let hex: Bool
 
-    public init(columns: Int, rows: Int, start: Int, mines: [Bool]) {
+    public static let hexShape = "h"
+
+    private static let hexSteps = [(-1, -1), (-1, 0), (0, -1), (0, 1), (1, -1), (1, 0)]
+
+    public init(columns: Int, rows: Int, start: Int, mines: [Bool], hex: Bool = false) {
         self.columns = columns
         self.rows = rows
         self.start = start
         self.mines = mines
+        self.hex = hex
     }
 
     public var cells: Int {
@@ -20,7 +26,31 @@ public struct Board: Sendable, Equatable {
     }
 
     public func neighbours(_ cell: Int) -> [Int] {
-        around(cell, reach: 1)
+        if hex {
+            let row = cell / columns
+            let column = cell % columns
+            let shift = row % 2
+            return Self.hexSteps.compactMap { step in
+                let r = row + step.0
+                let c = column + step.1 + (step.0 == 0 ? 0 : shift)
+                return r >= 0 && r < rows && c >= 0 && c < columns ? r * columns + c : nil
+            }
+        }
+        return around(cell, reach: 1)
+    }
+
+    func nearby(_ cell: Int) -> [Int] {
+        if !hex {
+            return around(cell, reach: 2)
+        }
+        var seen = Set<Int>()
+        var result: [Int] = []
+        for next in neighbours(cell) {
+            for other in [next] + neighbours(next) where other != cell && seen.insert(other).inserted {
+                result.append(other)
+            }
+        }
+        return result
     }
 
     func around(_ cell: Int, reach: Int) -> [Int] {
@@ -60,7 +90,7 @@ public struct Board: Sendable, Equatable {
 
     public func encode() -> String {
         let placed = mines.indices.filter { mines[$0] }.map(String.init).joined(separator: ".")
-        return "\(columns) \(rows) \(start) \(placed)"
+        return "\(columns) \(rows) \(start) \(placed)" + (hex ? " \(Self.hexShape)" : "")
     }
 
     public static func decode(_ text: String) -> Board? {
@@ -69,6 +99,8 @@ public struct Board: Sendable, Equatable {
             return nil
         }
         let placed = Set((parts.count > 3 ? parts[3] : "").split(separator: ".").compactMap { Int($0) })
-        return Board(columns: columns, rows: rows, start: start, mines: (0..<(columns * rows)).map { placed.contains($0) })
+        return Board(
+            columns: columns, rows: rows, start: start, mines: (0..<(columns * rows)).map { placed.contains($0) },
+            hex: parts.count > 4 && parts[4] == Self.hexShape)
     }
 }

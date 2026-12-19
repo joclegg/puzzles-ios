@@ -359,7 +359,7 @@ private struct KakuroSolvedDialog: View {
             newBest: model.newBest,
             stats: [WinStat(label: "Time", value: formatDuration(model.elapsedMs), tag: "solved_time")],
             tag: "solved_dialog",
-            newLabel: sizeLabel(model.saved.ref.size),
+            newLabel: kakuroLabel(model.saved.ref.size),
             newTag: "solved_new_puzzle",
             shareText: SettingsTab.kakuro.winShareText(puzzleId: model.saved.ref.id),
             onNew: { navigator.startRandom(size: model.saved.ref.size) }

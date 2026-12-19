@@ -37,8 +37,8 @@ final class KakuroNavigator {
 
     func startRandom(size: Int) {
         launch {
-            let puzzles = await attempt("Kakuro bank") { try await KakuroBank.puzzles(size: size) } ?? []
-            guard !puzzles.isEmpty else {
+            let puzzles = hexSizes.contains(size) ? [] : await attempt("Kakuro bank") { try await KakuroBank.puzzles(size: size) } ?? []
+            guard hexSizes.contains(size) || !puzzles.isEmpty else {
                 return
             }
             self.start(PuzzleRef.random(puzzles: puzzles, size: size, seed: Int64.random(in: .min ... .max)))
@@ -53,8 +53,8 @@ final class KakuroNavigator {
             return
         }
         launch {
-            let puzzles = await attempt("Kakuro bank") { try await KakuroBank.puzzles(size: size) } ?? []
-            guard !puzzles.isEmpty else {
+            let puzzles = hexSizes.contains(size) ? [] : await attempt("Kakuro bank") { try await KakuroBank.puzzles(size: size) } ?? []
+            guard hexSizes.contains(size) || !puzzles.isEmpty else {
                 return
             }
             self.start(PuzzleRef.daily(puzzles: puzzles, date: date, size: size))

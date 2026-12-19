@@ -18,6 +18,11 @@ struct MinesHomeView: View {
     @State private var starting = false
     @State private var fixtureOpened = false
     @State private var resumeChoice: MinesGameRecord?
+    @AppStorage("mines.homeMode") private var mode = "Classic"
+
+    private var levels: [Level] {
+        mode == "Hex" ? Level.hexLevels : Level.square
+    }
 
     var body: some View {
         let today = CalendarDay.today
@@ -32,10 +37,11 @@ struct MinesHomeView: View {
                 continueCard(latest)
             }
         } intro: {
+            HomeModePicker(modes: ["Classic", "Hex"], selection: $mode)
         } today: {
             section("Today", aside: dayMonthLabel(iso: today.isoString)) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 12) {
-                    ForEach(Level.allCases, id: \.self) { level in
+                    ForEach(levels, id: \.self) { level in
                         dailyTile(level, done: solved.contains(level), today: today)
                     }
                 }
@@ -43,7 +49,7 @@ struct MinesHomeView: View {
         } newPuzzle: {
             section("New puzzle", aside: nil) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 12) {
-                    ForEach(Level.allCases, id: \.self) { level in
+                    ForEach(levels, id: \.self) { level in
                         levelTile(level, saved: inProgress.first { !PuzzleRef.isDaily(id: $0.puzzleId) && $0.size == level.rawValue })
                     }
                 }
@@ -100,8 +106,8 @@ struct MinesHomeView: View {
 
     private var header: some View {
         HStack(spacing: 4) {
-            Text(AlternativeNames.name(for: .mines, enabled: alternativeNames))
-                .font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.7)
+            Text(AlternativeNames.homeName(for: .mines, enabled: alternativeNames, hex: mode == "Hex"))
+                .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
             Spacer()
             DailyCalendarButton(tab: .mines)
             headerButton("chart.bar", "Stats", "stats") { route = .stats }
@@ -176,7 +182,7 @@ struct MinesHomeView: View {
             launch { await store.openDaily(date: today, level: level) }
         } label: {
             VStack(spacing: 4) {
-                Text(level.label).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(level.modeLabel).font(.subheadline.weight(.semibold)).lineLimit(1)
                 if done {
                     PuzzleIcon.image("checkmark.circle.fill").foregroundStyle(MinesColors.accent)
                 } else {
@@ -201,11 +207,11 @@ struct MinesHomeView: View {
             }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                Text(level.label).font(.headline)
+                Text(level.modeLabel).font(.headline)
                 HStack(spacing: 3) {
-                    ForEach(Level.allCases, id: \.self) { step in
+                    ForEach(levels.indices, id: \.self) { step in
                         Capsule()
-                            .fill(MinesColors.accent.opacity(step.rawValue <= level.rawValue ? 1 : 0.2))
+                            .fill(MinesColors.accent.opacity(step <= (levels.firstIndex(of: level) ?? 0) ? 1 : 0.2))
                             .frame(height: 4)
                     }
                 }

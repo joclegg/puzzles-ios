@@ -66,7 +66,7 @@ struct ChessHomeView: View {
         HStack(spacing: 0) {
             ChessBackButton { dismiss() }
             Text(AlternativeNames.name(for: .chess, enabled: alternativeNames))
-                .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.7)
+                .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
             Spacer()
             DailyCalendarButton(tab: .chess).id(games.count { $0.gameStatus == .solved })
             ChessIconButton(systemName: "chart.bar", label: "Stats", id: "stats") { route = .stats }

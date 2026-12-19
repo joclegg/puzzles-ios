@@ -20,8 +20,9 @@ func orderedUnique(_ items: [Int]) -> [Int] {
 }
 
 public struct Grid: Sendable, Equatable {
-    public static let standard = Grid(size: 9, boxRows: 3, boxCols: 3)
-    public static let fast = Grid(size: 6, boxRows: 2, boxCols: 3)
+    public static let standard = Grid.square(size: 9, boxRows: 3, boxCols: 3)
+    public static let fast = Grid.square(size: 6, boxRows: 2, boxCols: 3)
+    public static let hex = Grid.makeHex()
 
     public let size: Int
     public let boxRows: Int
@@ -33,33 +34,129 @@ public struct Grid: Sendable, Equatable {
     public let cols: [[Int]]
     public let boxes: [[Int]]
     public let houses: [[Int]]
+    public let housesOf: [[Int]]
     public let peers: [[Int]]
-    private let boxesPerRow: Int
+    public let slots: [[Int]]
+    private let rowIndex: [Int]
+    private let colIndex: [Int]
+    private let boxIndex: [Int]
 
-    private init(size: Int, boxRows: Int, boxCols: Int) {
+    public var isHex: Bool {
+        !slots.isEmpty
+    }
+
+    private init(
+        size: Int,
+        boxRows: Int,
+        boxCols: Int,
+        lines: (rows: [[Int]], cols: [[Int]], slants: [[Int]]),
+        boxes: [[Int]],
+        slots: [[Int]]
+    ) {
+        let cells = lines.rows.reduce(0) { $0 + $1.count }
+        let houses = (lines.rows + lines.cols + lines.slants + boxes).filter { $0.count > 1 }
+        let housesOf = (0..<cells).map { cell in houses.indices.filter { houses[$0].contains(cell) } }
+        self.size = size
+        self.boxRows = boxRows
+        self.boxCols = boxCols
+        self.cells = cells
+        digits = 1...size
+        allDigits = (1...size).reduce(0) { $0 | digitBit($1) }
+        rows = lines.rows
+        cols = lines.cols
+        self.boxes = boxes
+        self.houses = houses
+        self.housesOf = housesOf
+        self.slots = slots
+        peers = (0..<cells).map { cell in
+            (0..<cells).filter { other in
+                other != cell && housesOf[cell].contains { houses[$0].contains(other) }
+            }
+        }
+        rowIndex = Grid.index(lines.rows, cells: cells)
+        colIndex = Grid.index(lines.cols, cells: cells)
+        boxIndex = Grid.index(boxes, cells: cells)
+    }
+
+    private static func square(size: Int, boxRows: Int, boxCols: Int) -> Grid {
         let cells = size * size
         let boxesPerRow = size / boxCols
         let boxOf = { (cell: Int) in (cell / size / boxRows) * boxesPerRow + (cell % size) / boxCols }
         let rows = (0..<size).map { row in (0..<size).map { col in row * size + col } }
         let cols = (0..<size).map { col in (0..<size).map { row in row * size + col } }
         let boxes = (0..<size).map { box in (0..<cells).filter { boxOf($0) == box } }
-        self.size = size
-        self.boxRows = boxRows
-        self.boxCols = boxCols
-        self.cells = cells
-        self.boxesPerRow = boxesPerRow
-        digits = 1...size
-        allDigits = (1...size).reduce(0) { $0 | digitBit($1) }
-        self.rows = rows
-        self.cols = cols
-        self.boxes = boxes
-        houses = rows + cols + boxes
-        peers = (0..<cells).map { cell in
-            (0..<cells).filter { other in
-                other != cell
-                    && (other / size == cell / size || other % size == cell % size || boxOf(other) == boxOf(cell))
+        return Grid(
+            size: size,
+            boxRows: boxRows,
+            boxCols: boxCols,
+            lines: (rows, cols, []),
+            boxes: boxes,
+            slots: []
+        )
+    }
+
+    private struct Hex: Hashable {
+        let q: Int
+        let r: Int
+    }
+
+    private static func makeHex() -> Grid {
+        let centres = [(0, 0), (2, 1), (-1, 3), (-3, 2), (-2, -1), (1, -3), (3, -2)]
+        let around = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)]
+        let flowers = centres.map { centre in
+            [Hex(q: centre.0, r: centre.1)] + around.map { Hex(q: centre.0 + $0.0, r: centre.1 + $0.1) }
+        }
+        let hexes = flowers.flatMap { $0 }.sorted { ($0.r, $0.q) < ($1.r, $1.q) }
+        var cellOf: [Hex: Int] = [:]
+        for (cell, hex) in hexes.enumerated() {
+            cellOf[hex] = cell
+        }
+        let top = hexes[0].r
+        let offsetCol = hexes.map { $0.q + floorHalf($0.r - top) }
+        let left = offsetCol.min() ?? 0
+        let columns = (offsetCol.max() ?? 0) - left + 1
+        var slots = [[Int]](
+            repeating: [Int](repeating: -1, count: columns),
+            count: hexes[hexes.count - 1].r - top + 1
+        )
+        for (cell, hex) in hexes.enumerated() {
+            slots[hex.r - top][offsetCol[cell] - left] = cell
+        }
+        let lines = [(1, 0), (0, 1), (-1, 1)].map { step in
+            hexes
+                .filter { cellOf[Hex(q: $0.q - step.0, r: $0.r - step.1)] == nil }
+                .map { start in
+                    var line: [Int] = []
+                    var hex = start
+                    while let cell = cellOf[hex] {
+                        line.append(cell)
+                        hex = Hex(q: hex.q + step.0, r: hex.r + step.1)
+                    }
+                    return line
+                }
+        }
+        return Grid(
+            size: 7,
+            boxRows: 0,
+            boxCols: 0,
+            lines: (lines[0], lines[1], lines[2]),
+            boxes: flowers.map { flower in flower.compactMap { cellOf[$0] }.sorted() },
+            slots: slots
+        )
+    }
+
+    private static func floorHalf(_ value: Int) -> Int {
+        value >= 0 ? value / 2 : (value - 1) / 2
+    }
+
+    private static func index(_ lists: [[Int]], cells: Int) -> [Int] {
+        var result = [Int](repeating: 0, count: cells)
+        for (index, list) in lists.enumerated() {
+            for cell in list {
+                result[cell] = index
             }
         }
+        return result
     }
 
     public static func forCellCount(_ cells: Int) -> Grid {
@@ -69,23 +166,26 @@ public struct Grid: Sendable, Equatable {
         if cells == fast.cells {
             return fast
         }
+        if cells == hex.cells {
+            return hex
+        }
         preconditionFailure("No grid has \(cells) cells")
     }
 
     public static func == (lhs: Grid, rhs: Grid) -> Bool {
-        lhs.size == rhs.size
+        lhs.cells == rhs.cells
     }
 
     public func rowOf(_ cell: Int) -> Int {
-        cell / size
+        rowIndex[cell]
     }
 
     public func colOf(_ cell: Int) -> Int {
-        cell % size
+        colIndex[cell]
     }
 
     public func boxOf(_ cell: Int) -> Int {
-        (rowOf(cell) / boxRows) * boxesPerRow + colOf(cell) / boxCols
+        boxIndex[cell]
     }
 
     public func cellAt(row: Int, col: Int) -> Int {
@@ -93,7 +193,7 @@ public struct Grid: Sendable, Equatable {
     }
 
     public func sharesHouse(_ a: Int, _ b: Int) -> Bool {
-        rowOf(a) == rowOf(b) || colOf(a) == colOf(b) || boxOf(a) == boxOf(b)
+        peers[a].contains(b)
     }
 
     public func neighbours(_ cell: Int) -> [Int] {

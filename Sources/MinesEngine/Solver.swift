@@ -55,7 +55,7 @@ public enum Solver {
         }
         for (cell, outer) in constraints {
             let inside = Set(outer.cells)
-            for other in board.around(cell, reach: 2) {
+            for other in board.nearby(cell) {
                 guard let inner = constraints[other], inner.cells.count < outer.cells.count, inner.cells.allSatisfy(inside.contains)
                 else {
                     continue

@@ -59,7 +59,7 @@ extension GameState {
         }
         let allowed = Combinations.digitsOf(runCandidates(cell: cell))
         let runs = (puzzle.runsOf[cell] ?? []).sorted { $0.isAcross && !$1.isAcross }
-            .map { "\($0.isAcross ? "across" : "down") run (\($0.sum) in \($0.cells.count))" }
+            .map { "\($0.direction.rawValue) run (\($0.sum) in \($0.cells.count))" }
             .joined(separator: " and ")
         return Hint(
             cell: cell,
@@ -162,6 +162,6 @@ private func listDigits(_ digits: [Int]) -> String {
 
 extension Run {
     fileprivate var label: String {
-        "\(sum) in \(cells.count) \(isAcross ? "across" : "down")"
+        "\(sum) in \(cells.count) \(direction.rawValue)"
     }
 }

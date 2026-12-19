@@ -18,7 +18,7 @@ struct GridTests {
 
         // Act
         let seenResult = grid.seen(cell)
-        let reachResult = Direction.allCases.reduce(0) { $0 + grid.reach(cell, direction: $1) }
+        let reachResult = Direction.square.reduce(0) { $0 + grid.reach(cell, direction: $1) }
 
         // Assert
         #expect(seenResult == seen)

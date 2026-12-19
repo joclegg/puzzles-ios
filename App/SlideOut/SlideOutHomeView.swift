@@ -66,7 +66,7 @@ struct SlideOutHomeView: View {
         HStack(spacing: 0) {
             SlideOutBackButton { dismiss() }
             Text(AlternativeNames.name(for: .slideOut, enabled: alternativeNames))
-                .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.7)
+                .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
             Spacer()
             DailyCalendarButton(tab: .slideOut).id(games.count { $0.gameStatus == .solved })
             SlideOutIconButton(systemName: "chart.bar", label: "Stats", id: "stats") { route = .stats }

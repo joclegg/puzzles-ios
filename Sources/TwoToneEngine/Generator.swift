@@ -18,15 +18,16 @@ public struct Puzzle: Sendable, Equatable {
     }
 
     public func encode() -> String {
-        "\(size);\(givens.encode());\(solution.encode())"
+        "\(size)\(givens.hex ? hexShape : "");\(givens.encode());\(solution.encode())"
     }
 
     public static func decode(_ text: String) -> Puzzle? {
         let parts = text.split(separator: ";", omittingEmptySubsequences: false)
+        let hex = parts.first?.hasSuffix(hexShape) ?? false
         guard parts.count >= 3,
-            let size = Int(parts[0]),
-            let givens = Grid.parse(size: size, text: String(parts[1])),
-            let solution = Grid.parse(size: size, text: String(parts[2]))
+            let size = Int(hex ? parts[0].dropLast() : parts[0]),
+            let givens = Grid.parse(size: size, text: String(parts[1]), hex: hex),
+            let solution = Grid.parse(size: size, text: String(parts[2]), hex: hex)
         else {
             return nil
         }
@@ -47,6 +48,9 @@ public enum Generator {
     }
 
     public static func generate(size: Int, seed: Int64, legacy: Bool = false) -> Puzzle {
+        if hexDimensions[size] != nil {
+            return Hex.generate(seed: seed, size: size)
+        }
         var random = XorWowRandom(seed: seed)
         guard let solution = fill(Grid.empty(size: size), cell: 0, random: &random, legacy: legacy) else {
             preconditionFailure("No \(size) x \(size) grid could be filled")

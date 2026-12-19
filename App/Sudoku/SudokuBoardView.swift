@@ -55,6 +55,167 @@ struct SudokuBoardView: View {
     @Environment(\.sudokuPalette) private var palette
 
     var body: some View {
+        if board.grid.isHex {
+            hexBoard
+        } else {
+            squareBoard
+        }
+    }
+
+    private var hexBoard: some View {
+        let grid = board.grid
+        let columns = CGFloat(grid.slots.first?.count ?? 1)
+        let rows = CGFloat(grid.slots.count)
+        return GeometryReader { proxy in
+            let width = proxy.size.width / (columns + 0.5)
+            let height = width / 0.866
+            VStack(alignment: .leading, spacing: -height * 0.25) {
+                ForEach(grid.slots.indices, id: \.self) { row in
+                    HStack(spacing: 0) {
+                        ForEach(grid.slots[row].indices, id: \.self) { slot in
+                            let cell = grid.slots[row][slot]
+                            if cell < 0 {
+                                Color.clear.frame(width: width, height: height)
+                            } else {
+                                hexCell(cell, grid: grid, width: width, height: height)
+                            }
+                        }
+                    }
+                    .padding(.leading, row % 2 == 1 ? width / 2 : 0)
+                }
+            }
+            .overlay(alignment: .topLeading) {
+                ZStack(alignment: .topLeading) {
+                    hexEdges(grid: grid, width: width, height: height)
+                    hexCageSums(grid: grid, width: width, height: height)
+                }
+                .allowsHitTesting(false)
+            }
+        }
+        .aspectRatio((columns + 0.5) * 0.866 / (rows * 0.75 + 0.25), contentMode: .fit)
+    }
+
+    private func hexCell(_ index: Int, grid: SudokuGrid, width: CGFloat, height: CGFloat) -> some View {
+        let data = board.cells[index]
+        return Button {
+            onCell(index)
+        } label: {
+            ZStack {
+                palette.background
+                background(data)
+                if data.value != 0 {
+                    Text("\(data.value)")
+                        .font(.system(size: width * 0.5, weight: !data.given && board.boldPlacedDigits ? .medium : .regular))
+                        .minimumScaleFactor(0.5)
+                        .foregroundStyle(digitColor(data))
+                } else if data.notes != 0 {
+                    notes(data.notes, grid: grid, step: width, inCage: false)
+                        .padding(width * 0.12)
+                }
+            }
+            .frame(width: width, height: height)
+            .clipShape(SudokuHexagon())
+            .contentShape(SudokuHexagon())
+        }
+        .buttonStyle(SudokuCellPress())
+        .accessibilityLabel(data.value != 0 ? "\(data.value)" : "")
+        .accessibilityIdentifier(sudokuCellTag(index, grid))
+    }
+
+    private func hexEdges(grid: SudokuGrid, width: CGFloat, height: CGFloat) -> some View {
+        let cageOf = hexCageOf(grid: grid)
+        return Canvas { context, _ in
+            var thin = Path()
+            var thick = Path()
+            var cagePaths = [Path](repeating: Path(), count: board.cages.count)
+            for (row, slots) in grid.slots.enumerated() {
+                let shift = row % 2
+                for (col, cell) in slots.enumerated() where cell >= 0 {
+                    let x = (CGFloat(col) + CGFloat(shift) * 0.5 + 0.5) * width
+                    let y = CGFloat(row) * 0.75 * height + height / 2
+                    let corners = [
+                        CGPoint(x: x, y: y - height / 2),
+                        CGPoint(x: x + width / 2, y: y - height / 4),
+                        CGPoint(x: x + width / 2, y: y + height / 4),
+                        CGPoint(x: x, y: y + height / 2),
+                        CGPoint(x: x - width / 2, y: y + height / 4),
+                        CGPoint(x: x - width / 2, y: y - height / 4),
+                    ]
+                    let across = [
+                        hexSlot(grid, row - 1, col + shift),
+                        hexSlot(grid, row, col + 1),
+                        hexSlot(grid, row + 1, col + shift),
+                        hexSlot(grid, row + 1, col + shift - 1),
+                        hexSlot(grid, row, col - 1),
+                        hexSlot(grid, row - 1, col + shift - 1),
+                    ]
+                    let own = cageOf[cell]
+                    let centre = CGPoint(x: x, y: y)
+                    for (side, other) in across.enumerated() where own != -1 && (other == -1 || cageOf[other] != own) {
+                        let from = inset(corners[side], toward: centre)
+                        let to = inset(corners[(side + 1) % 6], toward: centre)
+                        cagePaths[own].move(to: from)
+                        cagePaths[own].addLine(to: to)
+                    }
+                    for (side, other) in across.enumerated() where other == -1 || other > cell {
+                        let flower = other == -1 || grid.boxOf(other) != grid.boxOf(cell)
+                        if flower {
+                            thick.move(to: corners[side])
+                            thick.addLine(to: corners[(side + 1) % 6])
+                        } else {
+                            thin.move(to: corners[side])
+                            thin.addLine(to: corners[(side + 1) % 6])
+                        }
+                    }
+                }
+            }
+            context.stroke(thin, with: .color(palette.thinLine), lineWidth: 1)
+            for (index, path) in cagePaths.enumerated() {
+                context.stroke(
+                    path, with: .color(board.wrongCages.contains(index) ? palette.wrong : palette.cageLine),
+                    style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            }
+            context.stroke(thick, with: .color(palette.thickLine), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        }
+    }
+
+    private func hexCageOf(grid: SudokuGrid) -> [Int] {
+        var result = [Int](repeating: -1, count: grid.cells)
+        for (index, cage) in board.cages.enumerated() {
+            for cell in cage.cells {
+                result[cell] = index
+            }
+        }
+        return result
+    }
+
+    private func inset(_ point: CGPoint, toward centre: CGPoint) -> CGPoint {
+        CGPoint(x: point.x + (centre.x - point.x) * 0.2, y: point.y + (centre.y - point.y) * 0.2)
+    }
+
+    private func hexCageSums(grid: SudokuGrid, width: CGFloat, height: CGFloat) -> some View {
+        ForEach(Array(board.cages.enumerated()), id: \.offset) { index, cage in
+            let anchor = cage.cells.min() ?? 0
+            let row = grid.slots.firstIndex { $0.contains(anchor) } ?? 0
+            let col = grid.slots[row].firstIndex(of: anchor) ?? 0
+            Text("\(cage.sum)")
+                .font(.system(size: width * 0.2, weight: .medium))
+                .foregroundStyle(board.wrongCages.contains(index) ? palette.wrong : palette.cageSum)
+                .offset(
+                    x: (CGFloat(col) + CGFloat(row % 2) * 0.5) * width + width * 0.26,
+                    y: CGFloat(row) * 0.75 * height + height * 0.24
+                )
+                .allowsHitTesting(false)
+                .accessibilityIdentifier("cage_sum_\(sudokuCellTag(anchor, grid).dropFirst(5))")
+        }
+    }
+
+    private func hexSlot(_ grid: SudokuGrid, _ row: Int, _ col: Int) -> Int {
+        guard row >= 0, row < grid.slots.count, col >= 0, col < grid.slots[row].count else { return -1 }
+        return grid.slots[row][col]
+    }
+
+    private var squareBoard: some View {
         GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
             let grid = board.grid
@@ -376,5 +537,19 @@ struct SudokuPadView: View {
         .accessibilityLabel(tool.description)
         .accessibilityAddTraits(tool.on ? .isSelected : [])
         .accessibilityIdentifier(tool.tag)
+    }
+}
+
+struct SudokuHexagon: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height / 4))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - rect.height / 4))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - rect.height / 4))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.height / 4))
+        path.closeSubpath()
+        return path
     }
 }

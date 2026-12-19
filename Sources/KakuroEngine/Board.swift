@@ -1,4 +1,6 @@
-public let sizes = [6, 8, 10, 12]
+public let squareSizes = [6, 8, 10, 12]
+
+public let sizes = squareSizes + [hexSize, hexEasySize, hexHardSize]
 
 public let maxDigit = 9
 
@@ -7,12 +9,14 @@ public struct Run: Sendable, Equatable {
     public let sum: Int
     public let isAcross: Bool
     public let clueCell: Int
+    public let direction: RunDirection
 
-    public init(cells: [Int], sum: Int, isAcross: Bool, clueCell: Int) {
+    public init(cells: [Int], sum: Int, isAcross: Bool, clueCell: Int, direction: RunDirection? = nil) {
         self.cells = cells
         self.sum = sum
         self.isAcross = isAcross
         self.clueCell = clueCell
+        self.direction = direction ?? (isAcross ? .across : .down)
     }
 }
 
@@ -25,28 +29,36 @@ public struct Puzzle: Sendable, Equatable {
     public let runsOf: [Int: [Run]]
     public let acrossClues: [Int: Int]
     public let downClues: [Int: Int]
+    public let slantClues: [Int: Int]
+    public let hex: Bool
 
-    public init(size: Int, solution: [Int], givens: Set<Int> = []) {
+    public init(size: Int, solution: [Int], givens: Set<Int> = [], hex: Bool = false) {
+        self.hex = hex
         self.size = size
         self.solution = solution
         self.givens = givens
         let isWhite = solution.map { $0 != 0 }
         self.isWhite = isWhite
-        let runs = Puzzle.findRuns(size: size, solution: solution, isWhite: isWhite)
+        let runs = hex ? Hex.runs(size: size, solution: solution) : Puzzle.findRuns(size: size, solution: solution, isWhite: isWhite)
         self.runs = runs
         var runsOf: [Int: [Run]] = [:]
         var acrossClues: [Int: Int] = [:]
         var downClues: [Int: Int] = [:]
+        var slantClues: [Int: Int] = [:]
         for run in runs {
             for cell in run.cells {
                 runsOf[cell, default: []].append(run)
             }
-            if run.isAcross {
+            switch run.direction {
+            case .across:
                 acrossClues[run.clueCell] = run.sum
-            } else {
+            case .down, .downRight:
                 downClues[run.clueCell] = run.sum
+            case .downLeft:
+                slantClues[run.clueCell] = run.sum
             }
         }
+        self.slantClues = slantClues
         self.runsOf = runsOf
         self.acrossClues = acrossClues
         self.downClues = downClues
@@ -55,12 +67,13 @@ public struct Puzzle: Sendable, Equatable {
     public func encode() -> String {
         let digits = solution.map(String.init).joined()
         let cells = givens.sorted().map(String.init).joined(separator: ",")
-        return "\(size);\(digits);\(cells)"
+        return "\(size)\(hex ? hexShape : "");\(digits);\(cells)"
     }
 
     public static func decode(_ text: String) -> Puzzle? {
         let parts = text.split(separator: ";", omittingEmptySubsequences: false)
-        guard parts.count >= 3, let size = Int(parts[0]), size > 0 else {
+        let hex = parts.first?.hasSuffix(hexShape) ?? false
+        guard parts.count >= 3, let size = Int(hex ? parts[0].dropLast() : parts[0]), size > 0 else {
             return nil
         }
         var solution: [Int] = []
@@ -70,7 +83,7 @@ public struct Puzzle: Sendable, Equatable {
             }
             solution.append(Int(ascii) - 48)
         }
-        guard solution.count == size * size else {
+        guard hex ? solution.count % size == 0 : solution.count == size * size else {
             return nil
         }
         var givens: Set<Int> = []
@@ -80,7 +93,7 @@ public struct Puzzle: Sendable, Equatable {
             }
             givens.insert(cell)
         }
-        return Puzzle(size: size, solution: solution, givens: givens)
+        return Puzzle(size: size, solution: solution, givens: givens, hex: hex)
     }
 
     private static func findRuns(size: Int, solution: [Int], isWhite: [Bool]) -> [Run] {
