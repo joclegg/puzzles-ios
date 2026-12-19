@@ -84,6 +84,10 @@ struct SudokuBoardView: View {
                     .padding(.leading, row % 2 == 1 ? width / 2 : 0)
                 }
             }
+            .overlay(alignment: .topLeading) {
+                hexEdges(grid: grid, width: width, height: height)
+                    .allowsHitTesting(false)
+            }
         }
         .aspectRatio((columns + 0.5) * 0.866 / (rows * 0.75 + 0.25), contentMode: .fit)
     }
@@ -94,7 +98,7 @@ struct SudokuBoardView: View {
             onCell(index)
         } label: {
             ZStack {
-                grid.boxOf(index) % 2 == 0 ? palette.background : palette.givenCell
+                palette.background
                 background(data)
                 if data.value != 0 {
                     Text("\(data.value)")
@@ -108,13 +112,58 @@ struct SudokuBoardView: View {
             }
             .frame(width: width, height: height)
             .clipShape(SudokuHexagon())
-            .padding(width * 0.03)
-            .frame(width: width, height: height)
             .contentShape(SudokuHexagon())
         }
         .buttonStyle(SudokuCellPress())
         .accessibilityLabel(data.value != 0 ? "\(data.value)" : "")
         .accessibilityIdentifier(sudokuCellTag(index, grid))
+    }
+
+    private func hexEdges(grid: SudokuGrid, width: CGFloat, height: CGFloat) -> some View {
+        Canvas { context, _ in
+            var thin = Path()
+            var thick = Path()
+            for (row, slots) in grid.slots.enumerated() {
+                let shift = row % 2
+                for (col, cell) in slots.enumerated() where cell >= 0 {
+                    let x = (CGFloat(col) + CGFloat(shift) * 0.5 + 0.5) * width
+                    let y = CGFloat(row) * 0.75 * height + height / 2
+                    let corners = [
+                        CGPoint(x: x, y: y - height / 2),
+                        CGPoint(x: x + width / 2, y: y - height / 4),
+                        CGPoint(x: x + width / 2, y: y + height / 4),
+                        CGPoint(x: x, y: y + height / 2),
+                        CGPoint(x: x - width / 2, y: y + height / 4),
+                        CGPoint(x: x - width / 2, y: y - height / 4),
+                    ]
+                    let across = [
+                        hexSlot(grid, row - 1, col + shift),
+                        hexSlot(grid, row, col + 1),
+                        hexSlot(grid, row + 1, col + shift),
+                        hexSlot(grid, row + 1, col + shift - 1),
+                        hexSlot(grid, row, col - 1),
+                        hexSlot(grid, row - 1, col + shift - 1),
+                    ]
+                    for (side, other) in across.enumerated() where other == -1 || other > cell {
+                        let flower = other == -1 || grid.boxOf(other) != grid.boxOf(cell)
+                        if flower {
+                            thick.move(to: corners[side])
+                            thick.addLine(to: corners[(side + 1) % 6])
+                        } else {
+                            thin.move(to: corners[side])
+                            thin.addLine(to: corners[(side + 1) % 6])
+                        }
+                    }
+                }
+            }
+            context.stroke(thin, with: .color(palette.thinLine), lineWidth: 1)
+            context.stroke(thick, with: .color(palette.thickLine), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        }
+    }
+
+    private func hexSlot(_ grid: SudokuGrid, _ row: Int, _ col: Int) -> Int {
+        guard row >= 0, row < grid.slots.count, col >= 0, col < grid.slots[row].count else { return -1 }
+        return grid.slots[row][col]
     }
 
     private var squareBoard: some View {
