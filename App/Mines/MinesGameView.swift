@@ -265,6 +265,10 @@ struct MinesGameView: View {
                 .accessibilityIdentifier("note_colour_\(index)")
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
+            Button("Clear") {
+                model.notes = Notes()
+            }
+            .accessibilityIdentifier("notes_clear")
         }
         .padding(.top, 8)
         .accessibilityIdentifier("notes_bar")
