@@ -198,10 +198,9 @@ struct SightlinesHomeView: View {
                     Text(sightlinesModeLabel(size)).font(.headline)
                     HStack(spacing: 4) {
                         ForEach(shownSizes.indices, id: \.self) { step in
+                            let rank = shownSizes.firstIndex(of: size) ?? 0
                             Capsule()
-                                .fill(
-                                    step <= (shownSizes.firstIndex(of: size) ?? 0)
-                                        ? SightlinesColors.accent : Color.primary.opacity(0.14))
+                                .fill(step <= rank ? SightlinesColors.accent : Color.primary.opacity(0.14))
                                 .frame(width: 12, height: 6)
                         }
                     }
