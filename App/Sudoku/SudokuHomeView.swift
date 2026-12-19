@@ -45,7 +45,8 @@ struct SudokuHomeView: View {
     private var header: some View {
         HStack(spacing: 0) {
             SudokuBackButton(action: navigator.back)
-            Text(AlternativeNames.name(for: .sudoku, enabled: alternativeNames)).font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
+            Text(AlternativeNames.homeName(for: .sudoku, enabled: alternativeNames, hex: mode.isHex))
+                .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
             Spacer()
             DailyCalendarButton(tab: .sudoku)
             SudokuIconButton(symbol: "chart.bar", label: "Best times", id: "stats") { navigator.push(.stats) }

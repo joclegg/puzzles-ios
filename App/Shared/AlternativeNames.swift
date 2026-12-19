@@ -87,6 +87,16 @@ enum AlternativeNames {
     static func name(for tab: SettingsTab, enabled: Bool) -> String {
         enabled ? session[tab] ?? tab.rawValue : tab.rawValue
     }
+
+    static func homeName(for tab: SettingsTab, enabled: Bool, hex: Bool, hexTitle: String? = nil) -> String {
+        if hex && enabled {
+            return "Hex \(name(for: tab, enabled: true))"
+        }
+        if hex, let hexTitle {
+            return hexTitle
+        }
+        return name(for: tab, enabled: enabled)
+    }
 }
 
 extension SettingsTab {

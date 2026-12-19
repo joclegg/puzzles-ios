@@ -55,7 +55,7 @@ struct SightlinesHomeView: View {
                 resumeDialog(saved)
             }
         }
-        .navigationTitle(AlternativeNames.name(for: .sightlines, enabled: alternativeNames))
+        .navigationTitle(AlternativeNames.homeName(for: .sightlines, enabled: alternativeNames, hex: mode == "Hex"))
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 DailyCalendarButton(tab: .sightlines)

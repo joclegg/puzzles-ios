@@ -106,7 +106,7 @@ struct MinesHomeView: View {
 
     private var header: some View {
         HStack(spacing: 4) {
-            Text(AlternativeNames.name(for: .mines, enabled: alternativeNames))
+            Text(AlternativeNames.homeName(for: .mines, enabled: alternativeNames, hex: mode == "Hex"))
                 .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
             Spacer()
             DailyCalendarButton(tab: .mines)
