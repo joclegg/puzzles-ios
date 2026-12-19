@@ -72,6 +72,30 @@ public enum Hex {
         return nil
     }
 
+    public static func ruledOut(_ grid: Grid, cell: Int, answer: Tile) -> [RuledOut] {
+        let linesOf = linesByCell(grid)
+        var tiles = grid.tiles
+        var result: [RuledOut] = []
+        for colour in colours where colour != answer {
+            tiles[cell] = colour
+            if let line = linesOf[cell].first(where: { !lineOk(tiles, $0) }) {
+                result.append(RuledOut(tile: colour, why: why(tiles, line, cell, colour), line: line))
+            }
+        }
+        return result
+    }
+
+    private static func why(_ tiles: [Tile], _ line: [Int], _ cell: Int, _ colour: Tile) -> Why {
+        let at = line.firstIndex(of: cell) ?? 0
+        let first = max(0, at - Grid.run + 1)
+        let last = min(at, line.count - Grid.run)
+        if first <= last, (first...last).contains(where: { start in line[start..<start + Grid.run].allSatisfy { tiles[$0] == colour } }) {
+            return .run
+        }
+        let cap = (line.count + colours.count - 1) / colours.count
+        return line.filter { tiles[$0] == colour }.count > cap ? .many : .room
+    }
+
     public static func generate(seed: Int64, size: Int = hexSize) -> Puzzle {
         var random = XorWowRandom(seed: seed)
         let (columns, rows) = hexDimensions[size] ?? (hexSize, hexRows)

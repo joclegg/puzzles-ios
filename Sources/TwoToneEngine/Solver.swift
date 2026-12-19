@@ -12,14 +12,28 @@ public struct Deduction: Sendable, Equatable {
     public let reason: Reason
     public let line: Line
     public let twin: Line?
+    public let ruledOut: [RuledOut]
 
-    public init(cells: [Int], tile: Tile, reason: Reason, line: Line, twin: Line? = nil) {
+    public init(cells: [Int], tile: Tile, reason: Reason, line: Line, twin: Line? = nil, ruledOut: [RuledOut] = []) {
         self.cells = cells
         self.tile = tile
         self.reason = reason
         self.line = line
         self.twin = twin
+        self.ruledOut = ruledOut
     }
+}
+
+public enum Why: Sendable, Equatable {
+    case run
+    case many
+    case room
+}
+
+public struct RuledOut: Sendable, Equatable {
+    public let tile: Tile
+    public let why: Why
+    public let line: [Int]
 }
 
 public enum Solver {

@@ -271,11 +271,8 @@ struct FriendsView: View {
                     }
                     .accessibilityIdentifier("board_row")
                 }
-                if !tab.times.contains(where: \.isMe) {
-                    Text("Solve this daily to see your friends' times.").foregroundStyle(.secondary)
-                }
             } else {
-                Text("No times yet. Solve this game's daily to see your friends' times.").foregroundStyle(.secondary)
+                Text("No times yet.").foregroundStyle(.secondary)
             }
         } header: {
             Text("Leaderboard")
