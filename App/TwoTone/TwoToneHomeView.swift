@@ -107,7 +107,7 @@ struct TwoToneHomeView: View {
     private var header: some View {
         HStack(spacing: 4) {
             Text(AlternativeNames.name(for: .twoTone, enabled: alternativeNames))
-                .font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.7)
+                .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
             Spacer()
             DailyCalendarButton(tab: .twoTone)
             headerButton("chart.bar", "Stats", "stats") { route = .stats }

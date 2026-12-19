@@ -82,7 +82,7 @@ struct SolitaireHomeView: View {
         HStack(spacing: 0) {
             SolitaireBackButton { dismiss() }
             Text(AlternativeNames.name(for: .solitaire, enabled: alternativeNames))
-                .font(.largeTitle)
+                .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
                 .frame(maxWidth: .infinity, alignment: .leading)
             DailyCalendarButton(tab: .solitaire)
             SolitaireIconButton(symbol: "chart.bar", label: "Stats", tag: "stats") { route = .stats }

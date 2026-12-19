@@ -103,7 +103,7 @@ struct MinesGameView: View {
             }
             MinesBoardView(
                 game: model.game, showMines: model.isOver && !minesHidden(model), zoomed: model.zoomed, canZoom: model.level.zooms,
-                focusCell: model.focusCell, flagTargets: flagHighlight ? model.flagTargets : [],
+                focusCell: model.focusCell, flagTargets: flagHighlight ? model.flagTargets : [], selected: model.flagFrom,
                 notes: notesOn ? model.notes : Notes(), onZoom: { model.zoomed = $0 },
                 onOpen: {
                     model.onCell(

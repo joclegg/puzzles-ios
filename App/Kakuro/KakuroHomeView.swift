@@ -57,7 +57,7 @@ struct KakuroHomeView: View {
     private var header: some View {
         HStack(spacing: 0) {
             KakuroBackButton(action: onBack)
-            Text(AlternativeNames.name(for: .kakuro, enabled: alternativeNames)).font(.largeTitle)
+            Text(AlternativeNames.name(for: .kakuro, enabled: alternativeNames)).font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
             Spacer()
             DailyCalendarButton(tab: .kakuro)
             headerButton("chart.bar", "Stats", "stats") { navigator.path.append(.stats) }

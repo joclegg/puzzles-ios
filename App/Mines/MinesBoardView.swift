@@ -12,6 +12,7 @@ struct MinesBoardView: View {
     let canZoom: Bool
     let focusCell: Int
     var flagTargets: Set<Int> = []
+    var selected: Int?
     var notes = Notes()
     let onZoom: (Bool) -> Void
     let onOpen: (Int) -> Void
@@ -81,6 +82,8 @@ struct MinesBoardView: View {
             shape.fill(background(cell, opened: opened, flagged: flagged, mine: mine))
             if hinted {
                 shape.stroke(MinesColors.hint, lineWidth: 3)
+            } else if selected == cell {
+                shape.stroke(Color.primary, lineWidth: 3)
             }
             if opened && number > 0 {
                 Text("\(number)").font(.system(size: size * 0.55, weight: .bold)).foregroundStyle(MinesColors.numbers[number - 1])
@@ -108,15 +111,29 @@ struct MinesBoardView: View {
     @ViewBuilder
     private func noteMarks(_ cell: Int, column: Int) -> some View {
         if notes.marks.contains(where: { $0.cell == cell }) || notes.cages.contains(where: { $0.cell == cell }) {
+            let present = MinesColors.notes.indices.filter {
+                notes.marks.contains(Note(colour: $0, cell: cell)) || notes.cages.contains(Note(colour: $0, cell: cell))
+            }
+            let hex = game.board.hex
             ZStack {
                 if let first = MinesColors.notes.indices.first(where: { notes.marks.contains(Note(colour: $0, cell: cell)) }) {
-                    RoundedRectangle(cornerRadius: 3).fill(MinesColors.notes[first].opacity(0.35))
+                    if hex {
+                        HexagonShape().fill(MinesColors.notes[first].opacity(0.35))
+                    } else {
+                        RoundedRectangle(cornerRadius: 3).fill(MinesColors.notes[first].opacity(0.35))
+                    }
                 }
-                ForEach(MinesColors.notes.indices, id: \.self) { colour in
-                    let inset = CGFloat(colour) * 3 + 1.5
-                    if notes.marks.contains(Note(colour: colour, cell: cell)) {
+                ForEach(present, id: \.self) { colour in
+                    let depth = CGFloat(present.firstIndex(of: colour) ?? 0)
+                    let inset = depth * 3 + 1.5
+                    let marked = notes.marks.contains(Note(colour: colour, cell: cell))
+                    if hex {
+                        HexNoteEdges(edges: marked ? Array(repeating: true, count: 6) : hexCageEdges(cell, colour: colour))
+                            .stroke(MinesColors.notes[colour], style: StrokeStyle(lineWidth: 3, dash: marked ? [] : [4.5, 3]))
+                            .padding(inset)
+                    } else if marked {
                         Rectangle().stroke(MinesColors.notes[colour], lineWidth: 3).padding(inset)
-                    } else if notes.cages.contains(Note(colour: colour, cell: cell)) {
+                    } else {
                         CageEdges(edges: cageEdges(cell, column: column, colour: colour))
                             .stroke(MinesColors.notes[colour], style: StrokeStyle(lineWidth: 3, dash: [4.5, 3]))
                             .padding(inset)
@@ -125,6 +142,21 @@ struct MinesBoardView: View {
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+        }
+    }
+
+    private func hexCageEdges(_ cell: Int, colour: Int) -> [Bool] {
+        let columns = game.board.columns
+        let rows = game.board.rows
+        let row = cell / columns
+        let column = cell % columns
+        let shift = row % 2
+        let neighbours = [
+            (row - 1, column + shift), (row, column + 1), (row + 1, column + shift),
+            (row + 1, column + shift - 1), (row, column - 1), (row - 1, column + shift - 1),
+        ]
+        return neighbours.map { r, c in
+            r < 0 || r >= rows || c < 0 || c >= columns || !notes.cages.contains(Note(colour: colour, cell: r * columns + c))
         }
     }
 
@@ -170,6 +202,27 @@ struct MinesBoardView: View {
             return "flagged"
         }
         return (showMines || cell == game.exploded) && mine ? "mine" : "hidden"
+    }
+}
+
+struct HexNoteEdges: Shape {
+    let edges: [Bool]
+
+    func path(in rect: CGRect) -> Path {
+        let points = [
+            CGPoint(x: rect.midX, y: rect.minY),
+            CGPoint(x: rect.maxX, y: rect.minY + rect.height / 4),
+            CGPoint(x: rect.maxX, y: rect.minY + rect.height * 3 / 4),
+            CGPoint(x: rect.midX, y: rect.maxY),
+            CGPoint(x: rect.minX, y: rect.minY + rect.height * 3 / 4),
+            CGPoint(x: rect.minX, y: rect.minY + rect.height / 4),
+        ]
+        var path = Path()
+        for (index, edge) in edges.enumerated() where edge {
+            path.move(to: points[index])
+            path.addLine(to: points[(index + 1) % 6])
+        }
+        return path
     }
 }
 
