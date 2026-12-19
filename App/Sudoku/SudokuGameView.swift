@@ -225,7 +225,7 @@ struct SudokuGameView: View {
                 }
                 menuItem("Settings", id: "menu_settings", enabled: true) {
                     if let saved = model.saved {
-                        navigator.push(.settings(saved.ref.mode))
+                        navigator.push(.settings(saved.ref.mode.settingsMode))
                     }
                 }
             }

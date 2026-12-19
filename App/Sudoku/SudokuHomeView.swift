@@ -53,7 +53,7 @@ struct SudokuHomeView: View {
                 navigator.push(.history)
             }
             SudokuIconButton(symbol: "gearshape", label: "Settings", id: "settings") {
-                navigator.push(.settings(mode))
+                navigator.push(.settings(mode.settingsMode))
             }
         }
     }
