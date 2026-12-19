@@ -145,6 +145,8 @@ struct KakuroBoardView: View {
                     Text("\(value)")
                         .font(.system(size: side * 0.55))
                         .foregroundStyle(isWrong ? colors.wrong : colors.digit)
+                } else if game.notes[cell] != 0, game.puzzle.hex {
+                    hexNotes(game.notes[cell], side: side)
                 } else if game.notes[cell] != 0 {
                     notes(game.notes[cell], side: side)
                 }
@@ -159,6 +161,19 @@ struct KakuroBoardView: View {
         .accessibilityValue(flags.joined(separator: " "))
         .accessibilityIdentifier("cell_r\(row + 1)c\(col + 1)")
         .accessibilityAddTraits(cell == game.selected ? .isSelected : [])
+    }
+
+    private func hexNotes(_ mask: Int, side: CGFloat) -> some View {
+        GeometryReader { proxy in
+            ForEach(hexNoteSpots(9), id: \.digit) { spot in
+                if mask & Combinations.bit(spot.digit) != 0 {
+                    Text("\(spot.digit)")
+                        .font(.system(size: proxy.size.width * 0.2))
+                        .foregroundStyle(colors.note)
+                        .position(x: proxy.size.width * spot.x, y: proxy.size.height * spot.y)
+                }
+            }
+        }
     }
 
     private func notes(_ mask: Int, side: CGFloat) -> some View {
