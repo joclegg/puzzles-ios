@@ -30,7 +30,7 @@ struct CrosswordHomeView: View {
         } intro: {
         } today: {
             section("Today", aside: dayMonthLabel(iso: CalendarDay.today.isoString)) {
-                HStack(spacing: 8) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                     ForEach(sizes, id: \.self, content: dailyTile)
                 }
             }

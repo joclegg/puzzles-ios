@@ -23,7 +23,7 @@ extension View {
 
 private let crosswordRules = [
     "Fill the grid with the answers to the clues.",
-    "Tap a cell to pick it. Tap it again to switch between across and down.",
+    "Tap a cell to pick it. Tap it again to switch direction.",
     "Type the answer with the keyboard.",
 ]
 
@@ -31,7 +31,7 @@ private func crosswordTutorial(hints: Bool) -> [CrosswordTourStep] {
     var steps = [
         CrosswordTourStep(
             target: "board",
-            text: "Tap a cell to pick it. Tap it again to switch between across and down. Type the answer with the keyboard."
+            text: "Tap a cell to pick it. Tap it again to switch direction. Type the answer with the keyboard."
         ),
         CrosswordTourStep(
             target: "clue_bar", text: "This is the clue for the word you're on. The arrows move to the previous or next clue."),
@@ -167,9 +167,15 @@ struct CrosswordGameView: View {
     }
 
     private var board: some View {
-        CrosswordBoardView(game: game, onCell: model.tapCell)
-            .frame(maxWidth: 560)
-            .crosswordTourTarget("board")
+        Group {
+            if game.puzzle.isHex {
+                CrosswordHexBoardView(game: game, onCell: model.tapCell)
+            } else {
+                CrosswordBoardView(game: game, onCell: model.tapCell)
+            }
+        }
+        .frame(maxWidth: 560)
+        .crosswordTourTarget("board")
     }
 
     private var header: some View {
@@ -221,7 +227,7 @@ struct CrosswordGameView: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 if let word = game.currentWord {
-                    Text(word.label).font(.caption.weight(.semibold)).foregroundStyle(colors.accent)
+                    Text(word.label(isHex: game.puzzle.isHex)).font(.caption.weight(.semibold)).foregroundStyle(colors.accent)
                     Text(model.clueText(word)).font(.body).lineLimit(3).minimumScaleFactor(0.8)
                 } else {
                     Text(" ").font(.body)
@@ -253,12 +259,12 @@ struct CrosswordGameView: View {
         return ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach([true, false], id: \.self) { across in
-                        Text(across ? "Across" : "Down")
+                    ForEach(game.puzzle.directions, id: \.self) { direction in
+                        Text(direction.name(isHex: game.puzzle.isHex))
                             .font(.headline)
                             .padding(.top, 12)
                             .padding(.bottom, 4)
-                        ForEach(words.filter { $0.element.isAcross == across }, id: \.offset) { index, word in
+                        ForEach(words.filter { $0.element.direction == direction }, id: \.offset) { index, word in
                             clueRow(index: index, word: word, current: index == current)
                         }
                     }
@@ -292,7 +298,7 @@ struct CrosswordGameView: View {
         .buttonStyle(.plain)
         .disabled(solved)
         .id(index)
-        .accessibilityIdentifier("clue_\(word.number)_\(word.isAcross ? "across" : "down")")
+        .accessibilityIdentifier("clue_\(word.number)_\(word.direction.tag)")
         .accessibilityAddTraits(current ? .isSelected : [])
     }
 

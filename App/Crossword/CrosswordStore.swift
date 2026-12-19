@@ -274,6 +274,12 @@ enum CrosswordBank {
             "small"
         case 13:
             "medium"
+        case 4:
+            "hex-small"
+        case 5:
+            "hex-medium"
+        case 6:
+            "hex-large"
         default:
             "large"
         }

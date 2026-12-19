@@ -72,13 +72,18 @@ public struct GameState: Sendable, Equatable {
     public var changes: [Change]
     public var undone: [Change]
     public var selected: Int?
-    public var isAcross: Bool
+    public var direction: Direction
     public var skipFilledCells: Bool
     public var showMistakes: Bool
     public var mistakes: Int
     public var hints: Int
     public var jumpedFrom: Int?
-    public var jumpedAcross = true
+    public var jumpedDirection = Direction.across
+
+    public var isAcross: Bool {
+        get { direction == .across }
+        set { direction = newValue ? .across : .down }
+    }
 
     public init(
         puzzle: Puzzle,
@@ -97,7 +102,7 @@ public struct GameState: Sendable, Equatable {
         self.changes = changes
         self.undone = undone
         self.selected = selected
-        self.isAcross = isAcross
+        self.direction = isAcross ? .across : .down
         self.skipFilledCells = skipFilledCells
         self.showMistakes = showMistakes
         self.mistakes = mistakes
@@ -137,8 +142,8 @@ public struct GameState: Sendable, Equatable {
         guard let selected else {
             return nil
         }
-        let primary = isAcross ? puzzle.acrossWord[selected] : puzzle.downWord[selected]
-        return primary ?? (isAcross ? puzzle.downWord[selected] : puzzle.acrossWord[selected])
+        return puzzle.wordIndex(at: selected, direction: direction)
+            ?? puzzle.directions.lazy.compactMap { puzzle.wordIndex(at: selected, direction: $0) }.first
     }
 
     public var currentWord: Word? {
@@ -162,19 +167,23 @@ public struct GameState: Sendable, Equatable {
         }
         var next = self
         next.selected = cell
-        if wordIndex(at: cell, across: isAcross) == nil {
-            next.isAcross = !isAcross
-        }
-        return next
+        return next.facingWord(at: cell)
     }
 
     private func toggleDirectionMoving() -> GameState {
-        guard let selected, wordIndex(at: selected, across: !isAcross) != nil else {
+        guard let selected, let start = puzzle.directions.firstIndex(of: direction) else {
             return self
         }
-        var next = self
-        next.isAcross = !isAcross
-        return next
+        let count = puzzle.directions.count
+        for offset in 1..<count {
+            let candidate = puzzle.directions[(start + offset) % count]
+            if puzzle.wordIndex(at: selected, direction: candidate) != nil {
+                var next = self
+                next.direction = candidate
+                return next
+            }
+        }
+        return self
     }
 
     private func arrowMoving(_ arrow: Arrow) -> GameState {
@@ -182,34 +191,24 @@ public struct GameState: Sendable, Equatable {
             return self
         }
         let horizontal = arrow == .left || arrow == .right
-        if horizontal != isAcross && wordIndex(at: selected, across: horizontal) != nil {
+        let target: Direction =
+            horizontal ? .across : (puzzle.isHex && direction != .across ? direction : .down)
+        if target != direction && puzzle.wordIndex(at: selected, direction: target) != nil {
             var next = self
-            next.isAcross = horizontal
+            next.direction = target
             return next
         }
-        let size = puzzle.size
-        var row = selected / size
-        var column = selected % size
-        while true {
-            switch arrow {
-            case .up: row -= 1
-            case .down: row += 1
-            case .left: column -= 1
-            case .right: column += 1
-            }
-            guard (0..<size).contains(row), (0..<size).contains(column) else {
-                return self
-            }
-            let cell = row * size + column
-            if puzzle.isWhite[cell] {
-                var next = self
-                next.selected = cell
-                if wordIndex(at: cell, across: isAcross) == nil {
-                    next.isAcross = !isAcross
-                }
-                return next
-            }
+        let by = arrow == .left || arrow == .up ? -1 : 1
+        var cell = puzzle.step(from: selected, direction: target, by: by)
+        while let current = cell, !puzzle.isWhite[current] {
+            cell = puzzle.step(from: current, direction: target, by: by)
         }
+        guard let landed = cell else {
+            return self
+        }
+        var next = self
+        next.selected = landed
+        return next.facingWord(at: landed)
     }
 
     private func nextClueMoving() -> GameState {
@@ -251,7 +250,7 @@ public struct GameState: Sendable, Equatable {
             if let following = next.nextEmptyWord(after: wordIndex) {
                 var landed = next.landOn(puzzle.words[following])
                 landed.jumpedFrom = selected
-                landed.jumpedAcross = word.isAcross
+                landed.jumpedDirection = word.direction
                 return landed
             }
             return next
@@ -268,7 +267,7 @@ public struct GameState: Sendable, Equatable {
             var next = self
             next.jumpedFrom = nil
             next.selected = jumpedFrom
-            next.isAcross = jumpedAcross
+            next.direction = jumpedDirection
             return next.set(cell: jumpedFrom, to: emptyMark)
         }
         if entries[selected] != emptyMark {
@@ -288,7 +287,7 @@ public struct GameState: Sendable, Equatable {
         }
         var next = self
         next.selected = last
-        next.isAcross = previous.isAcross
+        next.direction = previous.direction
         return next.set(cell: last, to: emptyMark)
     }
 
@@ -421,16 +420,14 @@ public struct GameState: Sendable, Equatable {
         return next
     }
 
-    private func wordIndex(at cell: Int, across: Bool) -> Int? {
-        across ? puzzle.acrossWord[cell] : puzzle.downWord[cell]
-    }
-
     func facingWord(at cell: Int) -> GameState {
-        guard wordIndex(at: cell, across: isAcross) == nil else {
+        guard puzzle.wordIndex(at: cell, direction: direction) == nil,
+            let other = puzzle.directions.first(where: { puzzle.wordIndex(at: cell, direction: $0) != nil })
+        else {
             return self
         }
         var next = self
-        next.isAcross = !isAcross
+        next.direction = other
         return next
     }
 
@@ -457,7 +454,7 @@ public struct GameState: Sendable, Equatable {
 
     private func landOn(_ word: Word) -> GameState {
         var next = self
-        next.isAcross = word.isAcross
+        next.direction = word.direction
         next.selected = word.cells.first { entries[$0] == emptyMark } ?? word.cells.first
         return next
     }
