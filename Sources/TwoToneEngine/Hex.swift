@@ -62,8 +62,9 @@ public enum Hex {
 
     public static func next(_ grid: Grid) -> (cell: Int, tile: Tile)? {
         let linesOf = linesByCell(grid)
-        for cell in grid.tiles.indices where grid.tiles[cell] == .empty {
-            let options = optionsAt(grid.tiles, cell, linesOf)
+        var tiles = grid.tiles
+        for cell in tiles.indices where tiles[cell] == .empty {
+            let options = optionsAt(&tiles, cell, linesOf)
             if options.count == 1 {
                 return (cell, options[0])
             }
@@ -121,18 +122,26 @@ public enum Hex {
         linesOf[cell].allSatisfy { lineOk(tiles, $0) }
     }
 
-    private static func optionsAt(_ tiles: [Tile], _ cell: Int, _ linesOf: [[[Int]]]) -> [Tile] {
-        colours.filter { tile in
-            var next = tiles
-            next[cell] = tile
-            return fitsAt(next, cell, linesOf)
+    private static func optionsAt(_ tiles: inout [Tile], _ cell: Int, _ linesOf: [[[Int]]]) -> [Tile] {
+        let before = tiles[cell]
+        var options: [Tile] = []
+        for tile in colours {
+            tiles[cell] = tile
+            if fitsAt(tiles, cell, linesOf) {
+                options.append(tile)
+            }
         }
+        tiles[cell] = before
+        return options
     }
 
-    private static func live(_ tiles: [Tile], _ cell: Int, _ linesOf: [[[Int]]]) -> Bool {
-        linesOf[cell].allSatisfy { line in
-            line.allSatisfy { tiles[$0] != .empty || !optionsAt(tiles, $0, linesOf).isEmpty }
+    private static func live(_ tiles: inout [Tile], _ cell: Int, _ linesOf: [[[Int]]]) -> Bool {
+        for line in linesOf[cell] {
+            for other in line where tiles[other] == .empty && optionsAt(&tiles, other, linesOf).isEmpty {
+                return false
+            }
         }
+        return true
     }
 
     private static func fill(
@@ -147,7 +156,7 @@ public enum Hex {
                 return nil
             }
             tiles[cell] = tile
-            if fitsAt(tiles, cell, linesOf) && live(tiles, cell, linesOf),
+            if fitsAt(tiles, cell, linesOf) && live(&tiles, cell, linesOf),
                 let filled = fill(&tiles, cell: cell + 1, linesOf: linesOf, random: &random, budget: &budget)
             {
                 return filled
@@ -163,7 +172,7 @@ public enum Hex {
         while progress {
             progress = false
             for cell in tiles.indices where tiles[cell] == .empty {
-                let options = optionsAt(tiles, cell, linesOf)
+                let options = optionsAt(&tiles, cell, linesOf)
                 if options.isEmpty {
                     return nil
                 }

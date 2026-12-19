@@ -106,7 +106,7 @@ struct TwoToneHomeView: View {
 
     private var header: some View {
         HStack(spacing: 4) {
-            Text(AlternativeNames.name(for: .twoTone, enabled: alternativeNames))
+            Text(mode == "Hex" ? "Three Tone" : AlternativeNames.name(for: .twoTone, enabled: alternativeNames))
                 .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
             Spacer()
             DailyCalendarButton(tab: .twoTone)

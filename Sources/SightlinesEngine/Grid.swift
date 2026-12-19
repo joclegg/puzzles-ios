@@ -67,6 +67,21 @@ public enum Direction: Sendable, CaseIterable {
     public static let square: [Direction] = [.up, .down, .left, .right]
     public static let hex: [Direction] = [.hexEast, .hexWest, .hexSouthEast, .hexNorthWest, .hexNorthEast, .hexSouthWest]
 
+    var index: Int {
+        switch self {
+        case .up: 0
+        case .down: 1
+        case .left: 2
+        case .right: 3
+        case .hexEast: 4
+        case .hexWest: 5
+        case .hexSouthEast: 6
+        case .hexNorthWest: 7
+        case .hexNorthEast: 8
+        case .hexSouthWest: 9
+        }
+    }
+
     public var rowStep: Int {
         switch self {
         case .up, .hexNorthWest, .hexNorthEast:
@@ -90,16 +105,76 @@ public enum Direction: Sendable, CaseIterable {
     }
 }
 
+final class RayTable: Sendable {
+    let rays: [[[Int]]]
+
+    init(size: Int, count: Int, hex: Bool) {
+        let directions = hex ? Direction.hex : Direction.square
+        rays = (0..<count).map { cell in
+            Direction.allCases.map { direction in
+                directions.contains(direction) ? RayTable.ray(cell, direction: direction, size: size, count: count, hex: hex) : []
+            }
+        }
+    }
+
+    private static func ray(_ cell: Int, direction: Direction, size: Int, count: Int, hex: Bool) -> [Int] {
+        if hex {
+            return hexRay(cell, direction: direction, size: size, count: count)
+        }
+        var cells: [Int] = []
+        var row = cell / size + direction.rowStep
+        var col = cell % size + direction.colStep
+        while (0..<size).contains(row) && (0..<size).contains(col) {
+            cells.append(row * size + col)
+            row += direction.rowStep
+            col += direction.colStep
+        }
+        return cells
+    }
+
+    private static func hexRay(_ cell: Int, direction: Direction, size: Int, count: Int) -> [Int] {
+        let rows = count / size
+        var cells: [Int] = []
+        var row = cell / size
+        var axial = cell % size - row / 2
+        while true {
+            row += direction.rowStep
+            axial += direction.colStep
+            let col = axial + (row < 0 ? -1 : row / 2)
+            guard (0..<rows).contains(row), (0..<size).contains(col) else {
+                return cells
+            }
+            cells.append(row * size + col)
+        }
+    }
+}
+
 public struct Grid: Sendable, Hashable {
     public let size: Int
     public let dots: [Dot]
     public let hex: Bool
+    private let table: RayTable
 
     public init(size: Int, dots: [Dot], hex: Bool = false) {
         precondition(hex ? dots.count % size == 0 : dots.count == size * size, "A grid needs size x size dots")
+        self.init(size: size, dots: dots, hex: hex, table: RayTable(size: size, count: dots.count, hex: hex))
+    }
+
+    private init(size: Int, dots: [Dot], hex: Bool, table: RayTable) {
         self.size = size
         self.dots = dots
         self.hex = hex
+        self.table = table
+    }
+
+    public static func == (lhs: Grid, rhs: Grid) -> Bool {
+        lhs.size == rhs.size && lhs.hex == rhs.hex && lhs.dots == rhs.dots
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(size)
+        hasher.combine(dots)
+        hasher.combine(hex)
     }
 
     public var directions: [Direction] {
@@ -131,42 +206,15 @@ public struct Grid: Sendable, Hashable {
     public func with(cell: Int, dot: Dot) -> Grid {
         var updated = dots
         updated[cell] = dot
-        return Grid(size: size, dots: updated, hex: hex)
+        return Grid(size: size, dots: updated, hex: hex, table: table)
     }
 
     public func ray(_ cell: Int, direction: Direction) -> [Int] {
-        if hex {
-            return hexRay(cell, direction: direction)
-        }
-        var cells: [Int] = []
-        var row = cell / size + direction.rowStep
-        var col = cell % size + direction.colStep
-        while (0..<size).contains(row) && (0..<size).contains(col) {
-            cells.append(row * size + col)
-            row += direction.rowStep
-            col += direction.colStep
-        }
-        return cells
-    }
-
-    private func hexRay(_ cell: Int, direction: Direction) -> [Int] {
-        let rows = dots.count / size
-        var cells: [Int] = []
-        var row = cell / size
-        var axial = cell % size - row / 2
-        while true {
-            row += direction.rowStep
-            axial += direction.colStep
-            let col = axial + (row < 0 ? -1 : row / 2)
-            guard (0..<rows).contains(row), (0..<size).contains(col) else {
-                return cells
-            }
-            cells.append(row * size + col)
-        }
+        table.rays[cell][direction.index]
     }
 
     public func seen(_ cell: Int, direction: Direction) -> Int {
-        ray(cell, direction: direction).prefix { dots[$0] == .blue }.count
+        count(ray(cell, direction: direction)) { $0 == .blue }
     }
 
     public func seen(_ cell: Int) -> Int {
@@ -174,7 +222,15 @@ public struct Grid: Sendable, Hashable {
     }
 
     public func reach(_ cell: Int, direction: Direction) -> Int {
-        ray(cell, direction: direction).prefix { dots[$0] != .red }.count
+        count(ray(cell, direction: direction)) { $0 != .red }
+    }
+
+    private func count(_ ray: [Int], while keep: (Dot) -> Bool) -> Int {
+        var count = 0
+        while count < ray.count && keep(dots[ray[count]]) {
+            count += 1
+        }
+        return count
     }
 
     public func encode() -> String {
