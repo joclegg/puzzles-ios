@@ -110,10 +110,15 @@ public struct GameState: Sendable, Equatable {
             next.hint = .mistake(cells: mistakes)
         } else if grid.hex {
             next.hint = Hex.next(grid).map { found in
-                .next(
+                let ruledOut = Hex.ruledOut(grid, cell: found.cell, answer: found.tile)
+                var cells: [Int] = []
+                for cell in ruledOut.flatMap(\.line) + [found.cell] where !cells.contains(cell) {
+                    cells.append(cell)
+                }
+                return Hint.next(
                     deduction: Deduction(
-                        cells: [found.cell], tile: found.tile, reason: .hex, line: Line(isRow: true, index: 0)),
-                    cells: [found.cell]
+                        cells: [found.cell], tile: found.tile, reason: .hex, line: Line(isRow: true, index: 0), ruledOut: ruledOut),
+                    cells: cells
                 )
             }
         } else if let deduction = Solver.next(grid) {

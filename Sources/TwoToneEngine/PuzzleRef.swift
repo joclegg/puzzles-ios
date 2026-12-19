@@ -121,6 +121,27 @@ extension GameState {
     }
 }
 
+private func colourName(_ tile: Tile) -> String {
+    switch tile {
+    case .red: "red"
+    case .blue: "blue"
+    case .yellow: "yellow"
+    case .empty: "empty"
+    }
+}
+
+private func hexMessage(_ deduction: Deduction) -> String {
+    let reasons = deduction.ruledOut.map { out in
+        let colour = colourName(out.tile)
+        switch out.why {
+        case .run: return "\(colour) would make three \(colour)s in a row"
+        case .many: return "\(colour) would give a line too many \(colour)s"
+        case .room: return "\(colour) would leave a line no room for the other colours"
+        }
+    }
+    return "This tile must be \(colourName(deduction.tile)): \(reasons.joined(separator: ", and "))."
+}
+
 extension Hint {
     public var message: String {
         switch self {
@@ -136,7 +157,7 @@ extension Hint {
             case .balance:
                 return "This \(line) already has half its tiles in one colour, so the rest are the other colour."
             case .hex:
-                return "Only one colour fits here without breaking a rule along one of its lines."
+                return hexMessage(deduction)
             case .unique:
                 return "Filling this \(line) one way would copy another \(line), so it goes the other way."
             }
