@@ -35,7 +35,7 @@ struct SudokuSettingsView: View {
                 general
                 VStack(alignment: .leading, spacing: 12) {
                     SudokuSegments(
-                        options: GameMode.allCases, selected: shown, label: \.label, id: { "settings_tab_\($0.slug)" },
+                        options: GameMode.square, selected: shown, label: \.label, id: { "settings_tab_\($0.slug)" },
                         onSelect: { mode = $0 })
                     SudokuModeSettingsForm(mode: shown).id(shown)
                 }

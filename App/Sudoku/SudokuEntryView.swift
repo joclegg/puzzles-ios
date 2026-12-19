@@ -258,7 +258,7 @@ struct SudokuEntryView: View {
                 }
                 .padding(.horizontal, 12)
                 SudokuSegments(
-                    options: GameMode.allCases, selected: model.mode, label: \.label, id: { "entry_\($0.slug)" },
+                    options: GameMode.square, selected: model.mode, label: \.label, id: { "entry_\($0.slug)" },
                     onSelect: { model.setMode($0) }
                 )
                 .padding(.horizontal, 12)

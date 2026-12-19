@@ -12,7 +12,7 @@ func sudokuDate(_ day: CalendarDay) -> Date {
 func sudokuModeSettings(_ mode: GameMode) -> ModeSettings {
     let defaults = UserDefaults.standard
     return ModeSettings(
-        mode: mode,
+        mode: mode.settingsMode,
         bool: { defaults.object(forKey: $0) as? Bool },
         string: { defaults.string(forKey: $0) }
     )

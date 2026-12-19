@@ -52,7 +52,7 @@ public enum Difficulty: Int, Sendable, CaseIterable, Comparable {
     }
 }
 
-public let classicLevels: [Difficulty] = [.fast, .easy, .medium, .hard, .expert, .hex]
+public let classicLevels: [Difficulty] = [.fast, .easy, .medium, .hard, .expert]
 public let killerLevels: [Difficulty] = Difficulty.allCases.filter { $0 != .hex }
 
 public enum Technique: Int, Sendable, CaseIterable, Comparable {

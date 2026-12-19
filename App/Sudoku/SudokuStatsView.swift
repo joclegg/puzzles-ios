@@ -82,9 +82,9 @@ enum SudokuHistoryFilter: String, CaseIterable {
         case .custom:
             game.ref.custom
         case .classic:
-            !game.ref.custom && game.ref.mode == .classic
+            !game.ref.custom && !game.ref.mode.isKiller
         case .killer:
-            !game.ref.custom && game.ref.mode == .killer
+            !game.ref.custom && game.ref.mode.isKiller
         }
     }
 }

@@ -3,13 +3,38 @@ import PuzzlesCore
 public enum GameMode: String, Sendable, CaseIterable, Hashable {
     case classic = "CLASSIC"
     case killer = "KILLER"
+    case hex = "HEX"
+    case killerHex = "KILLER_HEX"
+
+    public static let square: [GameMode] = [.classic, .killer]
+
+    public var isHex: Bool {
+        self == .hex || self == .killerHex
+    }
+
+    public var isKiller: Bool {
+        self == .killer || self == .killerHex
+    }
+
+    public var settingsMode: GameMode {
+        isKiller ? .killer : .classic
+    }
 
     public var levels: [Difficulty] {
-        self == .killer ? killerLevels : classicLevels
+        switch self {
+        case .classic: classicLevels
+        case .killer: killerLevels
+        case .hex, .killerHex: HexGenerator.levels
+        }
     }
 
     public var label: String {
-        self == .killer ? "Killer" : "Classic"
+        switch self {
+        case .classic: "Classic"
+        case .killer: "Killer"
+        case .hex: "Hex"
+        case .killerHex: "Killer hex"
+        }
     }
 
     public var slug: String {
@@ -17,7 +42,7 @@ public enum GameMode: String, Sendable, CaseIterable, Hashable {
     }
 
     var ordinal: Int64 {
-        self == .killer ? 1 : 0
+        Int64(Self.allCases.firstIndex(of: self) ?? 0)
     }
 }
 
@@ -83,9 +108,10 @@ public enum DailyIds {
             return nil
         }
         let fields = parts(id.dropFirst(PuzzleRef.dailyPrefix.count), separator: ":")
-        guard fields.count == 2, let kind = fields[0].split(separator: "_", omittingEmptySubsequences: false).first,
-            let mode = GameMode(rawValue: kind.uppercased()), let date = parseCalendarDay(fields[1])
-        else {
+        let kind = String(fields.first ?? "")
+        let mode = GameMode.allCases.sorted { $0.slug.count > $1.slug.count }
+            .first { kind == $0.slug || kind.hasPrefix("\($0.slug)_") }
+        guard fields.count == 2, let mode, let date = parseCalendarDay(fields[1]) else {
             return nil
         }
         return (mode, date)

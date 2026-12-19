@@ -5,7 +5,22 @@ public enum HexGenerator {
     private static let fillBudget = 2_000
     private static let grid = Grid.hex
 
-    public static func generate(seed: Int64) -> Puzzle {
+    public static let levels: [Difficulty] = [.easy, .medium, .hard]
+    private static let extraGivens: [Difficulty: Int] = [.easy: 10, .medium: 4]
+    private static let cageSize: [Difficulty: Int] = [.easy: 2, .medium: 3, .hard: 4]
+
+    static let adjacent: [[Int]] = {
+        var result = [Set<Int>](repeating: [], count: grid.cells)
+        for line in grid.houses where !grid.boxes.contains(line) {
+            for index in line.indices.dropFirst() {
+                result[line[index]].insert(line[index - 1])
+                result[line[index - 1]].insert(line[index])
+            }
+        }
+        return result.map { $0.sorted() }
+    }()
+
+    public static func generate(seed: Int64, difficulty: Difficulty = .hard) -> Puzzle {
         var random = XorWowRandom(seed: seed)
         let solution = fill(&random)
         var givens = solution
@@ -15,7 +30,45 @@ public enum HexGenerator {
                 givens[cell] = solution[cell]
             }
         }
+        let empty = givens.indices.filter { givens[$0] == 0 }
+        for cell in empty.shuffled(using: &random).prefix(extraGivens[difficulty] ?? 0) {
+            givens[cell] = solution[cell]
+        }
         return Puzzle(givens: givens, solution: solution)
+    }
+
+    public static func generateKiller(seed: Int64, difficulty: Difficulty) -> Puzzle {
+        var random = XorWowRandom(seed: seed)
+        let solution = fill(&random)
+        let cells = Array(solution.indices)
+        var cageOf = [Int](repeating: -1, count: cells.count)
+        var groups: [[Int]] = []
+        let maxSize = cageSize[difficulty] ?? 2
+        for start in cells.shuffled(using: &random) where cageOf[start] == -1 {
+            var group = [start]
+            cageOf[start] = groups.count
+            while group.count < maxSize {
+                let options = Set(group.flatMap { adjacent[$0] })
+                    .filter { cell in cageOf[cell] == -1 && group.allSatisfy { solution[$0] != solution[cell] } }
+                    .sorted()
+                if options.isEmpty {
+                    break
+                }
+                let pick = options[random.nextInt(below: options.count)]
+                group.append(pick)
+                cageOf[pick] = groups.count
+            }
+            groups.append(group)
+        }
+        let cages = groups.map { group in Cage(cells: group.sorted(), sum: group.reduce(0) { $0 + solution[$1] }) }
+        var givens = [Int](repeating: 0, count: cells.count)
+        for cell in cells.shuffled(using: &random) {
+            if Solver(givens: givens, cages: cages).countSolutions() == 1 {
+                break
+            }
+            givens[cell] = solution[cell]
+        }
+        return Puzzle(givens: givens, solution: solution, cages: cages)
     }
 
     public static func solvesBySingles(_ givens: [Int]) -> Bool {

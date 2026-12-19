@@ -302,7 +302,7 @@ enum GameSyncSources {
                 }
             },
             extraWrite: { json in
-                for mode in GameMode.allCases {
+                for mode in GameMode.square {
                     let inner = json[mode == .classic ? "classic" : "killer"] as? [String: Any] ?? [:]
                     for assist in assists {
                         let name = jsonName(fromEnum: assist.rawValue)

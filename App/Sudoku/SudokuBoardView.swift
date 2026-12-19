@@ -85,8 +85,11 @@ struct SudokuBoardView: View {
                 }
             }
             .overlay(alignment: .topLeading) {
-                hexEdges(grid: grid, width: width, height: height)
-                    .allowsHitTesting(false)
+                ZStack(alignment: .topLeading) {
+                    hexEdges(grid: grid, width: width, height: height)
+                    hexCageSums(grid: grid, width: width, height: height)
+                }
+                .allowsHitTesting(false)
             }
         }
         .aspectRatio((columns + 0.5) * 0.866 / (rows * 0.75 + 0.25), contentMode: .fit)
@@ -120,9 +123,11 @@ struct SudokuBoardView: View {
     }
 
     private func hexEdges(grid: SudokuGrid, width: CGFloat, height: CGFloat) -> some View {
-        Canvas { context, _ in
+        let cageOf = hexCageOf(grid: grid)
+        return Canvas { context, _ in
             var thin = Path()
             var thick = Path()
+            var cagePaths = [Path](repeating: Path(), count: board.cages.count)
             for (row, slots) in grid.slots.enumerated() {
                 let shift = row % 2
                 for (col, cell) in slots.enumerated() where cell >= 0 {
@@ -144,6 +149,14 @@ struct SudokuBoardView: View {
                         hexSlot(grid, row, col - 1),
                         hexSlot(grid, row - 1, col + shift - 1),
                     ]
+                    let own = cageOf[cell]
+                    let centre = CGPoint(x: x, y: y)
+                    for (side, other) in across.enumerated() where own != -1 && (other == -1 || cageOf[other] != own) {
+                        let from = inset(corners[side], toward: centre)
+                        let to = inset(corners[(side + 1) % 6], toward: centre)
+                        cagePaths[own].move(to: from)
+                        cagePaths[own].addLine(to: to)
+                    }
                     for (side, other) in across.enumerated() where other == -1 || other > cell {
                         let flower = other == -1 || grid.boxOf(other) != grid.boxOf(cell)
                         if flower {
@@ -157,7 +170,43 @@ struct SudokuBoardView: View {
                 }
             }
             context.stroke(thin, with: .color(palette.thinLine), lineWidth: 1)
+            for (index, path) in cagePaths.enumerated() {
+                context.stroke(
+                    path, with: .color(board.wrongCages.contains(index) ? palette.wrong : palette.cageLine),
+                    style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            }
             context.stroke(thick, with: .color(palette.thickLine), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        }
+    }
+
+    private func hexCageOf(grid: SudokuGrid) -> [Int] {
+        var result = [Int](repeating: -1, count: grid.cells)
+        for (index, cage) in board.cages.enumerated() {
+            for cell in cage.cells {
+                result[cell] = index
+            }
+        }
+        return result
+    }
+
+    private func inset(_ point: CGPoint, toward centre: CGPoint) -> CGPoint {
+        CGPoint(x: point.x + (centre.x - point.x) * 0.2, y: point.y + (centre.y - point.y) * 0.2)
+    }
+
+    private func hexCageSums(grid: SudokuGrid, width: CGFloat, height: CGFloat) -> some View {
+        ForEach(Array(board.cages.enumerated()), id: \.offset) { index, cage in
+            let anchor = cage.cells.min() ?? 0
+            let row = grid.slots.firstIndex { $0.contains(anchor) } ?? 0
+            let col = grid.slots[row].firstIndex(of: anchor) ?? 0
+            Text("\(cage.sum)")
+                .font(.system(size: width * 0.2, weight: .medium))
+                .foregroundStyle(board.wrongCages.contains(index) ? palette.wrong : palette.cageSum)
+                .offset(
+                    x: (CGFloat(col) + CGFloat(row % 2) * 0.5) * width + width * 0.26,
+                    y: CGFloat(row) * 0.75 * height + height * 0.24
+                )
+                .allowsHitTesting(false)
+                .accessibilityIdentifier("cage_sum_\(sudokuCellTag(anchor, grid).dropFirst(5))")
         }
     }
 

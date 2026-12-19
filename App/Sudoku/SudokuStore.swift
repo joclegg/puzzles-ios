@@ -180,16 +180,19 @@ final class SudokuStore {
     }
 
     private func lines(_ mode: GameMode, _ difficulty: Difficulty) async throws -> [String] {
-        if difficulty == .hex {
-            return [String](repeating: "", count: HexGenerator.bankSize)
+        if mode.isHex {
+            return [String](repeating: mode.rawValue, count: HexGenerator.bankSize)
         }
         let name = BankPick.fileName(mode: mode, difficulty: difficulty)
         return try await BankStore.shared.lines("sudoku/\(name).txt", retain: true)
     }
 
     private static func puzzle(_ bank: [String], _ index: Int, _ difficulty: Difficulty) -> Puzzle? {
-        if difficulty == .hex {
-            return HexGenerator.generate(seed: Int64(index))
+        if bank.first == GameMode.hex.rawValue {
+            return HexGenerator.generate(seed: Int64(index), difficulty: difficulty)
+        }
+        if bank.first == GameMode.killerHex.rawValue {
+            return HexGenerator.generateKiller(seed: Int64(index), difficulty: difficulty)
         }
         return try? PuzzleCodec.decode(bank[index])
     }
@@ -301,7 +304,7 @@ final class SudokuStore {
         }
         toppingUp = true
         Task {
-            for mode in GameMode.allCases {
+            for mode in GameMode.square {
                 for difficulty in mode.levels {
                     while await stock(mode, difficulty) < Self.stockTarget {
                         guard let fresh = await Self.generate(mode: mode, difficulty: difficulty) else {
@@ -320,7 +323,7 @@ final class SudokuStore {
             var random = XorWowRandom(seed: Int64.random(in: Int64.min...Int64.max))
             while !Task.isCancelled {
                 let made =
-                    mode == .killer
+                    mode.isKiller
                     ? Generator.killer(target: difficulty, random: &random)
                     : Generator.classic(target: difficulty, random: &random)
                 if let made {
