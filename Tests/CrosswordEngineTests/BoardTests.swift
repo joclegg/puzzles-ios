@@ -48,6 +48,6 @@ struct BoardTests {
     func names() {
         // Assert
         #expect(
-            sizes.map(sizeName) == ["Small", "Medium", "Large", "Hex small", "Hex medium", "Hex large"])
+            sizes.map(sizeName) == ["Small", "Medium", "Large", "Hex easy", "Hex medium", "Hex hard"])
     }
 }

@@ -1,5 +1,22 @@
 public let sizes = [11, 13, 15, 4, 5, 6]
 
+public let squareSizes = [11, 13, 15]
+
+public let hexSizes = [4, 5, 6]
+
+public func modeSizeName(_ size: Int) -> String {
+    switch size {
+    case 4:
+        "Easy"
+    case 5:
+        "Medium"
+    case 6:
+        "Hard"
+    default:
+        sizeName(size)
+    }
+}
+
 public let blockMark: Character = "#"
 
 public let emptyMark: Character = "."
@@ -15,11 +32,11 @@ public func sizeName(_ size: Int) -> String {
     case 15:
         "Large"
     case 4:
-        "Hex small"
+        "Hex easy"
     case 5:
         "Hex medium"
     case 6:
-        "Hex large"
+        "Hex hard"
     default:
         "\(size) x \(size)"
     }

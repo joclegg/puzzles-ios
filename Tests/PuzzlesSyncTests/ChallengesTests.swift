@@ -109,7 +109,7 @@ struct ChallengesTests {
             ("sightlines", "11", "Hex easy"),
             ("kakuro", "7", "Hex medium"),
             ("mines", "hexeasy", "Hex easy"),
-            ("crossword", "4", "Hex small"),
+            ("crossword", "4", "Hex easy"),
             ("sudoku", "killer_hex_easy", "Killer hex easy"),
             ("twoTone", "8", "8"),
         ])
