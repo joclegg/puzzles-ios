@@ -57,7 +57,8 @@ struct CrosswordHomeView: View {
     private var header: some View {
         HStack(spacing: 0) {
             CrosswordBackButton(action: onBack)
-            Text(AlternativeNames.homeName(for: .crossword, enabled: alternativeNames, hex: mode == "Hex")).font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
+            Text(AlternativeNames.homeName(for: .crossword, enabled: alternativeNames, hex: mode == "Hex"))
+                .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
             Spacer()
             DailyCalendarButton(tab: .crossword)
             headerButton("chart.bar", "Stats", "stats") { navigator.path.append(.stats) }

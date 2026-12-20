@@ -246,7 +246,7 @@ public struct GameState: Sendable, Equatable {
             next.selected = target
             return next
         }
-        if next.isComplete(word) {
+        if next.isComplete(word) || position == word.cells.count - 1 {
             if let following = next.nextEmptyWord(after: wordIndex) {
                 var landed = next.landOn(puzzle.words[following])
                 landed.jumpedFrom = selected
