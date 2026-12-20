@@ -1,3 +1,4 @@
+import PuzzlesCore
 import SudokuEngine
 import SwiftUI
 
@@ -109,8 +110,7 @@ struct SudokuBoardView: View {
                         .minimumScaleFactor(0.5)
                         .foregroundStyle(digitColor(data))
                 } else if data.notes != 0 {
-                    notes(data.notes, grid: grid, step: width, inCage: false)
-                        .padding(width * 0.12)
+                    hexNotes(data.notes, grid: grid, width: width, height: height)
                 }
             }
             .frame(width: width, height: height)
@@ -292,6 +292,21 @@ struct SudokuBoardView: View {
             return palette.wrong
         }
         return data.numberHighlighted ? palette.highlightedNote : palette.enteredDigit
+    }
+
+    private func hexNotes(_ mask: Int, grid: SudokuGrid, width: CGFloat, height: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(hexNoteSpots(grid.size), id: \.digit) { spot in
+                if mask & digitBit(spot.digit) != 0 {
+                    let match = spot.digit == board.highlightDigit
+                    Text("\(spot.digit)")
+                        .font(.system(size: width * 0.22, weight: match ? .bold : .regular))
+                        .foregroundStyle(match ? palette.highlightedNote : palette.noteDigit)
+                        .position(x: width * spot.x, y: height * spot.y)
+                }
+            }
+        }
+        .frame(width: width, height: height)
     }
 
     private func notes(_ mask: Int, grid: SudokuGrid, step: CGFloat, inCage: Bool) -> some View {

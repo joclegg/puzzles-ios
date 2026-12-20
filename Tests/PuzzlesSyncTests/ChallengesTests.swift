@@ -204,6 +204,46 @@ struct ChallengesTests {
         #expect(tabs.map(\.play) == ["6", "8", "10", "14"])
     }
 
+    @Test("given every sudoku mode when the board is built then classic, killer, hex and killer hex go in difficulty order")
+    func boardTabsOrderSudokuModes() {
+        // Arrange
+        let time = FriendTime(userId: "me", name: "me", score: Score(ms: 1000, moves: nil), isMe: true)
+        let plays = [
+            "killer_hex_easy", "hex_hard", "killer_evil", "classic_expert", "hex_easy",
+            "killer_beginner", "classic_fast", "killer_hex_medium", "classic_easy",
+        ]
+        let rows: [(puzzleId: String, time: FriendTime)] = plays.map { ("daily_\($0):2026-12-12", time) }
+
+        // Act
+        let tabs = Challenges.boardTabs(game: "sudoku", rows: rows)
+
+        // Assert
+        #expect(
+            tabs.map(\.play) == [
+                "classic_fast", "classic_easy", "classic_expert", "killer_beginner", "killer_evil",
+                "hex_easy", "hex_hard", "killer_hex_easy", "killer_hex_medium",
+            ])
+    }
+
+    @Test("given square and hex boards when the board is built then hex comes last, each in difficulty order")
+    func boardTabsPutHexLast() {
+        // Arrange
+        let time = FriendTime(userId: "me", name: "me", score: Score(ms: 1000, moves: nil), isMe: true)
+        func plays(_ game: String, _ list: [String]) -> [String] {
+            Challenges.boardTabs(game: game, rows: list.map { ("daily_2026-12-12_\($0)", time) }).map(\.play)
+        }
+
+        // Act
+        let twoTone = plays("twoTone", ["9", "6", "5", "10", "7", "4"])
+        let sightlines = plays("sightlines", ["12", "7", "10", "11", "5"])
+        let mines = plays("mines", ["hexhard", "hard", "hex", "easy", "hexeasy", "medium"])
+
+        // Assert
+        #expect(twoTone == ["4", "6", "10", "5", "7", "9"])
+        #expect(sightlines == ["5", "7", "11", "10", "12"])
+        #expect(mines == ["easy", "medium", "hard", "hexeasy", "hex", "hexhard"])
+    }
+
     @Test("given a day of friends' sudoku times when the board is built then each difficulty is a tab ranked by time")
     func boardTabsGroupByDifficulty() {
         // Arrange

@@ -15,8 +15,17 @@ private struct TourStep {
     let text: String
 }
 
-private func rules(pickColour: Bool) -> [String] {
-    [
+private func rules(pickColour: Bool, hex: Bool) -> [String] {
+    if hex {
+        return [
+            pickColour
+                ? "Fill every tile red, blue or yellow. Choose a colour under the board, then tap tiles to paint them."
+                : "Fill every tile red, blue or yellow. Tap a tile to cycle it: red, blue, yellow, empty.",
+            "No three tiles of the same colour next to each other along a line, in any of the three directions.",
+            "Every line shares its tiles as evenly as it can between the three colours.",
+        ]
+    }
+    return [
         pickColour
             ? "Fill every tile red or blue. Choose a colour under the board, then tap tiles to paint them."
             : "Fill every tile red or blue. Tap a tile to cycle it: red, blue, empty.",
@@ -234,7 +243,7 @@ struct TwoToneGameView: View {
         if rulesOpen {
             TwoToneDialog(title: "How to play", onDismiss: { rulesOpen = false }) {
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(rules(pickColour: pickColour), id: \.self) { Text($0) }
+                    ForEach(rules(pickColour: pickColour, hex: model.game.grid.hex), id: \.self) { Text($0) }
                 }
             } buttons: {
                 Button("Walk me through it") {

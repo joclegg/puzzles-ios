@@ -17,8 +17,8 @@ enum AlternativeNames {
             return names
         }
 
-        let shapes = shuffle(["Blocks", "Squares"])
-        let numbers = shuffle(["Number Blocks", "Number Squares"])
+        let shapes = shuffle(["Blocks", "Squares", "Hexes"])
+        let numbers = shuffle(["Number Blocks", "Number Squares", "Number Hexes"])
         let words = shuffle(["Words 1", "Words 2", "Words 3"])
         return [
             .twoTone: shapes[0], .sightlines: shapes[1],
@@ -89,10 +89,7 @@ enum AlternativeNames {
     }
 
     static func homeName(for tab: SettingsTab, enabled: Bool, hex: Bool, hexTitle: String? = nil) -> String {
-        if hex && enabled {
-            return "Hex \(name(for: tab, enabled: true))"
-        }
-        if hex, let hexTitle {
+        if hex, !enabled, let hexTitle {
             return hexTitle
         }
         return name(for: tab, enabled: enabled)

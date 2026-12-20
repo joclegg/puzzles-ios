@@ -21,11 +21,15 @@ extension View {
     }
 }
 
-private let kakuroRules = [
-    "Fill each white cell with a digit from 1 to 9.",
-    "The number above a diagonal is the sum of the run to its right; below it, the run beneath.",
-    "A digit can't repeat within a run.",
-]
+private func kakuroRules(hex: Bool) -> [String] {
+    [
+        "Fill each white cell with a digit from 1 to 9.",
+        hex
+            ? "Each number in a dark cell is the sum of the run that starts beside it: to the right, down to the right or down to the left."
+            : "The number above a diagonal is the sum of the run to its right; below it, the run beneath.",
+        "A digit can't repeat within a run.",
+    ]
+}
 
 private func kakuroTutorial(digitFirst: Bool) -> [KakuroTourStep] {
     [
@@ -296,7 +300,7 @@ struct KakuroGameView: View {
             onDismiss: { rulesOpen = false }
         ) {
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(kakuroRules, id: \.self) { Text($0) }
+                ForEach(kakuroRules(hex: game.puzzle.hex), id: \.self) { Text($0) }
             }
         }
     }

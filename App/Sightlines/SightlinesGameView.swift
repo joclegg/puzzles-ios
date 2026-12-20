@@ -230,7 +230,9 @@ struct SightlinesGameView: View {
             pickColour
                 ? "Fill every dot blue or red. Choose a colour under the board, then tap dots to paint them."
                 : "Fill every dot blue or red. Tap a dot to cycle it: blue, red, empty.",
-            "Blue dots can see other blue dots in their own row and column. Red dots block the view.",
+            model.game?.grid.hex == true
+                ? "Blue dots can see other blue dots along the three lines through them, in all six directions. Red dots block the view."
+                : "Blue dots can see other blue dots in their own row and column. Red dots block the view.",
             "A number says how many blue dots that dot can see.",
             "Every blue dot must see at least one other.",
         ]

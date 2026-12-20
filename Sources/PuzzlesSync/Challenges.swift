@@ -64,7 +64,8 @@ public enum Challenges {
     private static let attemptGames: Set<String> = ["codeBreaker", "fiveLetters"]
     private static let movesFirstGames: Set<String> = attemptGames.union(["slideOut", "solitaire"])
     private static let doneStatuses: Set<String> = ["solved", "completed", "won"]
-    private static let playOrder = ["today", "beginner", "easy", "medium", "hard", "expert"]
+    private static let playOrder = ["today", "fast", "beginner", "easy", "medium", "hard", "expert", "evil"]
+    private static let hexGroupWords: Set<String> = ["classic", "hex"]
     private static let hexPlayLabel: [String: [String: String]] = [
         "kakuro": ["5": "Hex easy", "7": "Hex medium", "9": "Hex hard"],
         "mines": ["hexeasy": "Hex easy", "hex": "Hex medium", "hexhard": "Hex hard"],
@@ -146,11 +147,15 @@ public enum Challenges {
                     times: times.sorted { compare(game: game, mine: $0.score, theirs: $1.score) < 0 })
             }
             .sorted { a, b in
-                let groups = (playGroup(a.play), playGroup(b.play))
+                let hexes = (isHexPlay(game: game, play: a.play), isHexPlay(game: game, play: b.play))
+                if hexes.0 != hexes.1 {
+                    return !hexes.0
+                }
+                let groups = (playGroup(game: game, play: a.play), playGroup(game: game, play: b.play))
                 if groups.0 != groups.1 {
                     return groups.0.compare(groups.1, options: .numeric) == .orderedAscending
                 }
-                let ranks = (playRank(a.play), playRank(b.play))
+                let ranks = (playRank(a.label), playRank(b.label))
                 if ranks.0 != ranks.1 {
                     return ranks.0 < ranks.1
                 }
@@ -296,12 +301,21 @@ public enum Challenges {
         (4...16).contains(code.count) && code.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
     }
 
-    private static func playGroup(_ play: String) -> String {
-        play.split(separator: "_").map(String.init).filter { !playOrder.contains($0) }.joined(separator: "_")
+    private static func isHexPlay(game: String, play: String) -> Bool {
+        hexPlayLabel[game]?[play] != nil || play.split(separator: "_").contains("hex")
     }
 
-    private static func playRank(_ play: String) -> Int {
-        let words = play.split(separator: "_").map(String.init)
+    private static func playGroup(game: String, play: String) -> String {
+        if hexPlayLabel[game]?[play] != nil {
+            return ""
+        }
+        return play.split(separator: "_").map(String.init)
+            .filter { !playOrder.contains($0) && !hexGroupWords.contains($0) }
+            .joined(separator: "_")
+    }
+
+    private static func playRank(_ label: String) -> Int {
+        let words = label.lowercased().split(separator: " ").map(String.init)
         return playOrder.firstIndex { words.contains($0) } ?? playOrder.count
     }
 
