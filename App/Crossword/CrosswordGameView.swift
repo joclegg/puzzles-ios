@@ -27,6 +27,13 @@ private let crosswordRules = [
     "Type the answer with the keyboard.",
 ]
 
+private let crosswordHexRules = [
+    "Fill the grid with the answers to the clues.",
+    "Words run in three directions: across, down to the right and down to the left. Only runs of three or more letters are words.",
+    "Tap a cell to pick it. Tap it again to switch direction.",
+    "Type the answer with the keyboard.",
+]
+
 private func crosswordTutorial(hints: Bool) -> [CrosswordTourStep] {
     var steps = [
         CrosswordTourStep(
@@ -379,7 +386,7 @@ extension CrosswordGameView {
             onDismiss: { rulesOpen = false }
         ) {
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(crosswordRules, id: \.self) { Text($0) }
+                ForEach(game.puzzle.isHex ? crosswordHexRules : crosswordRules, id: \.self) { Text($0) }
             }
         }
     }

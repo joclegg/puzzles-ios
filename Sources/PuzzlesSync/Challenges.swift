@@ -67,6 +67,7 @@ public enum Challenges {
     private static let playOrder = ["today", "fast", "beginner", "easy", "medium", "hard", "expert", "evil"]
     private static let hexGroupWords: Set<String> = ["classic", "hex"]
     private static let hexPlayLabel: [String: [String: String]] = [
+        "crossword": ["4": "Hex small", "5": "Hex medium", "6": "Hex large"],
         "kakuro": ["5": "Hex easy", "7": "Hex medium", "9": "Hex hard"],
         "mines": ["hexeasy": "Hex easy", "hex": "Hex medium", "hexhard": "Hex hard"],
         "sightlines": ["11": "Hex easy", "10": "Hex medium", "12": "Hex hard"],
