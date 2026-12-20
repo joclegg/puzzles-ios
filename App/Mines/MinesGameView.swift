@@ -15,11 +15,13 @@ private struct TourStep {
     let text: String
 }
 
-private let rules = [
-    "Open every cell that is not a mine.",
-    "A number tells you how many of the eight cells around it hide a mine. Flag the cells you know are mines.",
-    "Every board can be cleared by reasoning alone, starting from the open area. You never have to guess.",
-]
+private func rules(hex: Bool) -> [String] {
+    [
+        "Open every cell that is not a mine.",
+        "A number tells you how many of the \(hex ? "six" : "eight") cells around it hide a mine. Flag the cells you know are mines.",
+        "Every board can be cleared by reasoning alone, starting from the open area. You never have to guess.",
+    ]
+}
 
 private let tutorial = [
     TourStep(
@@ -338,7 +340,7 @@ struct MinesGameView: View {
         if rulesOpen {
             MinesDialog(title: "How to play", onDismiss: { rulesOpen = false }) {
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(rules, id: \.self) { Text(minesText($0)) }
+                    ForEach(rules(hex: model.game.board.hex), id: \.self) { Text(minesText($0)) }
                 }
             } buttons: {
                 Button("Walk me through it") {

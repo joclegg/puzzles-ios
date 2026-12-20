@@ -128,6 +128,11 @@ final class DefaultsFriendsStore: FriendsStoring {
         set { defaults.set(newValue, forKey: Self.prefix + "my_code") }
     }
 
+    var friendCount: Int {
+        get { defaults.integer(forKey: Self.prefix + "friend_count") }
+        set { defaults.set(newValue, forKey: Self.prefix + "friend_count") }
+    }
+
     var uploadedResults: Set<String> {
         get { Set(defaults.stringArray(forKey: Self.prefix + "uploaded") ?? []) }
         set { defaults.set(newValue.sorted(), forKey: Self.prefix + "uploaded") }

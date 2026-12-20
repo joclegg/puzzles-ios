@@ -32,6 +32,7 @@ public struct Friend: Equatable, Sendable, Identifiable {
 public protocol FriendsStoring: AnyObject {
     var pendingFriendCode: String? { get set }
     var myFriendCode: String? { get set }
+    var friendCount: Int { get set }
     var uploadedResults: Set<String> { get set }
     var filledResults: Set<String> { get set }
 }
@@ -50,6 +51,10 @@ public final class Friends {
 
     public var myFriendCode: String? {
         store.myFriendCode
+    }
+
+    public var friendCount: Int {
+        store.friendCount
     }
 
     @discardableResult
@@ -142,6 +147,7 @@ public final class Friends {
             return []
         }
         let ids = links.compactMap { $0["friend_id"] as? String }
+        store.friendCount = ids.count
         guard !ids.isEmpty,
             let rows = await select("profiles?select=user_id,display_name&user_id=in.(\(ids.joined(separator: ",")))", token: token)
         else {

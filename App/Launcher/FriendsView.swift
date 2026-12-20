@@ -14,6 +14,7 @@ final class FriendsModel {
     var boardDay = CalendarDay.today
     var boardPlay: String?
     private(set) var boardTabs: [BoardTab]?
+    private(set) var boardStale = false
     private var boardKey = ""
 
     private var service: Friends {
@@ -64,10 +65,11 @@ final class FriendsModel {
         }
         let key = "\(boardGame)/\(boardDay.isoString)"
         boardKey = key
-        boardTabs = nil
+        boardStale = true
         let rows = await service.board(game: boardGame, date: boardDay.isoString)
         if boardKey == key {
             boardTabs = Challenges.boardTabs(game: boardGame, rows: rows)
+            boardStale = false
         }
     }
 
@@ -193,7 +195,9 @@ struct FriendsView: View {
             }
         }
         Section("Your friends") {
-            if model.friends.isEmpty {
+            if !model.loaded {
+                Text("Loading…").foregroundStyle(.secondary)
+            } else if model.friends.isEmpty {
                 Text("No friends yet. Share your invite link to add some.").foregroundStyle(.secondary)
             }
             ForEach(model.friends) { friend in
@@ -249,6 +253,7 @@ struct FriendsView: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("board_tabs")
+                .opacity(model.boardStale ? 0.6 : 1)
             }
             if model.boardTabs == nil {
                 Text("Loading…").foregroundStyle(.secondary)
@@ -270,6 +275,7 @@ struct FriendsView: View {
                         Text(FriendTimes.scoreText(game: model.boardGame, score: time.score)).monospacedDigit()
                     }
                     .accessibilityIdentifier("board_row")
+                    .opacity(model.boardStale ? 0.6 : 1)
                 }
             } else {
                 Text("No times yet.").foregroundStyle(.secondary)
