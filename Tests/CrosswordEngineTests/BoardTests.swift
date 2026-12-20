@@ -44,9 +44,10 @@ struct BoardTests {
         #expect(text == "Pet that purrs (3)")
     }
 
-    @Test("given sizes when they are named then they read Small, Medium and Large")
+    @Test("given sizes when they are named then they read Small, Medium and Large, square then hex")
     func names() {
         // Assert
-        #expect(sizes.map(sizeName) == ["Small", "Medium", "Large"])
+        #expect(
+            sizes.map(sizeName) == ["Small", "Medium", "Large", "Hex easy", "Hex medium", "Hex hard"])
     }
 }

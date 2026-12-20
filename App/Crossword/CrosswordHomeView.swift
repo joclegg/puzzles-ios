@@ -9,6 +9,11 @@ struct CrosswordHomeView: View {
 
     @Environment(\.colorScheme) private var scheme
     @State private var resumeChoice: SavedGame?
+    @AppStorage("crossword.homeMode") private var mode = "Classic"
+
+    private var shownSizes: [Int] {
+        mode == "Hex" ? hexSizes : squareSizes
+    }
 
     private var store: CrosswordStore {
         CrosswordStore.shared
@@ -28,16 +33,17 @@ struct CrosswordHomeView: View {
                 continueCard(latest)
             }
         } intro: {
+            HomeModePicker(modes: ["Classic", "Hex"], selection: $mode)
         } today: {
             section("Today", aside: dayMonthLabel(iso: CalendarDay.today.isoString)) {
                 HStack(spacing: 8) {
-                    ForEach(sizes, id: \.self, content: dailyTile)
+                    ForEach(shownSizes, id: \.self, content: dailyTile)
                 }
             }
         } newPuzzle: {
             section("New puzzle", aside: nil) {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible())], spacing: 8) {
-                    ForEach(sizes, id: \.self, content: sizeTile)
+                    ForEach(shownSizes, id: \.self, content: sizeTile)
                 }
             }
         } footer: {
@@ -51,7 +57,8 @@ struct CrosswordHomeView: View {
     private var header: some View {
         HStack(spacing: 0) {
             CrosswordBackButton(action: onBack)
-            Text(AlternativeNames.name(for: .crossword, enabled: alternativeNames)).font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
+            Text(AlternativeNames.homeName(for: .crossword, enabled: alternativeNames, hex: mode == "Hex"))
+                .font(.largeTitle).lineLimit(1).minimumScaleFactor(0.5)
             Spacer()
             DailyCalendarButton(tab: .crossword)
             headerButton("chart.bar", "Stats", "stats") { navigator.path.append(.stats) }
@@ -116,7 +123,7 @@ struct CrosswordHomeView: View {
             navigator.openDaily(size: size)
         } label: {
             VStack(spacing: 4) {
-                Text(sizeName(size)).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(modeSizeName(size)).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 if done {
                     PuzzleIcon.image("checkmark")
                         .font(.system(size: 10, weight: .bold))
@@ -140,7 +147,7 @@ struct CrosswordHomeView: View {
 
     private func sizeTile(size: Int) -> some View {
         let saved = store.inProgress.first { !$0.ref.isDaily && $0.ref.size == size }
-        let rank = sizes.firstIndex(of: size) ?? 0
+        let rank = shownSizes.firstIndex(of: size) ?? 0
         return Button {
             if let saved {
                 resumeChoice = saved
@@ -150,9 +157,9 @@ struct CrosswordHomeView: View {
         } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(sizeName(size)).font(.headline)
+                    Text(modeSizeName(size)).font(.headline)
                     HStack(spacing: 4) {
-                        ForEach(sizes.indices, id: \.self) { index in
+                        ForEach(shownSizes.indices, id: \.self) { index in
                             Capsule()
                                 .fill(index <= rank ? accent : Color.primary.opacity(0.14))
                                 .frame(width: 12, height: 6)

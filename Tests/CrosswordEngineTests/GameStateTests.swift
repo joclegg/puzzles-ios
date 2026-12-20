@@ -162,8 +162,8 @@ struct GameStateTests {
         #expect(stepping.selected == 1)
     }
 
-    @Test("given an empty cell earlier in the word when the last cell is typed then the cursor stays on the last cell")
-    func staysOnLastCell() {
+    @Test("given an empty cell earlier in the word when the last cell is typed then the cursor moves to the next clue")
+    func movesOnFromLastCell() {
         // Arrange
         let state = GameState.start(puzzle: small).tapCell(1)
 
@@ -171,8 +171,8 @@ struct GameStateTests {
         let next = typed(state, "AT")
 
         // Assert
-        #expect(next.selected == 2)
-        #expect(next.currentWord?.label == "1 Across")
+        #expect(next.selected == 6)
+        #expect(next.currentWord?.label == "3 Across")
     }
 
     @Test("given a completed word when its last letter is typed then the cursor moves to the next clue's first empty cell")
