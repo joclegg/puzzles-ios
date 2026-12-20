@@ -36,6 +36,9 @@ struct WinDialog<Buttons: View>: View {
     @State private var dismissed = false
     @State private var dailies: [DailyLeft] = []
     @State private var friends = WinFriends()
+    @State private var friendsLoading = false
+    @State private var expectedFriends = 0
+    @State private var ready = false
     @State private var board: BoardStart?
     @State private var challenge: String?
     @State private var linkedShare: String?
@@ -111,6 +114,7 @@ struct WinDialog<Buttons: View>: View {
                 FriendsView(start: start)
             }
         }
+        .opacity(ready ? 1 : 0)
         .task(id: dailyGroup) {
             dailies = TodaysDailies.left(group: dailyGroup)
             if let shareText {
@@ -123,7 +127,13 @@ struct WinDialog<Buttons: View>: View {
             }
             if !lost {
                 challenge = AppLinks.challengeText(group: dailyGroup)
+                expectedFriends = SyncCenter.shared.signedIn ? SyncCenter.shared.friends.friendCount : 0
+                friendsLoading = true
+            }
+            ready = true
+            if !lost {
                 friends = await FriendTimes.friends(group: dailyGroup)
+                friendsLoading = false
             }
         }
     }
@@ -238,7 +248,24 @@ struct WinDialog<Buttons: View>: View {
                 .padding(.top, 12)
                 .accessibilityIdentifier("challenge_result")
         }
-        if friends.rows.count > 1 || !friends.waiting.isEmpty {
+        if friendsLoading && expectedFriends > 0 {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("FRIENDS").font(.caption2).foregroundStyle(.secondary)
+                ForEach(0...expectedFriends, id: \.self) { _ in
+                    Text(" ")
+                        .font(.subheadline)
+                        .frame(maxWidth: .infinity)
+                        .background(Color.secondary.opacity(0.15), in: RoundedRectangle(cornerRadius: 4))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                }
+                Text(" ").font(.caption)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .accessibilityHidden(true)
+            .accessibilityIdentifier("friends_loading")
+        } else if friends.rows.count > 1 || !friends.waiting.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 Text("FRIENDS").font(.caption2).foregroundStyle(.secondary)
                 ForEach(friends.rows) { row in
