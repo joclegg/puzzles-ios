@@ -112,6 +112,10 @@ struct SudokuBoardView: View {
                 } else if data.notes != 0 {
                     hexNotes(data.notes, grid: grid, width: width, height: height)
                 }
+                if data.marked {
+                    SudokuHexagon()
+                        .stroke(palette.trialMark, lineWidth: 5)
+                }
             }
             .frame(width: width, height: height)
             .clipShape(SudokuHexagon())
