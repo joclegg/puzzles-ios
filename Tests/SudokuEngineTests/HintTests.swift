@@ -30,6 +30,21 @@ struct HintTests {
         #expect(!hint.message.contains("first empty"))
     }
 
+    @Test("given a hex board when a hint is asked for then its digit is right and its words fit the board", arguments: 2...8)
+    func hexHint(step: Int) throws {
+        // Arrange
+        let solution = try #require(HexGenerator.generate(seed: 1).solution)
+        let givens = solution.enumerated().map { $0.offset % step == 0 ? $0.element : 0 }
+        let board = GameState(puzzle: Puzzle(givens: givens, solution: solution))
+
+        // Act
+        let hint = try #require(board.findHint())
+
+        // Assert
+        #expect(hint.digit == solution[hint.cell])
+        #expect(["row", "column", "box"].allSatisfy { !hint.message.contains($0) })
+    }
+
     @Test("given a wrong digit when a hint is asked for then it points at that cell first")
     func wrongDigitHint() throws {
         // Arrange

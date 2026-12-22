@@ -42,7 +42,7 @@ struct MinesHistoryView: View {
 
     var body: some View {
         GameHistoryView(
-            filters: Level.allCases.map(\.rawValue),
+            filters: Level.byDifficulty.map(\.rawValue),
             label: { Level.at($0).label },
             games: { filter in store.history.filter { filter == nil || $0.size == filter } },
             header: {

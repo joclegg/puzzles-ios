@@ -1,6 +1,6 @@
 public let squareSizes = [6, 8, 10, 12]
 
-public let sizes = squareSizes + [hexSize, hexEasySize, hexHardSize]
+public let sizes = squareSizes + hexSizes
 
 public let maxDigit = 9
 

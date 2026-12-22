@@ -6,6 +6,13 @@ import Testing
 struct MinesTests {
     private let board = Board.decode("4 3 0 3.11")!
 
+    @Test("given the levels when they are listed by difficulty then hex goes easiest first and the saved order stays")
+    func levelOrder() {
+        // Assert
+        #expect(Level.byDifficulty == [.easy, .medium, .hard, .hexEasy, .hex, .hexHard])
+        #expect(Level.allCases == [.easy, .medium, .hard, .hex, .hexEasy, .hexHard])
+    }
+
     @Test(
         "given the daily seed for 29 November 2026 when generated then it matches the web app",
         arguments: [

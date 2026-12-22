@@ -15,7 +15,7 @@ enum MinesGame: GameDefinition {
 
     @MainActor
     static let dailies = DailyProvider<Level>(
-        tab: .mines, group: { _ in "MINES" }, options: Level.allCases, label: \.label, tag: { "daily_play_mines_\($0.id)" },
+        tab: .mines, group: { _ in "MINES" }, options: Level.byDifficulty, label: \.label, tag: { "daily_play_mines_\($0.id)" },
         results: {
             MinesStore.shared.history.filter { $0.gameStatus == .solved }.compactMap {
                 dailyResult(id: $0.puzzleId, finishedAt: $0.finishedAt)

@@ -23,15 +23,17 @@ private func rules(hex: Bool) -> [String] {
     ]
 }
 
-private let tutorial = [
-    TourStep(
-        target: "board",
-        text: "Tap a cell to open it. Each number counts the mines in the eight cells around it. "
-            + "Long press to flag a mine, or tap a number and then a square next to it."
-    ),
-    TourStep(target: "flag_mode", text: "Or turn on flag mode, and taps place flags instead."),
-    TourStep(target: "menu", text: "Restart, a new board and settings live in this menu."),
-]
+private func tutorial(hex: Bool) -> [TourStep] {
+    [
+        TourStep(
+            target: "board",
+            text: "Tap a cell to open it. Each number counts the mines in the \(hex ? "six" : "eight") cells around it. "
+                + "Long press to flag a mine, or tap a number and then a \(hex ? "cell" : "square") next to it."
+        ),
+        TourStep(target: "flag_mode", text: "Or turn on flag mode, and taps place flags instead."),
+        TourStep(target: "menu", text: "Restart, a new board and settings live in this menu."),
+    ]
+}
 
 struct MinesGameView: View {
     let gameId: Int64
@@ -128,7 +130,7 @@ struct MinesGameView: View {
         .overlayPreferenceValue(TourAnchors.self) { anchors in
             GeometryReader { proxy in
                 if let tourStep {
-                    let steps = tutorial.filter { showFlagButton || $0.target != "flag_mode" }
+                    let steps = tutorial(hex: model.game.board.hex).filter { showFlagButton || $0.target != "flag_mode" }
                         .map { TourStep(target: $0.target, text: minesText($0.text)) }
                     MinesWalkthrough(
                         step: steps[tourStep],
