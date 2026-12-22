@@ -55,6 +55,8 @@ public enum Level: Int, CaseIterable, Sendable {
 
     public static let hexLevels: [Level] = [.hexEasy, .hex, .hexHard]
 
+    public static let byDifficulty: [Level] = square + hexLevels
+
     public var label: String {
         switch self {
         case .hexEasy: "Hex easy"

@@ -47,7 +47,7 @@ public enum Tile: Character, Sendable, CaseIterable {
 }
 
 public let squareSizes = [4, 6, 8, 10, 12]
-public let sizes = squareSizes + [hexSize, hexEasySize, hexHardSize]
+public let sizes = squareSizes + hexSizes
 
 public let hexEasySize = 5
 public let hexHardSize = 9

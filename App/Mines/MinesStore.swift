@@ -117,7 +117,7 @@ final class MinesStore {
 
     var stats: [LevelStats] {
         let games = history.map { (size: $0.size, status: $0.gameStatus, elapsedMs: $0.elapsedMs) }
-        return Level.allCases.map { LevelStats.of(level: $0, games: games) }
+        return Level.byDifficulty.map { LevelStats.of(level: $0, games: games) }
     }
 
     func dailySolved(date: CalendarDay) -> Set<Level> {

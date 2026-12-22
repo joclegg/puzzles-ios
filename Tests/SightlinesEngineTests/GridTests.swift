@@ -3,6 +3,12 @@ import Testing
 @testable import SightlinesEngine
 
 struct GridTests {
+    @Test("given the sizes when they are listed then squares come first and hex boards follow, easiest first")
+    func sizeOrder() {
+        // Assert
+        #expect(sizes == [4, 5, 6, 7, 8, 9, 11, 10, 12])
+    }
+
     @Test(
         "given a grid when a cell looks along its row and column then it sees blue dots up to the first red",
         arguments: [

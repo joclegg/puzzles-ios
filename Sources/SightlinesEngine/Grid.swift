@@ -25,7 +25,7 @@ public let hexRows = 12
 let hexShape = "h"
 
 public let squareSizes = Array(4...9)
-public let sizes = squareSizes + [hexSize, hexEasySize, hexHardSize]
+public let sizes = squareSizes + hexSizes
 public let hexDimensions: [Int: (columns: Int, rows: Int)] = [
     hexEasySize: (5, 8), hexSize: (hexColumns, hexRows), hexHardSize: (9, 14),
 ]
