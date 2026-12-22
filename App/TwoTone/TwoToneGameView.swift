@@ -35,14 +35,16 @@ private func rules(pickColour: Bool, hex: Bool) -> [String] {
     ]
 }
 
-private func tutorial(pickColour: Bool) -> [TourStep] {
-    [
+private func tutorial(pickColour: Bool, hex: Bool) -> [TourStep] {
+    let tap = hex ? "Tap a tile to cycle it: red, blue, yellow, empty." : "Tap a tile to cycle it: red, blue, empty."
+    let rule =
+        hex
+        ? "No three of a colour in a line, and every line shares its tiles as evenly as it can between the three colours."
+        : "No three of a colour in a line, and each row and column is half red, half blue."
+    return [
         TourStep(
             target: "board",
-            text: (pickColour
-                ? "Choose a colour under the board, then tap tiles to paint them."
-                : "Tap a tile to cycle it: red, blue, empty.")
-                + " No three of a colour in a line, and each row and column is half red, half blue."
+            text: (pickColour ? "Choose a colour under the board, then tap tiles to paint them." : tap) + " " + rule
         ),
         TourStep(target: "hint", text: "Stuck? The bulb points at the next step and explains it."),
         TourStep(target: "menu", text: "Restart, new puzzle, show the solution and settings live in this menu."),
@@ -132,7 +134,7 @@ struct TwoToneGameView: View {
         .overlayPreferenceValue(TourAnchors.self) { anchors in
             GeometryReader { proxy in
                 if let tourStep {
-                    let steps = tutorial(pickColour: pickColour)
+                    let steps = tutorial(pickColour: pickColour, hex: model.game.grid.hex)
                     TwoToneWalkthrough(
                         step: steps[tourStep],
                         index: tourStep,

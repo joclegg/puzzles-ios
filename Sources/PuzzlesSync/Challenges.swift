@@ -64,7 +64,7 @@ public enum Challenges {
     private static let attemptGames: Set<String> = ["codeBreaker", "fiveLetters"]
     private static let movesFirstGames: Set<String> = attemptGames.union(["slideOut", "solitaire"])
     private static let doneStatuses: Set<String> = ["solved", "completed", "won"]
-    private static let playOrder = ["today", "fast", "beginner", "easy", "medium", "hard", "expert", "evil"]
+    private static let playOrder = ["today", "fast", "beginner", "easy", "medium", "hard", "expert", "evil", "five", "six", "seven"]
     private static let hexGroupWords: Set<String> = ["classic", "hex"]
     private static let hexPlayLabel: [String: [String: String]] = [
         "crossword": ["4": "Hex easy", "5": "Hex medium", "6": "Hex hard"],

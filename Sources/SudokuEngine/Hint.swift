@@ -27,8 +27,12 @@ extension GameState {
             let digit = singleDigit(candidates[single])
             return Hint(cell: single, digit: digit, message: "Only \(digit) fits here.")
         }
-        for (name, houses) in [("row", grid.rows), ("column", grid.cols), ("box", grid.boxes)] {
-            for house in houses {
+        let named =
+            grid.isHex
+            ? [("line", grid.rows), ("line", grid.cols), ("flower", grid.boxes)]
+            : [("row", grid.rows), ("column", grid.cols), ("box", grid.boxes)]
+        for (name, houses) in named {
+            for house in houses where house.count == grid.size {
                 for digit in 1...grid.size {
                     let places = house.filter { candidates[$0] & digitBit(digit) != 0 }
                     if places.count == 1 {
@@ -53,7 +57,7 @@ extension GameState {
         return Hint(
             cell: cell,
             digit: solution[cell],
-            message: "This cell can only be \(list): everything else is in its row, column or box."
+            message: "This cell can only be \(list): everything else is in its \(grid.isHex ? "lines or flower" : "row, column or box")."
         )
     }
 }

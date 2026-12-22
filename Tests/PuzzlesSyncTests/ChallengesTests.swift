@@ -245,6 +245,33 @@ struct ChallengesTests {
         #expect(mines == ["easy", "medium", "hard", "hexeasy", "hex", "hexhard"])
     }
 
+    @Test("given every level of each game when the board is built then the tabs go in difficulty order")
+    func boardTabsOrderEveryGame() {
+        // Arrange
+        let time = FriendTime(userId: "me", name: "me", score: Score(ms: 1000, moves: nil), isMe: true)
+        let levels = [
+            "twoTone": ["4", "6", "8", "10", "12", "5", "7", "9"],
+            "sightlines": ["4", "5", "6", "7", "8", "9", "11", "10", "12"],
+            "kakuro": ["6", "8", "10", "12", "5", "7", "9"],
+            "crossword": ["11", "13", "15", "4", "5", "6"],
+            "mines": ["easy", "medium", "hard", "hexeasy", "hex", "hexhard"],
+            "wordWheel": ["five", "six", "seven"],
+            "slideOut": ["beginner", "easy", "medium", "hard", "expert"],
+            "chess": ["beginner", "easy", "medium", "hard", "expert"],
+            "codeBreaker": ["easy", "medium", "hard"],
+        ]
+
+        // Act
+        var tabs: [String: [String]] = [:]
+        for (game, plays) in levels {
+            let rows: [(puzzleId: String, time: FriendTime)] = plays.sorted().map { ("daily_2026-12-12_\($0)", time) }
+            tabs[game] = Challenges.boardTabs(game: game, rows: rows).map(\.play)
+        }
+
+        // Assert
+        #expect(tabs == levels)
+    }
+
     @Test("given a day of friends' sudoku times when the board is built then each difficulty is a tab ranked by time")
     func boardTabsGroupByDifficulty() {
         // Arrange

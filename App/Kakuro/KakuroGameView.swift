@@ -31,10 +31,14 @@ private func kakuroRules(hex: Bool) -> [String] {
     ]
 }
 
-private func kakuroTutorial(digitFirst: Bool) -> [KakuroTourStep] {
+private func kakuroTutorial(digitFirst: Bool, hex: Bool) -> [KakuroTourStep] {
     [
         KakuroTourStep(
-            target: "board", text: "Each white cell takes a digit from 1 to 9. A clue is the sum of the run to its right or below it."),
+            target: "board",
+            text: hex
+                ? "Each white cell takes a digit from 1 to 9. A number in a dark cell is the sum of the run that starts beside it: to the right, down to the right or down to the left."
+                : "Each white cell takes a digit from 1 to 9. A clue is the sum of the run to its right or below it."
+        ),
         KakuroTourStep(
             target: "pad",
             text: digitFirst
@@ -306,7 +310,7 @@ struct KakuroGameView: View {
     }
 
     private func tour(index: Int, anchors: [String: Anchor<CGRect>]) -> some View {
-        let steps = kakuroTutorial(digitFirst: digitFirst)
+        let steps = kakuroTutorial(digitFirst: digitFirst, hex: game.puzzle.hex)
         let step = steps[index]
         let last = index == steps.count - 1
         return GeometryReader { proxy in
