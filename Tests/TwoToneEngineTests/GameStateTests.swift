@@ -49,6 +49,46 @@ struct GameStateTests {
         #expect(undone.grid == puzzle.givens)
     }
 
+    @Test(
+        "given taps when mistakes are checked then only wrong tiles moved on from are found",
+        arguments: [
+            ([1], []),
+            ([1, 1, 1, 1], []),
+            ([1, 3], [1]),
+            ([3, 4, 4, 1], []),
+            ([1, 1, 1, 3], []),
+            ([1, 3, 1, 5], []),
+        ] as [([Int], [Int])]
+    )
+    func settledMistakes(taps: [Int], wrong: [Int]) {
+        // Act
+        let game = taps.reduce(GameState(puzzle: puzzle)) { $0.tap($1) }
+
+        // Assert
+        #expect(game.settledMistakes == wrong)
+    }
+
+    @Test("given a wrong tile moved on from when the next move is undone then it is no longer found")
+    func settledMistakeUndone() {
+        // Act
+        let game = GameState(puzzle: puzzle).tap(1).tap(3).undo()
+
+        // Assert
+        #expect(game.settledMistakes.isEmpty)
+    }
+
+    @Test("given one empty tile when it is filled wrongly then it is found at once")
+    func settledMistakeOnFullBoard() {
+        // Arrange
+        let puzzle = Puzzle(givens: solution.with(cell: 1, tile: .empty), solution: solution)
+
+        // Act
+        let game = GameState(puzzle: puzzle).tap(1)
+
+        // Assert
+        #expect(game.settledMistakes == [1])
+    }
+
     @Test("given taps saved as changes when the game is replayed then the grid matches")
     func replay() {
         // Arrange

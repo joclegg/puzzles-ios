@@ -22,6 +22,7 @@ enum TwoToneColors {
 enum TwoToneSettingKey {
     static let inputMode = "two_tone_input_mode"
     static let markBrokenRules = "two_tone_mark_broken_rules"
+    static let checkLastMove = "two_tone_check_last_move"
     static let showTimer = "two_tone_show_timer"
     static let showProgress = "two_tone_show_progress"
     static let showHints = "two_tone_show_hints"

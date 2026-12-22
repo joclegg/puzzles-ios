@@ -185,7 +185,8 @@ enum GameSyncSources {
             fields: prefixed(
                 "two_tone_",
                 [
-                    ("markBrokenRules", "mark_broken_rules", false), ("showTimer", "show_timer", true),
+                    ("markBrokenRules", "mark_broken_rules", false), ("checkLastMove", "check_last_move", false),
+                    ("showTimer", "show_timer", true),
                     ("showProgress", "show_progress", false), ("showHints", "show_hints", false),
                     ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
                 ]) + [.upper("inputMode", "two_tone_input_mode", "TAP_TO_CYCLE")]

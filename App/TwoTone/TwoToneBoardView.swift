@@ -86,6 +86,9 @@ struct TwoToneBoardView: View {
         if marks.broken.contains(cell) {
             parts.append("breaks a rule")
         }
+        if marks.wrong.contains(cell) {
+            parts.append("wrong colour")
+        }
         if marks.hintTargets.contains(cell) {
             parts.append("hinted")
         }
@@ -125,7 +128,7 @@ struct TwoToneBoardView: View {
         if marks.hintTwin.contains(cell) {
             return TwoToneColors.hintTarget
         }
-        if marks.broken.contains(cell) {
+        if marks.broken.contains(cell) || marks.wrong.contains(cell) {
             return TwoToneColors.broken
         }
         return nil
