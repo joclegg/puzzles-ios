@@ -257,8 +257,6 @@ struct SudokuGameIcon: View {
                 thin.addLine(to: CGPoint(x: side, y: at))
             }
             context.stroke(thin, with: .color(palette.thinLine), lineWidth: 1)
-            context.stroke(
-                Path(CGRect(x: 1, y: 1, width: side - 2, height: side - 2)), with: .color(palette.thickLine), lineWidth: 2)
             for (index, digit) in Self.digits.enumerated() where !digit.isEmpty {
                 context.draw(
                     Text(digit).font(.system(size: 11, weight: .bold)).foregroundStyle(Color.primary),
@@ -266,6 +264,7 @@ struct SudokuGameIcon: View {
             }
         }
         .frame(width: 56, height: 56)
+        .overlay { Rectangle().stroke(palette.thickLine, lineWidth: 3) }
         .accessibilityHidden(true)
     }
 }

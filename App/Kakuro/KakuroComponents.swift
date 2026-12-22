@@ -172,6 +172,7 @@ struct KakuroGameIcon: View {
             }
         }
         .frame(width: 56, height: 56)
+        .overlay { Rectangle().stroke(colors.line, lineWidth: 1) }
         .accessibilityHidden(true)
     }
 }
