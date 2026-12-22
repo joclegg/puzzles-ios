@@ -88,6 +88,10 @@ enum AlternativeNames {
         enabled ? session[tab] ?? tab.rawValue : tab.rawValue
     }
 
+    static func hasHexName(_ tab: SettingsTab, enabled: Bool) -> Bool {
+        ["Hexes", "Number Hexes"].contains(name(for: tab, enabled: enabled))
+    }
+
     static func homeName(for tab: SettingsTab, enabled: Bool, hex: Bool, hexTitle: String? = nil) -> String {
         if hex, !enabled, let hexTitle {
             return hexTitle

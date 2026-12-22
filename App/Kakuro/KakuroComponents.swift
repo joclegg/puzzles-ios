@@ -137,9 +137,24 @@ struct KakuroTileStyle: ViewModifier {
 }
 
 struct KakuroGameIcon: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
+        if AlternativeNames.hasHexName(.kakuro, enabled: alternativeNames) {
+            let colors = KakuroColors.of(scheme)
+            HexTrio(
+                cells: [
+                    .init(fill: colors.block), .init(fill: colors.background, label: "1"), .init(fill: colors.background, label: "2"),
+                ],
+                line: colors.line, slashed: true, labelColour: colors.digit, labelFont: .system(size: 16))
+        } else {
+            icon
+        }
+    }
+
+    @ViewBuilder
+    private var icon: some View {
         let colors = KakuroColors.of(scheme)
         ZStack {
             Canvas { context, size in

@@ -239,11 +239,23 @@ struct SudokuHomeView: View {
 }
 
 struct SudokuGameIcon: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     @Environment(\.sudokuPalette) private var palette
 
     private static let digits = ["5", "", "3", "", "7", "", "1", "", "9"]
 
     var body: some View {
+        if AlternativeNames.hasHexName(.sudoku, enabled: alternativeNames) {
+            HexTrio(
+                cells: ["5", "3", "7"].map { .init(fill: palette.background, label: $0) },
+                line: palette.thinLine, outline: palette.thickLine, labelFont: .system(size: 14, weight: .bold))
+        } else {
+            icon
+        }
+    }
+
+    @ViewBuilder
+    private var icon: some View {
         Canvas { context, size in
             let side = min(size.width, size.height)
             let cell = side / 3
