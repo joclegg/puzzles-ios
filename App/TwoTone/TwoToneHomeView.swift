@@ -260,7 +260,19 @@ private struct TwoToneHomeChrome: ViewModifier {
 }
 
 struct TwoToneGameIcon: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     var body: some View {
+        if AlternativeNames.hasHexName(.twoTone, enabled: alternativeNames) {
+            HexTrio(
+                cells: [.init(fill: TwoToneColors.red), .init(fill: TwoToneColors.blue), .init(fill: TwoToneColors.yellow)],
+                tiles: true)
+        } else {
+            icon
+        }
+    }
+
+    @ViewBuilder
+    private var icon: some View {
         SwiftUI.Grid(horizontalSpacing: 4, verticalSpacing: 4) {
             GridRow {
                 square(TwoToneColors.red)

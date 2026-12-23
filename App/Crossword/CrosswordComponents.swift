@@ -139,6 +139,8 @@ struct CrosswordTileStyle: ViewModifier {
 struct CrosswordGameIcon: View {
     @Environment(\.colorScheme) private var scheme
 
+    private static let block = Color(light: 0x1B232C, dark: 0x050608)
+    private static let background = Color(light: 0xFFFFFF, dark: 0x1C2026)
     private static let pattern = [false, false, false, true, false, true, false, false, false]
 
     var body: some View {
@@ -147,7 +149,7 @@ struct CrosswordGameIcon: View {
             let cell = size.width / 3
             for (index, isBlock) in Self.pattern.enumerated() {
                 let rect = CGRect(x: CGFloat(index % 3) * cell, y: CGFloat(index / 3) * cell, width: cell, height: cell)
-                context.fill(Path(rect), with: .color(isBlock ? colors.blockMark : colors.background))
+                context.fill(Path(rect), with: .color(isBlock ? Self.block : Self.background))
             }
             var lines = Path()
             for line in 0...3 {
@@ -163,6 +165,7 @@ struct CrosswordGameIcon: View {
                 at: CGPoint(x: cell / 2, y: cell / 2))
         }
         .frame(width: 56, height: 56)
+        .overlay { Rectangle().stroke(colors.line, lineWidth: 1) }
         .accessibilityHidden(true)
     }
 }

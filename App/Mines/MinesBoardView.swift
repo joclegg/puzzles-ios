@@ -257,7 +257,7 @@ struct MinesGameIcon: View {
             GridRow {
                 number(1)
                 RoundedRectangle(cornerRadius: 5).fill(MinesColors.hidden).frame(width: 26, height: 26)
-                    .overlay { PuzzleIcon.image("flag.fill").resizable().frame(width: 16, height: 16).foregroundStyle(MinesColors.flag) }
+                    .overlay { PuzzleIcon.image("flag").resizable().frame(width: 16, height: 16).foregroundStyle(MinesColors.flag) }
             }
             GridRow {
                 number(2)
