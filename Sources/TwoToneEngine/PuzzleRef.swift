@@ -86,16 +86,35 @@ public struct SizeStats: Sendable, Equatable {
     }
 }
 
+public enum MistakeCheck: Sendable, CaseIterable {
+    case off
+    case brokenRules
+    case afterNextMove
+
+    public init(markBrokenRules: Bool, checkLastMove: Bool) {
+        self = checkLastMove ? .afterNextMove : markBrokenRules ? .brokenRules : .off
+    }
+}
+
 public struct BoardMarks: Sendable, Equatable {
     public let givens: Set<Int>
     public let broken: Set<Int>
+    public let wrong: Set<Int>
     public let hintLine: Set<Int>
     public let hintTargets: Set<Int>
     public let hintTwin: Set<Int>
 }
 
 extension GameState {
-    public func boardMarks(markBrokenRules: Bool) -> BoardMarks {
+    public func message(mistakeCheck: MistakeCheck) -> String? {
+        if let hint {
+            return hint.message
+        }
+        let mistakes = mistakeCheck == .afterNextMove ? settledMistakes : []
+        return mistakes.isEmpty ? nil : Hint.mistake(cells: mistakes).message
+    }
+
+    public func boardMarks(mistakeCheck: MistakeCheck) -> BoardMarks {
         var line = Set<Int>()
         var targets = Set<Int>()
         var twin = Set<Int>()
@@ -113,7 +132,8 @@ extension GameState {
         }
         return BoardMarks(
             givens: Set(grid.tiles.indices.filter(puzzle.isGiven)),
-            broken: markBrokenRules ? brokenCells : [],
+            broken: mistakeCheck == .brokenRules ? brokenCells : [],
+            wrong: mistakeCheck == .afterNextMove ? Set(settledMistakes) : [],
             hintLine: line,
             hintTargets: targets,
             hintTwin: twin

@@ -70,6 +70,15 @@ public struct GameState: Sendable, Equatable {
         grid.brokenCells()
     }
 
+    public var settledMistakes: [Int] {
+        let current = grid.tiles.contains(.empty) ? changes.last?.cell : nil
+        return wrongCells.filter { $0 != current }
+    }
+
+    private var wrongCells: [Int] {
+        grid.tiles.indices.filter { grid.tiles[$0] != .empty && grid.tiles[$0] != puzzle.solution.tiles[$0] }
+    }
+
     public func tap(_ cell: Int) -> GameState {
         changing(cell) { grid.hex ? $0.hexNext : $0.next }
     }
@@ -105,7 +114,7 @@ public struct GameState: Sendable, Equatable {
             return self
         }
         var next = self
-        let mistakes = grid.tiles.indices.filter { grid.tiles[$0] != .empty && grid.tiles[$0] != puzzle.solution.tiles[$0] }
+        let mistakes = wrongCells
         if !mistakes.isEmpty {
             next.hint = .mistake(cells: mistakes)
         } else if grid.hex {

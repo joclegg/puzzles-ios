@@ -67,11 +67,16 @@ struct TwoToneGameView: View {
 
     @AppStorage(TwoToneSettingKey.inputMode) private var inputMode = TwoToneInputMode.tapToCycle
     @AppStorage(TwoToneSettingKey.markBrokenRules) private var markBrokenRules = false
+    @AppStorage(TwoToneSettingKey.checkLastMove) private var checkLastMove = false
     @AppStorage(TwoToneSettingKey.showTimer) private var showTimer = true
     @AppStorage(TwoToneSettingKey.showProgress) private var showProgress = false
     @AppStorage(TwoToneSettingKey.showHints) private var showHints = false
     @AppStorage(TwoToneSettingKey.showTutorial) private var showTutorial = true
     @AppStorage(TwoToneSettingKey.allowReveal) private var allowReveal = false
+
+    private var mistakeCheck: MistakeCheck {
+        MistakeCheck(markBrokenRules: markBrokenRules, checkLastMove: checkLastMove)
+    }
 
     private var pickColour: Bool {
         inputMode == TwoToneInputMode.pickColour
@@ -112,7 +117,7 @@ struct TwoToneGameView: View {
             topBar(model)
             TwoToneBoardView(
                 grid: model.game.grid,
-                marks: model.game.boardMarks(markBrokenRules: markBrokenRules),
+                marks: model.game.boardMarks(mistakeCheck: mistakeCheck),
                 showGivens: showGivens,
                 onTile: { model.onTile($0, pickColour: pickColour) }
             )
@@ -122,7 +127,7 @@ struct TwoToneGameView: View {
             if pickColour {
                 TwoToneColourPicker(colour: Bindable(model).colour, hex: model.game.grid.hex).padding(.top, 16)
             }
-            if let message = model.game.hint?.message {
+            if let message = model.game.message(mistakeCheck: mistakeCheck) {
                 Text(message)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 24)

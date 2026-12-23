@@ -70,7 +70,7 @@ struct PuzzleRefTests {
 
         // Act
         let state = GameState(puzzle: puzzle).tap(1).withHint()
-        let marks = state.boardMarks(markBrokenRules: false)
+        let marks = state.boardMarks(mistakeCheck: .off)
 
         // Assert
         #expect(marks.hintTargets == [1])
@@ -87,7 +87,7 @@ struct PuzzleRefTests {
         let puzzle = Puzzle(givens: solution.with(cell: 1, tile: .empty), solution: solution)
 
         // Act
-        let marks = GameState(puzzle: puzzle).withHint().boardMarks(markBrokenRules: true)
+        let marks = GameState(puzzle: puzzle).withHint().boardMarks(mistakeCheck: .brokenRules)
 
         // Assert
         #expect(marks.hintTargets == [1])
@@ -103,10 +103,43 @@ struct PuzzleRefTests {
         let puzzle = Puzzle(givens: givens, solution: solution)
 
         // Act
-        let marks = GameState(puzzle: puzzle).withHint().boardMarks(markBrokenRules: false)
+        let marks = GameState(puzzle: puzzle).withHint().boardMarks(mistakeCheck: .off)
 
         // Assert
         #expect(marks.hintTargets == [31])
         #expect(marks.hintTwin == Set(0..<6).union(30..<36))
+    }
+
+    @Test("given a wrong tile when another tile is filled then it is marked and explained only with the delayed check")
+    func settledMistakeMarks() {
+        // Arrange
+        let solution = Grid.parse(size: 4, text: "RBBR BRRB RBRB BRBR")!
+        let puzzle = Puzzle(givens: Grid.parse(size: 4, text: "R... .... .... ....")!, solution: solution)
+
+        // Act
+        let state = GameState(puzzle: puzzle).tap(1).tap(3)
+
+        // Assert
+        #expect(state.boardMarks(mistakeCheck: .afterNextMove).wrong == [1])
+        #expect(state.boardMarks(mistakeCheck: .brokenRules).wrong.isEmpty)
+        #expect(state.message(mistakeCheck: .afterNextMove) == "This tile is the wrong colour.")
+        #expect(state.message(mistakeCheck: .off) == nil)
+    }
+
+    @Test(
+        "given the saved switches when the mistake check is read then the delayed check wins",
+        arguments: [
+            (false, false, MistakeCheck.off),
+            (true, false, .brokenRules),
+            (false, true, .afterNextMove),
+            (true, true, .afterNextMove),
+        ]
+    )
+    func mistakeCheck(markBrokenRules: Bool, checkLastMove: Bool, expected: MistakeCheck) {
+        // Act
+        let check = MistakeCheck(markBrokenRules: markBrokenRules, checkLastMove: checkLastMove)
+
+        // Assert
+        #expect(check == expected)
     }
 }
