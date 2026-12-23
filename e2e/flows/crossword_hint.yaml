@@ -1,5 +1,5 @@
 appId: com.joclegg.puzzles
-name: Crossword - with hints on, a hint points at the next letter and, set to fill, fills it in
+name: Crossword - a hint points at the next letter and, set to fill, fills it in
 ---
 - launchApp:
     clearState: true
@@ -7,24 +7,6 @@ name: Crossword - with hints on, a hint points at the next letter and, set to fi
       fixture: "crossword_empty"
 - waitForAnimationToEnd:
     timeout: 1500
-- assertNotVisible:
-    id: "hint"
-- tapOn:
-    id: "game_menu"
-- repeat:
-    times: 3
-    while:
-      notVisible:
-        id: "setting_show_hints"
-    commands:
-      - tapOn:
-          id: "menu_settings"
-      - waitForAnimationToEnd:
-          timeout: 1500
-- tapOn:
-    id: "setting_show_hints"
-- tapOn:
-    id: "back"
 - tapOn:
     id: "hint"
 - assertVisible:

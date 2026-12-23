@@ -73,7 +73,7 @@ sudoku_resume_per_level 48
 sudoku_settings 93
 sudoku_settings_per_mode 66
 sudoku_smoke 37
-two_tone_helpers_off 23
+two_tone_helpers_on_by_default 23
 two_tone_hint_and_undo 27
 two_tone_pick_colour 24
 two_tone_resume 37

@@ -8,9 +8,9 @@ struct ChessSettingsView: View {
 
     @AppStorage(ChessSettingKey.showTimer) private var showTimer = true
     @AppStorage(ChessSettingKey.showCoordinates) private var showCoordinates = true
-    @AppStorage(ChessSettingKey.showHints) private var showHints = false
+    @AppStorage(ChessSettingKey.showHints) private var showHints = true
     @AppStorage(ChessSettingKey.showTutorial) private var showTutorial = true
-    @AppStorage(ChessSettingKey.allowReveal) private var allowReveal = false
+    @AppStorage(ChessSettingKey.allowReveal) private var allowReveal = true
 
     var body: some View {
         ScrollView {

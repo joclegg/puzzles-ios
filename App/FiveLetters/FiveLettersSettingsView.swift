@@ -18,9 +18,9 @@ enum FiveLettersSetting: String, CaseIterable, Identifiable {
 
     var defaultValue: Bool {
         switch self {
-        case .hardMode, .highContrast, .letterFirst, .showHints, .allowReveal:
+        case .hardMode, .highContrast, .letterFirst:
             false
-        case .showTutorial:
+        case .showHints, .showTutorial, .allowReveal:
             true
         }
     }

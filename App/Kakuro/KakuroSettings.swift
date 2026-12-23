@@ -19,10 +19,10 @@ enum KakuroToggle: String, CaseIterable {
 
     var defaultValue: Bool {
         switch self {
-        case .showTimer, .showTutorial:
-            true
-        case .showMistakeCount, .autoRemoveNotes, .highlightRuns, .showCombinations, .greyUsedDigits, .showHints, .allowReveal:
+        case .showCombinations:
             false
+        case .showMistakeCount, .autoRemoveNotes, .highlightRuns, .showTimer, .greyUsedDigits, .showHints, .showTutorial, .allowReveal:
+            true
         }
     }
 }
@@ -31,6 +31,7 @@ enum KakuroKeys {
     static let inputMode = "kakuro_input_mode"
     static let mistakeCheck = "kakuro_mistake_check"
     static let hintFill = "kakuro_hint_fill"
+    static let defaultMistakeCheck = MistakeCheck.showWrong
     static let combinationOrder = "kakuro_combination_order"
 }
 
@@ -43,7 +44,8 @@ struct KakuroSettings {
 
     init(defaults: UserDefaults = .standard) {
         inputMode = defaults.string(forKey: KakuroKeys.inputMode).flatMap(InputMode.init(rawValue:)) ?? .cellFirst
-        mistakeCheck = defaults.string(forKey: KakuroKeys.mistakeCheck).flatMap(MistakeCheck.init(rawValue:)) ?? .off
+        mistakeCheck =
+            defaults.string(forKey: KakuroKeys.mistakeCheck).flatMap(MistakeCheck.init(rawValue:)) ?? KakuroKeys.defaultMistakeCheck
         hintFill = defaults.bool(forKey: KakuroKeys.hintFill)
         combinationOrder =
             defaults.string(forKey: KakuroKeys.combinationOrder).flatMap(CombinationOrder.init(rawValue:)) ?? .increasing

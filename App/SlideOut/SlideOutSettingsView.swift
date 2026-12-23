@@ -8,9 +8,9 @@ struct SlideOutSettingsView: View {
 
     @AppStorage(SlideOutSettingKey.showTimer) private var showTimer = true
     @AppStorage(SlideOutSettingKey.showPar) private var showPar = true
-    @AppStorage(SlideOutSettingKey.showHints) private var showHints = false
+    @AppStorage(SlideOutSettingKey.showHints) private var showHints = true
     @AppStorage(SlideOutSettingKey.showTutorial) private var showTutorial = true
-    @AppStorage(SlideOutSettingKey.allowReveal) private var allowReveal = false
+    @AppStorage(SlideOutSettingKey.allowReveal) private var allowReveal = true
 
     var body: some View {
         ScrollView {

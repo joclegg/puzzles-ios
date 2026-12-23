@@ -1,5 +1,5 @@
 appId: com.joclegg.puzzles
-name: Two Tone - a new player starts with helpers off
+name: Two Tone - a new player starts with helpers on
 ---
 - launchApp:
     clearState: true
@@ -7,7 +7,7 @@ name: Two Tone - a new player starts with helpers off
       fixture: "two_tone_two_left"
 - waitForAnimationToEnd:
     timeout: 1500
-- assertNotVisible:
+- assertVisible:
     id: "hint"
-- assertNotVisible:
+- assertVisible:
     id: "progress"

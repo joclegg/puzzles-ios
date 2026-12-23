@@ -86,6 +86,7 @@ struct SettingsBridge {
 
 enum SettingsStamps {
     private static let prefix = "syncstamp."
+    private static let snapshotPrefix = prefix + "snapshot2."
 
     static func updatedAt(_ game: String) -> Int64 {
         Int64(UserDefaults.standard.string(forKey: prefix + "at." + game) ?? "") ?? 0
@@ -97,7 +98,7 @@ enum SettingsStamps {
 
     @MainActor
     static func remember(_ bridge: SettingsBridge) {
-        UserDefaults.standard.set(snapshot(bridge), forKey: prefix + "snapshot." + bridge.game)
+        UserDefaults.standard.set(snapshot(bridge), forKey: snapshotPrefix + bridge.game)
     }
 
     @MainActor
@@ -105,7 +106,7 @@ enum SettingsStamps {
     static func stampChanges() -> Bool {
         var changed = false
         for bridge in GameSyncSources.bridges {
-            let key = prefix + "snapshot." + bridge.game
+            let key = snapshotPrefix + bridge.game
             let now = snapshot(bridge)
             let before = UserDefaults.standard.string(forKey: key)
             if before == now {
