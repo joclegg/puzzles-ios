@@ -151,16 +151,14 @@ struct ChessGameIcon: View {
     var body: some View {
         let colors = ChessColors.of(scheme)
         VStack(spacing: 0) {
-            ForEach(0..<4, id: \.self) { row in
-                HStack(spacing: 0) {
-                    ForEach(0..<4, id: \.self) { column in
-                        Rectangle().fill((row + column) % 2 == 0 ? colors.light : colors.dark)
-                    }
-                }
+            HStack(spacing: 0) {
+                colors.light
+                colors.dark.overlay { ChessPieceImage(piece: "n").padding(2) }
             }
-        }
-        .overlay {
-            ChessPieceImage(piece: "N").padding(8)
+            HStack(spacing: 0) {
+                colors.dark.overlay { ChessPieceImage(piece: "N").padding(2) }
+                colors.light
+            }
         }
         .frame(width: 56, height: 56)
         .clipShape(RoundedRectangle(cornerRadius: 8))

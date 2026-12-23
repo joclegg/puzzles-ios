@@ -17,7 +17,22 @@ enum SightlinesColors {
 }
 
 struct SightlinesGameIcon: View {
+    @AppStorage(AlternativeNames.key) private var alternativeNames = false
     var body: some View {
+        if AlternativeNames.hasHexName(.sightlines, enabled: alternativeNames) {
+            HexTrio(
+                cells: [
+                    .init(fill: SightlinesColors.blue, label: "2"), .init(fill: SightlinesColors.blue, label: "1"),
+                    .init(fill: SightlinesColors.red),
+                ],
+                tiles: true, labelColour: SightlinesColors.number)
+        } else {
+            icon
+        }
+    }
+
+    @ViewBuilder
+    private var icon: some View {
         VStack(spacing: 4) {
             HStack(spacing: 4) {
                 square(SightlinesColors.blue, "2")
