@@ -4,9 +4,9 @@ struct CodeBreakerSettingsView: View {
     @AppStorage(CodeBreakerSettingKey.colourFirst) private var colourFirst = false
     @AppStorage(CodeBreakerSettingKey.showColourNumbers) private var showColourNumbers = false
     @AppStorage(CodeBreakerSettingKey.showTimer) private var showTimer = true
-    @AppStorage(CodeBreakerSettingKey.showHints) private var showHints = false
+    @AppStorage(CodeBreakerSettingKey.showHints) private var showHints = true
     @AppStorage(CodeBreakerSettingKey.showTutorial) private var showTutorial = true
-    @AppStorage(CodeBreakerSettingKey.allowReveal) private var allowReveal = false
+    @AppStorage(CodeBreakerSettingKey.allowReveal) private var allowReveal = true
 
     var body: some View {
         ScrollView {

@@ -27,12 +27,7 @@ enum CrosswordToggle: String, CaseIterable {
     }
 
     var defaultValue: Bool {
-        switch self {
-        case .showTimer, .skipFilledCells:
-            true
-        case .showMistakes, .allowReveal, .showHints:
-            false
-        }
+        true
     }
 }
 

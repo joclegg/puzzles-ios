@@ -153,9 +153,9 @@ enum GameSyncSources {
                 "solitaire_",
                 [
                     ("reverse", "reverse", false), ("oneTapMove", "one_tap_move", true), ("winnableOnly", "winnable_only", true),
-                    ("warnUnwinnable", "warn_unwinnable", false), ("showTimer", "show_timer", true),
-                    ("showMoveCount", "show_move_count", true), ("showHints", "show_hints", false),
-                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
+                    ("warnUnwinnable", "warn_unwinnable", true), ("showTimer", "show_timer", true),
+                    ("showMoveCount", "show_move_count", true), ("showHints", "show_hints", true),
+                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", true),
                 ]) + [.upper("drawMode", "solitaire_draw_mode", "DRAW_ONE"), .hintFill("solitaire_hint_fill")]
         ),
         SettingsBridge(
@@ -165,7 +165,7 @@ enum GameSyncSources {
                 [
                     ("showTimer", "show_timer", true), ("showColourNumbers", "show_colour_numbers", false),
                     ("colourFirst", "colour_first", false),
-                    ("showHints", "show_hints", false), ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
+                    ("showHints", "show_hints", true), ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", true),
                 ])
         ),
         SettingsBridge(
@@ -173,8 +173,8 @@ enum GameSyncSources {
             fields: prefixed(
                 "mines_",
                 [
-                    ("showTimer", "show_timer", true), ("chordOpen", "chord_open", true), ("showHints", "show_hints", false),
-                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
+                    ("showTimer", "show_timer", true), ("chordOpen", "chord_open", true), ("showHints", "show_hints", true),
+                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", true),
                     ("flagFromNumber", "flag_from_number", true), ("showFlagButton", "show_flag_button", true),
                     ("holdToFlag", "hold_to_flag", true), ("tapToFlag", "tap_to_flag", false), ("notes", "notes", false),
                     ("flagHighlight", "flag_highlight", true),
@@ -185,10 +185,10 @@ enum GameSyncSources {
             fields: prefixed(
                 "two_tone_",
                 [
-                    ("markBrokenRules", "mark_broken_rules", false), ("checkLastMove", "check_last_move", false),
+                    ("markBrokenRules", "mark_broken_rules", true), ("checkLastMove", "check_last_move", false),
                     ("showTimer", "show_timer", true),
-                    ("showProgress", "show_progress", false), ("showHints", "show_hints", false),
-                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
+                    ("showProgress", "show_progress", true), ("showHints", "show_hints", true),
+                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", true),
                 ]) + [.upper("inputMode", "two_tone_input_mode", "TAP_TO_CYCLE")]
         ),
         SettingsBridge(
@@ -196,9 +196,9 @@ enum GameSyncSources {
             fields: prefixed(
                 "sightlines_",
                 [
-                    ("markBrokenRules", "mark_broken_rules", false), ("showTimer", "show_timer", true),
-                    ("showProgress", "show_progress", false), ("showSeen", "show_seen_count", false),
-                    ("showHints", "show_hints", false), ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
+                    ("markBrokenRules", "mark_broken_rules", true), ("showTimer", "show_timer", true),
+                    ("showProgress", "show_progress", true), ("showSeen", "show_seen_count", true),
+                    ("showHints", "show_hints", true), ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", true),
                 ]) + [.upper("inputMode", "sightlines_input_mode", "TAP_TO_CYCLE")],
             extraWrite: { json in
                 if json["showSeen"] == nil, let value = json["showSeenCount"] as? Bool {
@@ -212,8 +212,8 @@ enum GameSyncSources {
                 "fiveLetters.",
                 [
                     ("hardMode", "hard_mode", false), ("highContrast", "high_contrast", false), ("letterFirst", "letter_first", false),
-                    ("showHints", "show_hints", false),
-                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
+                    ("showHints", "show_hints", true),
+                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", true),
                 ])
         ),
         SettingsBridge(
@@ -221,12 +221,12 @@ enum GameSyncSources {
             fields: prefixed(
                 "kakuro_",
                 [
-                    ("showMistakeCount", "show_mistake_count", false), ("autoRemoveNotes", "auto_remove_notes", false),
-                    ("highlightRuns", "highlight_runs", false), ("showTimer", "show_timer", true),
-                    ("showCombinations", "show_combinations", false), ("greyUsedDigits", "grey_used_digits", false),
-                    ("showHints", "show_hints", false), ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
+                    ("showMistakeCount", "show_mistake_count", true), ("autoRemoveNotes", "auto_remove_notes", true),
+                    ("highlightRuns", "highlight_runs", true), ("showTimer", "show_timer", true),
+                    ("showCombinations", "show_combinations", false), ("greyUsedDigits", "grey_used_digits", true),
+                    ("showHints", "show_hints", true), ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", true),
                 ]) + [
-                    .camel("inputMode", "kakuro_input_mode", "cellFirst"), .camel("mistakeCheck", "kakuro_mistake_check", "off"),
+                    .camel("inputMode", "kakuro_input_mode", "cellFirst"), .camel("mistakeCheck", "kakuro_mistake_check", "showWrong"),
                     .hintFill("kakuro_hint_fill"),
                     .camel("combinationOrder", KakuroKeys.combinationOrder, "increasing"),
                 ]
@@ -236,8 +236,8 @@ enum GameSyncSources {
             fields: prefixed(
                 "slideout_",
                 [
-                    ("showTimer", "show_timer", true), ("showPar", "show_par", true), ("showHints", "show_hints", false),
-                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
+                    ("showTimer", "show_timer", true), ("showPar", "show_par", true), ("showHints", "show_hints", true),
+                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", true),
                 ])
         ),
         SettingsBridge(
@@ -246,8 +246,8 @@ enum GameSyncSources {
                 "chess_",
                 [
                     ("showTimer", "show_timer", true), ("showCoordinates", "show_coordinates", true),
-                    ("showHints", "show_hints", false), ("showTutorial", "show_tutorial", true),
-                    ("allowReveal", "allow_reveal", false),
+                    ("showHints", "show_hints", true), ("showTutorial", "show_tutorial", true),
+                    ("allowReveal", "allow_reveal", true),
                 ])
         ),
         SettingsBridge(
@@ -255,8 +255,8 @@ enum GameSyncSources {
             fields: prefixed(
                 "word_wheel_",
                 [
-                    ("showTimer", "show_timer", true), ("showBonusCount", "show_bonus_count", true), ("showHints", "show_hints", false),
-                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", false),
+                    ("showTimer", "show_timer", true), ("showBonusCount", "show_bonus_count", true), ("showHints", "show_hints", true),
+                    ("showTutorial", "show_tutorial", true), ("allowReveal", "allow_reveal", true),
                 ])
         ),
         SettingsBridge(

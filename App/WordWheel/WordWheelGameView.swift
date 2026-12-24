@@ -16,9 +16,9 @@ struct WordWheelGameView: View {
 
     @AppStorage(WordWheelSetting.showTimer) private var showTimer = true
     @AppStorage(WordWheelSetting.showBonusCount) private var showBonusCount = true
-    @AppStorage(WordWheelSetting.showHints) private var showHints = false
+    @AppStorage(WordWheelSetting.showHints) private var showHints = true
     @AppStorage(WordWheelSetting.showTutorial) private var showTutorial = true
-    @AppStorage(WordWheelSetting.allowReveal) private var allowReveal = false
+    @AppStorage(WordWheelSetting.allowReveal) private var allowReveal = true
     @Environment(\.scenePhase) private var scenePhase
 
     init(id: Int64, onOpenGame: @escaping (Int64) -> Void, onHome: @escaping () -> Void) {

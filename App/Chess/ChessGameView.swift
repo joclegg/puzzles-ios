@@ -48,9 +48,9 @@ private struct ChessGameContent: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(ChessSettingKey.showTimer) private var showTimer = true
     @AppStorage(ChessSettingKey.showCoordinates) private var showCoordinates = true
-    @AppStorage(ChessSettingKey.showHints) private var showHints = false
+    @AppStorage(ChessSettingKey.showHints) private var showHints = true
     @AppStorage(ChessSettingKey.showTutorial) private var showTutorial = true
-    @AppStorage(ChessSettingKey.allowReveal) private var allowReveal = false
+    @AppStorage(ChessSettingKey.allowReveal) private var allowReveal = true
     @State private var showSettings = false
     @State private var revealing = false
     @State private var rulesOpen = false

@@ -231,12 +231,12 @@ public enum SettingToggle: String, Sendable, CaseIterable {
 
     public func defaultFor(_ mode: GameMode) -> Bool {
         switch self {
-        case .showTimer, .boldPlacedDigits, .showTutorial:
+        case .showMistakeCount, .highlightHouses, .highlightCage, .autoRemoveNotes, .disableCompletedDigits, .showTimer,
+            .boldPlacedDigits, .highlightLastPlaced, .showHints, .showTutorial, .allowReveal:
             true
         case .greyGivenCells:
             mode != .killer
-        case .showMistakeCount, .highlightHouses, .highlightCage, .autoRemoveNotes, .disableCompletedDigits,
-            .highlightLastPlaced, .showHints, .allowReveal, .showCombinations:
+        case .showCombinations:
             false
         }
     }
@@ -277,9 +277,9 @@ public enum SettingKeys {
 }
 
 public struct ModeSettings: Sendable, Equatable {
-    public static let defaultMistakeCheck = MistakeCheck.off
-    public static let defaultHighlightStyle = HighlightStyle.off
-    public static let defaultDigitCounts = DigitCounts.off
+    public static let defaultMistakeCheck = MistakeCheck.showWrong
+    public static let defaultHighlightStyle = HighlightStyle.cell
+    public static let defaultDigitCounts = DigitCounts.countUp
 
     public var mistakeCheck: MistakeCheck = Self.defaultMistakeCheck
     public var sameNumberStyle: HighlightStyle = Self.defaultHighlightStyle

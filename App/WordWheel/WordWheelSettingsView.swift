@@ -5,9 +5,9 @@ import WordWheelEngine
 struct WordWheelSettingsView: View {
     @AppStorage(WordWheelSetting.showTimer) private var showTimer = true
     @AppStorage(WordWheelSetting.showBonusCount) private var showBonusCount = true
-    @AppStorage(WordWheelSetting.showHints) private var showHints = false
+    @AppStorage(WordWheelSetting.showHints) private var showHints = true
     @AppStorage(WordWheelSetting.showTutorial) private var showTutorial = true
-    @AppStorage(WordWheelSetting.allowReveal) private var allowReveal = false
+    @AppStorage(WordWheelSetting.allowReveal) private var allowReveal = true
 
     var body: some View {
         Form {

@@ -66,13 +66,13 @@ struct TwoToneGameView: View {
     @State private var settingsOpen = false
 
     @AppStorage(TwoToneSettingKey.inputMode) private var inputMode = TwoToneInputMode.tapToCycle
-    @AppStorage(TwoToneSettingKey.markBrokenRules) private var markBrokenRules = false
+    @AppStorage(TwoToneSettingKey.markBrokenRules) private var markBrokenRules = true
     @AppStorage(TwoToneSettingKey.checkLastMove) private var checkLastMove = false
     @AppStorage(TwoToneSettingKey.showTimer) private var showTimer = true
-    @AppStorage(TwoToneSettingKey.showProgress) private var showProgress = false
-    @AppStorage(TwoToneSettingKey.showHints) private var showHints = false
+    @AppStorage(TwoToneSettingKey.showProgress) private var showProgress = true
+    @AppStorage(TwoToneSettingKey.showHints) private var showHints = true
     @AppStorage(TwoToneSettingKey.showTutorial) private var showTutorial = true
-    @AppStorage(TwoToneSettingKey.allowReveal) private var allowReveal = false
+    @AppStorage(TwoToneSettingKey.allowReveal) private var allowReveal = true
 
     private var mistakeCheck: MistakeCheck {
         MistakeCheck(markBrokenRules: markBrokenRules, checkLastMove: checkLastMove)

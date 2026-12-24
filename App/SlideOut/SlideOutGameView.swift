@@ -48,9 +48,9 @@ private struct SlideOutGameContent: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(SlideOutSettingKey.showTimer) private var showTimer = true
     @AppStorage(SlideOutSettingKey.showPar) private var showPar = true
-    @AppStorage(SlideOutSettingKey.showHints) private var showHints = false
+    @AppStorage(SlideOutSettingKey.showHints) private var showHints = true
     @AppStorage(SlideOutSettingKey.showTutorial) private var showTutorial = true
-    @AppStorage(SlideOutSettingKey.allowReveal) private var allowReveal = false
+    @AppStorage(SlideOutSettingKey.allowReveal) private var allowReveal = true
     @State private var showSettings = false
     @State private var revealing = false
     @State private var rulesOpen = false

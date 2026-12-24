@@ -9,9 +9,9 @@ struct MinesSettingsView: View {
     @AppStorage(MinesSettingKey.flagHighlight) private var flagHighlight = true
     @AppStorage(MinesSettingKey.notes) private var notes = false
     @AppStorage(MinesSettingKey.showTimer) private var showTimer = true
-    @AppStorage(MinesSettingKey.showHints) private var showHints = false
+    @AppStorage(MinesSettingKey.showHints) private var showHints = true
     @AppStorage(MinesSettingKey.showTutorial) private var showTutorial = true
-    @AppStorage(MinesSettingKey.allowReveal) private var allowReveal = false
+    @AppStorage(MinesSettingKey.allowReveal) private var allowReveal = true
     @AppStorage(AlternativeNames.key) private var alternativeNames = false
 
     var body: some View {
